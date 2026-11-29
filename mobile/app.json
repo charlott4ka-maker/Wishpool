@@ -99,7 +99,7 @@
             "ios": "./assets/icons/newyear.png",
             "android": {
               "foregroundImage": "./assets/icons/newyear-fg.png",
-              "backgroundColor": "#4A1020"
+              "backgroundColor": "#3A0E17"
             }
           }
         ]

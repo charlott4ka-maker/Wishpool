@@ -6,10 +6,11 @@ import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
 import { Check, X } from "lucide-react-native";
-import { useEffect, useState } from "react";
-import { ActivityIndicator, Alert, Pressable, ScrollView, View } from "react-native";
+import { useEffect, useRef, useState } from "react";
+import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { toast } from "../components/Toast";
 import { Pill, Txt } from "../components/ui";
 import { useT } from "../i18n";
 import { DAY_FORMS, plural } from "../lib/dates";
@@ -61,35 +62,33 @@ function Paywall() {
   const save = annual && monthly && monthly.price > 0 ? Math.round((1 - annual.price / (monthly.price * 12)) * 100) : 0;
 
   const days = (n: number) => (lang === "en" ? `${n}-day` : `${n} ${plural(lang, n, DAY_FORMS[lang])}`);
-  // the yearly plan's price a month, written the same way as the store's own price ("12,99 USD"
-  // gives "1,08 USD"; the store's per-month string came back as "1,08 $" next to "12,99 USD")
-  const perMonth = (p: PremiumPackage) => {
-    if (p.kind === "monthly") return p.priceString;
-    if (p.kind !== "annual" || !p.price) return p.pricePerMonthString;
-    const num = /\d[\d\s.,\u00a0\u202f]*\d|\d/.exec(p.priceString);
-    if (!num) return p.pricePerMonthString;
-    const comma = /\d,\d{1,2}$/.test(num[0]);
-    const m = (Math.floor((p.price / 12) * 100) / 100).toFixed(2);
-    return p.priceString.replace(num[0], comma ? m.replace(".", ",") : m);
-  };
+  const perMonth = (p: PremiumPackage) => (p.kind === "monthly" ? p.priceString : p.pricePerMonthString);
   const planName = (p: PremiumPackage) => (p.kind === "annual" ? t("planYearly") : p.kind === "monthly" ? t("planMonthly") : p.title);
 
-  const [viewH, setViewH] = useState(0);
-  const [contentH, setContentH] = useState(0);
-  const fits = viewH && contentH ? contentH <= viewH + 1 : null;
+  // The App Store takes the money at once, but the store SDK can need a few
+  // more seconds to hand the purchase back. The button spins meanwhile, and
+  // the screen closes on whichever comes first: the purchase, or Premium
+  // turning on (the store tells us that on its own).
+  const done = useRef(false);
+  const finish = () => {
+    if (done.current) return;
+    done.current = true;
+    haptic("success");
+    toast.success(t("premiumThanks"));
+    router.back();
+  };
+  useEffect(() => {
+    if (busy && isPremium) finish();
+  }, [busy, isPremium]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const buy = async () => {
     if (!sel || busy) return;
     setBusy(true);
     try {
       track("paywall_buy_" + (sel.kind || "plan"));
-      if (await purchase(sel)) {
-        haptic("success");
-        Alert.alert(t("premiumThanks"));
-        router.back();
-      }
+      if (await purchase(sel)) finish();
     } catch {
-      Alert.alert(t("premiumUnavailable"));
+      toast.error(t("premiumUnavailable"));
     } finally {
       setBusy(false);
     }
@@ -99,9 +98,14 @@ function Paywall() {
     if (busy) return;
     setBusy(true);
     try {
-      Alert.alert((await restore()) ? t("premiumRestored") : t("premiumNothing"));
+      if (await restore()) {
+        haptic("success");
+        toast.success(t("premiumRestored"));
+      } else {
+        toast.info(t("premiumNothing"));
+      }
     } catch {
-      Alert.alert(t("premiumUnavailable"));
+      toast.error(t("premiumUnavailable"));
     } finally {
       setBusy(false);
     }
@@ -113,15 +117,7 @@ function Paywall() {
       {/* the Profile card's glow, coming down from the top edge */}
       <EdgeGlow side="top" />
 
-      {/* no scrolling when it fits (every phone but the smallest); then it scrolls, so nothing is cut off */}
-      <ScrollView
-        contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16, paddingHorizontal: 16 }}
-        showsVerticalScrollIndicator={false}
-        scrollEnabled={fits === false}
-        bounces={fits === false}
-        onLayout={(e) => setViewH(e.nativeEvent.layout.height)}
-        onContentSizeChange={(_, h) => setContentH(h)}
-      >
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => router.back()} className="h-sm w-sm items-center justify-center rounded-full bg-white/15" accessibilityLabel={t("back")}>
           <X size={20} color="#fff" />
         </Pressable>
@@ -173,7 +169,8 @@ function Paywall() {
             </View>
 
             <View className="mt-6">
-              <Pill full disabled={!sel || busy} onPress={buy}>
+              {/* no greyed-out button: it spins while the store is working */}
+              <Pill full disabled={!sel} loading={busy} onPress={buy}>
                 {!sel ? t("premiumUnavailable") : sel.trialDays ? t("trialCta", { days: days(sel.trialDays) }) : t("premiumBuy", { price: sel.priceString })}
               </Pill>
             </View>
