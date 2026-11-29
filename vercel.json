@@ -7,6 +7,10 @@
       "destination": "/tg/index.html"
     },
     {
+      "source": "/:lang(uk|ru|en)/:slug(wishlist|secret-santa|birthday-wishlist)",
+      "destination": "/:lang/:slug/index.html"
+    },
+    {
       "source": "/about",
       "destination": "/about/index.html"
     },
