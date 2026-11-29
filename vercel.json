@@ -7,7 +7,7 @@
       "destination": "/tg/index.html"
     },
     {
-      "source": "/:lang(uk|ru|en)/:slug(wishlist|secret-santa|birthday-wishlist)",
+      "source": "/:lang(uk|ru|en)/:slug(wishlist|secret-santa|birthday-wishlist|gift-for-girlfriend|gift-for-boyfriend|gift-for-mom)",
       "destination": "/:lang/:slug/index.html"
     },
     {
