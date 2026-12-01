@@ -321,3 +321,67 @@ PAGES["best-wishlist-apps"] = {
 UI["ru"]["names"]["best-wishlist-apps"] = "Лучшие приложения для вишлиста"
 UI["uk"]["names"]["best-wishlist-apps"] = "Найкращі застосунки для вішлиста"
 UI["en"]["names"]["best-wishlist-apps"] = "Best wishlist apps"
+
+# More answer pages for common questions (2026-12-01). Same rules: the answer first,
+# only what the app really does.
+PAGES["wedding-wishlist"] = {
+ "ru": {"title": "Вишлист на свадьбу: список подарков для гостей без повторов | Wishpool",
+  "desc": "Как сделать свадебный вишлист: добавь подарки по ссылке, поделись с гостями одной ссылкой, гости бронируют подарки и скидываются на дорогие, повторов нет. Бесплатно в Wishpool.",
+  "h1": "Вишлист на свадьбу",
+  "lead": "Свадебный вишлист удобно вести в Wishpool. Создай комнату для гостей, добавь подарки по ссылкам из магазинов и отправь гостям одну ссылку. Гости отмечают, что дарят, и скидываются вместе на дорогие вещи, поэтому двух одинаковых кофемашин не будет. Это бесплатно.",
+  "sections": [["Как сделать свадебный вишлист", ["Скачай Wishpool в App Store или открой в Telegram.", "Создай комнату «Друзья» и назови её, например, «Свадьба Ани и Макса».", "Добавь подарки по ссылкам: технику, посуду, текстиль, сертификат на путешествие. Для дорогого подарка поставь цену «от и до».", "Отправь ссылку на комнату гостям. Кто без приложения, увидит список в браузере.", "Гости нажимают «Я дарю» или скидываются вместе. Повторов не будет."]],
+   ["Что добавить в свадебный список", ["Технику для дома: кофемашину, пылесос, мультиварку.", "Посуду и текстиль: сервиз, постельное бельё, пледы.", "Впечатления: сертификат на путешествие, ужин, фотосессию.", "Крупные покупки, на которые гости скинутся вместе.", "Пару недорогих вещей для тех, кто хочет подарить что-то маленькое."]]],
+  "faq": [["Как гости узнают, что подарок уже выбран?", "В комнате забронированный подарок отмечен для всех гостей, поэтому второй человек его не возьмёт."],
+   ["Можно ли скинуться на один дорогой подарок?", "Да. Гости присоединяются к складчине на подарок, и видно, кто уже участвует."],
+   ["Нужно ли гостям ставить приложение?", "Чтобы посмотреть список, нет: ссылка открывается в браузере. Чтобы забронировать подарок, нужно приложение или Telegram."]]},
+ "uk": {"title": "Вішлист на весілля: список подарунків для гостей без повторів | Wishpool",
+  "desc": "Як зробити весільний вішлист: додай подарунки за посиланням, поділись з гостями одним посиланням, гості бронюють подарунки й скидаються на дорогі, без повторів. Безкоштовно у Wishpool.",
+  "h1": "Вішлист на весілля",
+  "lead": "Весільний вішлист зручно вести у Wishpool. Створи кімнату для гостей, додай подарунки за посиланнями з магазинів і надішли гостям одне посилання. Гості позначають, що дарують, і скидаються разом на дорогі речі, тож двох однакових кавоварок не буде. Це безкоштовно.",
+  "sections": [["Як зробити весільний вішлист", ["Завантаж Wishpool в App Store або відкрий у Telegram.", "Створи кімнату «Друзі» і назви її, наприклад, «Весілля Ані й Макса».", "Додай подарунки за посиланнями: техніку, посуд, текстиль, сертифікат на подорож. Для дорогого подарунка вкажи ціну «від і до».", "Надішли посилання на кімнату гостям. Хто без застосунку, побачить список у браузері.", "Гості тиснуть «Я дарую» або скидаються разом. Повторів не буде."]],
+   ["Що додати до весільного списку", ["Техніку для дому: кавоварку, пилосос, мультиварку.", "Посуд і текстиль: сервіз, постільну білизну, пледи.", "Враження: сертифікат на подорож, вечерю, фотосесію.", "Великі покупки, на які гості скинуться разом.", "Кілька недорогих речей для тих, хто хоче подарувати щось маленьке."]]],
+  "faq": [["Як гості дізнаються, що подарунок уже обрали?", "У кімнаті заброньований подарунок позначений для всіх гостей, тож друга людина його не візьме."],
+   ["Чи можна скинутися на один дорогий подарунок?", "Так. Гості приєднуються до складчини на подарунок, і видно, хто вже бере участь."],
+   ["Чи треба гостям встановлювати застосунок?", "Щоб переглянути список, ні: посилання відкривається в браузері. Щоб забронювати подарунок, потрібен застосунок або Telegram."]]},
+ "en": {"title": "Wedding wishlist: a gift list for guests with no duplicates | Wishpool",
+  "desc": "How to make a wedding wishlist: add gifts from any shop link, share one link with guests, guests reserve gifts and chip in on bigger ones, no duplicates. Free in Wishpool.",
+  "h1": "Wedding wishlist",
+  "lead": "A wedding wishlist is easy in Wishpool. Create a room for your guests, add gifts from shop links and send guests one link. Guests mark what they are giving and chip in together on bigger items, so you won't get two identical coffee machines. It is free.",
+  "sections": [["How to make a wedding wishlist", ["Get Wishpool on the App Store or open it in Telegram.", "Create a Friends room and name it, for example, Anna and Max's wedding.", "Add gifts from shop links: appliances, tableware, bedding, a travel voucher. Give a bigger gift a price range.", "Send the room link to your guests. Anyone without the app sees the list in a browser.", "Guests tap I'm giving this or chip in together. Nothing doubles up."]],
+   ["What to put on a wedding list", ["Home appliances: a coffee machine, a vacuum, a slow cooker.", "Tableware and textiles: a dinner set, bedding, throws.", "Experiences: a travel voucher, a dinner, a photo shoot.", "Big items guests can chip in on together.", "A few small things for guests who want to give something little."]]],
+  "faq": [["How do guests know a gift is taken?", "In the room a reserved gift is marked for every guest, so nobody else picks it."],
+   ["Can guests chip in on one big gift?", "Yes. Guests join the chip in on a gift and everyone sees who is in."],
+   ["Do guests need the app?", "To view the list, no: the link opens in a browser. To reserve a gift they need the app or Telegram."]]},
+}
+PAGES["kids-wishlist"] = {
+ "ru": {"title": "Вишлист для ребёнка: что подарить на день рождения без повторов | Wishpool",
+  "desc": "Как сделать вишлист для ребёнка: родители добавляют желания по ссылке, родные и друзья бронируют подарки втайне, складываются на дорогие. Бесплатно в Wishpool.",
+  "h1": "Вишлист для ребёнка",
+  "lead": "Родители могут вести вишлист ребёнка в Wishpool: создай комнату «День рождения» для ребёнка, добавь игрушки и вещи по ссылкам и отправь ссылку бабушкам, крёстным и родителям друзей. Они отмечают, что дарят, и скидываются на дорогие подарки, так что одинаковых конструкторов не будет.",
+  "sections": [["Как сделать вишлист для ребёнка", ["Скачай Wishpool в App Store или открой в Telegram.", "Создай комнату «День рождения» и выбери, что она для другого человека, впиши имя ребёнка и дату.", "Добавь подарки по ссылкам из магазинов, в заметке укажи размер, возраст или цвет.", "Отправь ссылку родным и родителям друзей.", "Гости нажимают «Я дарю» или скидываются вместе на дорогой подарок."]],
+   ["Идеи для детского списка", ["Конструкторы и настольные игры по возрасту.", "Книги, наборы для творчества и опытов.", "Одежда и обувь с указанием размера.", "Спорт: самокат, велосипед, ролики, мяч.", "Впечатления: батутный центр, кружок, поход в театр."]]],
+  "faq": [["Увидит ли ребёнок, кто что дарит?", "Если вишлист ведёт родитель, отметки «Я дарю» видят все гости комнаты. Сюрприз остаётся для ребёнка."],
+   ["Можно ли указать размер одежды?", "Да, в заметке к желанию: размер, рост, цвет, что угодно."],
+   ["Это бесплатно?", "Да. Комнаты, бронь и складчина в Wishpool бесплатны и без лимитов."]]},
+ "uk": {"title": "Вішлист для дитини: що подарувати на день народження без повторів | Wishpool",
+  "desc": "Як зробити вішлист для дитини: батьки додають бажання за посиланням, рідні й друзі бронюють подарунки потай, скидаються на дорогі. Безкоштовно у Wishpool.",
+  "h1": "Вішлист для дитини",
+  "lead": "Батьки можуть вести вішлист дитини у Wishpool: створи кімнату «День народження» для дитини, додай іграшки й речі за посиланнями і надішли посилання бабусям, хрещеним і батькам друзів. Вони позначають, що дарують, і скидаються на дорогі подарунки, тож однакових конструкторів не буде.",
+  "sections": [["Як зробити вішлист для дитини", ["Завантаж Wishpool в App Store або відкрий у Telegram.", "Створи кімнату «День народження», обери, що вона для іншої людини, впиши ім'я дитини й дату.", "Додай подарунки за посиланнями з магазинів, у нотатці вкажи розмір, вік чи колір.", "Надішли посилання рідним і батькам друзів.", "Гості тиснуть «Я дарую» або скидаються разом на дорогий подарунок."]],
+   ["Ідеї для дитячого списку", ["Конструктори й настільні ігри за віком.", "Книжки, набори для творчості й дослідів.", "Одяг і взуття з розміром.", "Спорт: самокат, велосипед, ролики, м'яч.", "Враження: батутний центр, гурток, театр."]]],
+  "faq": [["Чи побачить дитина, хто що дарує?", "Якщо вішлист веде батько чи мама, позначки «Я дарую» бачать усі гості кімнати. Сюрприз лишається для дитини."],
+   ["Чи можна вказати розмір одягу?", "Так, у нотатці до бажання: розмір, зріст, колір, будь-що."],
+   ["Це безкоштовно?", "Так. Кімнати, бронь і складчина у Wishpool безкоштовні й без лімітів."]]},
+ "en": {"title": "Kids wishlist: birthday gifts for your child with no duplicates | Wishpool",
+  "desc": "How to make a wishlist for your child: parents add wishes from shop links, family and friends reserve gifts in secret and chip in on bigger ones. Free in Wishpool.",
+  "h1": "A wishlist for your child",
+  "lead": "Parents can keep their child's wishlist in Wishpool: create a Birthday room for your child, add toys and clothes from shop links and send the link to grandparents, godparents and other parents. They mark what they are giving and chip in on bigger gifts, so there are no two identical building sets.",
+  "sections": [["How to make a wishlist for your child", ["Get Wishpool on the App Store or open it in Telegram.", "Create a Birthday room, choose that it is for someone else, add your child's name and date.", "Add gifts from shop links and note the size, age or colour.", "Send the link to family and other parents.", "Guests tap I'm giving this or chip in together on a bigger gift."]],
+   ["Ideas for a kids list", ["Building sets and board games for their age.", "Books, craft and science kits.", "Clothes and shoes with the size.", "Sport: a scooter, a bike, skates, a ball.", "Experiences: a trampoline park, a class, a show."]]],
+  "faq": [["Will my child see who is giving what?", "When a parent keeps the list, I'm giving this marks are seen by the guests in the room. The surprise stays for the child."],
+   ["Can I add clothing sizes?", "Yes, in the note on a wish: size, height, colour, anything."],
+   ["Is it free?", "Yes. Rooms, reservations and chipping in are free in Wishpool with no limits."]]},
+}
+UI["ru"]["names"].update({"wedding-wishlist": "Вишлист на свадьбу", "kids-wishlist": "Вишлист для ребёнка"})
+UI["uk"]["names"].update({"wedding-wishlist": "Вішлист на весілля", "kids-wishlist": "Вішлист для дитини"})
+UI["en"]["names"].update({"wedding-wishlist": "Wedding wishlist", "kids-wishlist": "Kids wishlist"})
