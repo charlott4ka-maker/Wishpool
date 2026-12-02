@@ -82,7 +82,7 @@ export function useRemoteBanner(screen: "wishes" | "rooms" = "wishes"): { banner
   const banner =
     banners.find((b) => here(b.screens) && (b.audience === "all" || b.audience === who) && onToday(b.from, b.until) && !closed.includes(b.id) && (b.text[lang] || b.text.en || b.text.uk || b.text.ru)) ||
     // our own seasonal one when the admin page has none: Secret Santa till Christmas
-    (season.newYear && here(season.santaScreens || "both") && who === "signedIn" && Date.now() < SANTA_UNTIL && !closed.includes(SANTA_BANNER.id) ? SANTA_BANNER : null);
+    (season.newYear && here(season.santaScreens || "rooms") && who === "signedIn" && Date.now() < SANTA_UNTIL && !closed.includes(SANTA_BANNER.id) ? SANTA_BANNER : null);
   return { banner, close };
 }
 
