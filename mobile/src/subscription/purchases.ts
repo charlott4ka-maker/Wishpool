@@ -146,6 +146,17 @@ function createRevenueCat(): PurchasesAdapter {
         // really bought still comes back through its receipt
         await Purchases.logOut();
       }
+      // Bought as a guest, then signed in (or the other way round): the purchase
+      // belongs to this Apple ID, so hand it to whoever is signed in now. A silent
+      // sync (no Apple ID prompt), only when the store shows no Premium yet
+      // (2026-12-02: a trial taken as a guest vanished on sign-in).
+      if (!active(await Purchases.getCustomerInfo())) {
+        try {
+          await Purchases.syncPurchases();
+        } catch {
+          /* offline: the next launch tries again */
+        }
+      }
     },
     async isPremium() {
       return active(await Purchases.getCustomerInfo());
