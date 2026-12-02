@@ -7,7 +7,7 @@ import { Animated, Easing, View } from "react-native";
 import Svg, { Defs, LinearGradient, Path, Stop } from "react-native-svg";
 
 import { useT } from "../../i18n";
-import { C, hex } from "../../theme/tokens";
+import { C, hex, mixHex } from "../../theme/tokens";
 import { folderPath } from "../RoomFolder";
 import { Sticker } from "../Sticker";
 import { Txt } from "../ui";
@@ -131,8 +131,9 @@ export function ObHero() {
             <Svg width={W} height={FH}>
               <Defs>
                 <LinearGradient id="obFront" x1="0" y1="0" x2="0" y2="1">
-                  <Stop offset="0" stopColor="#1C3F7A" stopOpacity={0.96} />
-                  <Stop offset="1" stopColor="#14305E" stopOpacity={0.96} />
+                  {/* the front in the app colour, deepened, so it matches the back (it was always navy, so a green app had a green back and a blue front) */}
+                  <Stop offset="0" stopColor={mixHex(C.blue, "#0E1420", 0.55)} stopOpacity={0.96} />
+                  <Stop offset="1" stopColor={mixHex(C.blue, "#0E1420", 0.66)} stopOpacity={0.96} />
                 </LinearGradient>
               </Defs>
               <Path d={FRONT} fill="url(#obFront)" />
