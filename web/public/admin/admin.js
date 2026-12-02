@@ -86,7 +86,7 @@
   function renderSeason() {
     var on = draft.season.newYear !== false;
     $("seasonNY").checked = on;
-    $("seasonSantaScreens").innerHTML = SCREENS.map(function (o) { return '<option value="' + o[0] + '"' + ((draft.season.santaScreens || "rooms") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("");
+    $("seasonSantaScreens").innerHTML = SCREENS.map(function (o) { return '<option value="' + o[0] + '"' + ((draft.season.santaScreens || "both") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("");
   }
   $("seasonNY").onchange = function () { draft.season = Object.assign({}, draft.season, { newYear: $("seasonNY").checked }); updateBar(); };
   $("seasonSantaScreens").onchange = function () { draft.season = Object.assign({}, draft.season, { santaScreens: $("seasonSantaScreens").value }); updateBar(); };

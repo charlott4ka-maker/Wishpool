@@ -77,7 +77,7 @@ export function cleanFolders(v) {
 
 // seasonal things in the app, switched on and off on the admin page
 export function cleanSeason(v) {
-  return { newYear: v?.newYear !== false, santaScreens: ["wishes", "rooms", "both"].includes(v?.santaScreens) ? v.santaScreens : "rooms" };
+  return { newYear: v?.newYear !== false, santaScreens: ["wishes", "rooms", "both"].includes(v?.santaScreens) ? v.santaScreens : "both" };
 }
 
 // in-app notifications (Profile › bell), made on the admin page: a list row
@@ -125,7 +125,7 @@ export function cleanFlags(v) {
 }
 
 const CLEAN = { flags: cleanFlags, strings: cleanStrings, banners: cleanBanners, stickers: cleanStickers, folders: cleanFolders, season: cleanSeason, news: cleanNews };
-const EMPTY = { flags: {}, strings: {}, banners: [], stickers: { hidden: [], extra: [] }, folders: { order: [], hidden: [] }, season: { newYear: true, santaScreens: "rooms" }, news: [] };
+const EMPTY = { flags: {}, strings: {}, banners: [], stickers: { hidden: [], extra: [] }, folders: { order: [], hidden: [] }, season: { newYear: true, santaScreens: "both" }, news: [] };
 
 /** GET /api/config: what the app reads on start (only active banners). */
 export function publicConfigRoute(store) {
