@@ -33,9 +33,16 @@ export const C = {
   greenText: "#7EE29A",
   danger: "#FF5A5A",
   gold: "#FFC94D",
-  // the blue strip that peeks out from behind a block (sign-in prompt)
-  brand: "#047DFB",
-  brand2: "#2290F6",
+  // the strip that peeks out from behind a block (sign-in prompt): the app icon's
+  // blue by default; with another app colour, a deeper shade of that colour
+  get brand(): string {
+    const a = accent();
+    return a.id === "blue" ? "#047DFB" : mixHex(a.base, "#0B0E12", 0.38);
+  },
+  get brand2(): string {
+    const a = accent();
+    return a.id === "blue" ? "#2290F6" : mixHex(a.base, "#0B0E12", 0.2);
+  },
 };
 
 // Exactly two control heights.
