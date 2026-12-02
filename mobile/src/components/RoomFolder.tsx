@@ -96,7 +96,7 @@ function PhotoCard({ src, spot }: { src: string; spot: (typeof SPOTS)[number] })
 const CHARM_SPOTS = ["0.58,0.42", "0.72,0.3"];
 
 const MAX_AVATARS = 5;
-const AV = 24, OV = 8;
+const AV = 24, OV = 6;
 
 // The sticker's default spot and how far it may go: on the front, inside the folder.
 const STICKER = 34;

@@ -306,7 +306,7 @@ export default function RoomScreen() {
               // overlapping stack; a masked gap (no ring) around the next one
               <View key={m.id} style={{ marginLeft: i ? -10 : 0 }}>
                 <Pressable onPress={() => openMember(m)} hitSlop={4}>
-                  <Avatar m={m} size={38} cut={i < members.length - 1 ? 10 : 0} />
+                  <Avatar m={m} size={38} cut={i < members.length - 1 ? 8 : 0} />
                 </Pressable>
               </View>
             ))}
