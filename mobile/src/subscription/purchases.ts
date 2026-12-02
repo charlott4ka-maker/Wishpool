@@ -140,6 +140,11 @@ function createRevenueCat(): PurchasesAdapter {
         Purchases.configure({ apiKey: IOS_KEY, appUserID: appUserId || undefined });
       } else if (appUserId) {
         await Purchases.logIn(appUserId);
+      } else if (!(await Purchases.isAnonymous())) {
+        // signed out: back to an anonymous store user, or the last account's
+        // Premium stayed on for the guest (2026-12-02); what this Apple ID
+        // really bought still comes back through its receipt
+        await Purchases.logOut();
       }
     },
     async isPremium() {
