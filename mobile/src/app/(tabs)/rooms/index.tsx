@@ -61,7 +61,7 @@ export default function RoomsScreen() {
         ) : rooms.length === 0 ? (
           <Empty
             fill
-            emoji="stk:piggy"
+            emoji="stk:cake"
             tilt={0}
             title={t("roomsEmptyTitle")}
             sub={t("roomsEmptySub")}
