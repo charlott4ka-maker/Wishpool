@@ -361,8 +361,7 @@ export function Avatar({ m: raw, size = 34, cut = 0 }: { m: AvatarMember; size?:
   return (
     <View style={{ width: size, height: size }}>
       {layer(maskId + "c", <Rect width={size} height={size} fill={m.color} />)}
-      {/* the letter sits in the middle of the part left showing, so the cut never slices it */}
-      <View style={{ position: "absolute", left: 0, top: 0, width: Math.min(size, cx - r - gap + size * 0.08), height: size }} className="items-center justify-center">
+      <View style={{ position: "absolute", left: 0, top: 0, width: size, height: size }} className="items-center justify-center">
         <Txt className="font-m700 text-white" style={{ fontSize: size * 0.4 }}>{initial(m.name)}</Txt>
       </View>
       {m.photo ? layer(maskId + "p", <SvgImage href={{ uri: m.photo }} width={size} height={size} preserveAspectRatio="xMidYMid slice" />) : null}

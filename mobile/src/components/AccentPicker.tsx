@@ -53,7 +53,11 @@ export function AccentGuard() {
   const { ready, admin, online } = useWishpool();
   const { isPremium, loading } = useSubscription();
   useEffect(() => {
-    if (__DEV__ || PREVIEW_PREMIUM || loading || !ready || !online || admin || isPremium) return;
+    // a guest (signed out, no server) has no gift or admin rights to wait for: the
+    // colour goes back to blue as soon as the store says there's no Premium
+    // (2026-12-02: signed out, Premium gone, the app stayed green)
+    if (__DEV__ || PREVIEW_PREMIUM || loading || isPremium) return;
+    if (online && (!ready || admin)) return;
     if (accent().id !== "blue") setAccent("blue");
   }, [ready, admin, online, isPremium, loading]);
   return null;
