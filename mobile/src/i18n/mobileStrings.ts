@@ -200,6 +200,10 @@ export const MOBILE_STRINGS = {
 
   planYearly: { uk: "Рік", ru: "Год", en: "Yearly" },
   planMonthly: { uk: "Місяць", ru: "Месяц", en: "Monthly" },
+  trialShort: { uk: "{days} безкоштовно", ru: "{days} бесплатно", en: "{days} free" },
+  perYearUnit: { uk: " / рік", ru: " / год", en: " / year" },
+  perMonthUnit: { uk: " / міс", ru: " / мес", en: " / month" },
+  ctaContinue: { uk: "Продовжити", ru: "Продолжить", en: "Continue" },
   perMonthShort: { uk: "{price} / міс", ru: "{price} / мес", en: "{price} / month" },
   saveBadge: { uk: "ВИГОДА {n}%", ru: "ВЫГОДА {n}%", en: "SAVE {n}%" },
   trialCta: { uk: "Спробувати {days} безкоштовно", ru: "Попробовать {days} бесплатно", en: "Start my {days} free trial" },

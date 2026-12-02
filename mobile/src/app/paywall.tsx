@@ -62,17 +62,6 @@ function Paywall() {
   const save = annual && monthly && monthly.price > 0 ? Math.round((1 - annual.price / (monthly.price * 12)) * 100) : 0;
 
   const days = (n: number) => (lang === "en" ? `${n}-day` : `${n} ${plural(lang, n, DAY_FORMS[lang])}`);
-  // the yearly plan's price a month, written the same way as the store's own price
-  // ("12,99 USD" gives "1,08 USD"; the store's own string came back as "1,08 $")
-  const perMonth = (p: PremiumPackage) => {
-    if (p.kind === "monthly") return p.priceString;
-    if (p.kind !== "annual" || !p.price) return p.pricePerMonthString;
-    const num = /\d[\d\s.,\u00a0\u202f]*\d|\d/.exec(p.priceString);
-    if (!num) return p.pricePerMonthString;
-    const comma = /\d,\d{1,2}$/.test(num[0]);
-    const m = (Math.floor((p.price / 12) * 100) / 100).toFixed(2);
-    return p.priceString.replace(num[0], comma ? m.replace(".", ",") : m);
-  };
   const planName = (p: PremiumPackage) => (p.kind === "annual" ? t("planYearly") : p.kind === "monthly" ? t("planMonthly") : p.title);
 
   // The App Store takes the money at once, but the store SDK can need a few
@@ -152,7 +141,6 @@ function Paywall() {
             <View className="gap-3">
               {plans.map((p) => {
                 const on = p.id === sel?.id;
-                const pm = perMonth(p);
                 return (
                   <Pressable
                     key={p.id}
@@ -160,14 +148,16 @@ function Paywall() {
                       if (!on) haptic("select");
                       setSelId(p.id);
                     }}
-                    className="flex-row items-center justify-between rounded-[24px] px-6 py-6"
+                    className="flex-row items-center justify-between rounded-[24px] px-6 py-5"
                     style={{ backgroundColor: on ? "rgba(10,130,249,0.12)" : "rgba(255,255,255,0.07)", borderWidth: 2, borderColor: on ? C.blue : "transparent" }}
                   >
-                    <Txt className="font-m700 text-[17px]">
-                      {planName(p)}
-                      <Txt className="font-m600 text-[17px]">{"  " + p.priceString}</Txt>
-                    </Txt>
-                    {pm ? <Txt className="text-[15px] text-t2">{t("perMonthShort", { price: pm })}</Txt> : null}
+                    {/* App Review 3.1.2(c): the billed amount is the biggest price on the screen;
+                        no price a month, and the free week only as a small line under the plan */}
+                    <View>
+                      <Txt className="font-m700 text-[17px]">{planName(p)}</Txt>
+                      {p.trialDays ? <Txt className="mt-0.5 text-[13px] text-t2">{t("trialShort", { days: lang === "en" ? `${p.trialDays} days` : days(p.trialDays) })}</Txt> : null}
+                    </View>
+                    <Txt className="font-m800 text-[22px]">{p.priceString}<Txt className="font-m600 text-[15px] text-t2">{p.kind === "annual" ? t("perYearUnit") : p.kind === "monthly" ? t("perMonthUnit") : ""}</Txt></Txt>
                     {p.kind === "annual" && save > 0 ? (
                       <View className="absolute -top-3 right-6 rounded-full bg-blue px-3 py-1">
                         <Txt className="font-m700 text-[12px] text-white" style={{ letterSpacing: 0.6 }}>{t("saveBadge", { n: save })}</Txt>
@@ -181,13 +171,13 @@ function Paywall() {
             <View className="mt-6">
               {/* no greyed-out button: it spins while the store is working */}
               <Pill full disabled={!sel} loading={busy} onPress={buy}>
-                {!sel ? t("premiumUnavailable") : sel.trialDays ? t("trialCta", { days: days(sel.trialDays) }) : t("premiumBuy", { price: sel.priceString })}
+                {!sel ? t("premiumUnavailable") : t("ctaContinue")}
               </Pill>
             </View>
             {/* one line under the button for every plan, in a box of fixed height, so nothing jumps */}
             <View style={{ minHeight: 40, marginTop: 12 }}>
               {sel ? (
-                <Txt className="text-center text-[12.5px] leading-[18px] text-t3">
+                <Txt className="text-center text-[14px] leading-[20px] text-t2">
                   {sel.trialDays
                     ? t(sel.kind === "monthly" ? "trialThenMonth" : "trialThenYear", { price: sel.priceString })
                     : t(sel.kind === "monthly" ? "planNoteMonth" : "planNoteYear", { price: sel.priceString })}
