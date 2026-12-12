@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { getRemoteConfig, useRemoteConfig } from "./remoteConfig";
 
-export type FlagId = "holidaySnow" | "santaSnow" | "drawReveal" | "newYearCard" | "premiumCard" | "ratePrompt";
+export type FlagId = "holidaySnow" | "santaSnow" | "drawReveal" | "newYearCard" | "premiumCard" | "ratePrompt" | "paywallEveryLaunch";
 
 /** what each switch does (ru, for the admin page) and its default when the admin page says nothing */
 export const FLAGS: { id: FlagId; title: string; about: string; on: boolean }[] = [
@@ -17,6 +17,7 @@ export const FLAGS: { id: FlagId; title: string; about: string; on: boolean }[] 
   { id: "drawReveal", title: "Коробка при жеребьёвке", about: "Первый раз, когда видишь, кто тебе выпал, коробка трясётся и открывается.", on: true },
   { id: "newYearCard", title: "Отсчёт до Нового года", about: "Карточка «N дней до Нового года» на вкладке «Комнаты».", on: true },
   { id: "premiumCard", title: "Карточка Premium в профиле", about: "Карточка «Попробовать бесплатно» под днём рождения в профиле, пока нет Premium.", on: true },
+  { id: "paywallEveryLaunch", title: "Пейволл при каждом запуске", about: "Окно Premium открывается само при каждом запуске приложения (после полного закрытия), пока у человека нет Premium. Выключено: только один раз за всё время.", on: true },
   { id: "ratePrompt", title: "Просьба об оценке", about: "Системное окно «Оцените Wishpool» после 3-го желания.", on: true },
 ];
 
