@@ -39,6 +39,9 @@ const hueOf = (c: string) => {
 // A room dressed in a custom folder (or your own photo) gets that material
 // (the bare texture, not the folder) behind the hero, lightly blurred like an iPhone wallpaper,
 // with a little shade so the white name and buttons stay readable.
+// how much of the blurred picture's faded rim to hide (a few times the blur radius)
+const BLUR_RIM = 12;
+
 function BlurredLook({ source, tile }: { source: ImageSource | number | string; tile?: boolean }) {
   const [{ w, h }, setSize] = useState({ w: 0, h: 0 });
   // a folder material at about twice smaller than a cover fit (one picture across the
@@ -53,7 +56,13 @@ function BlurredLook({ source, tile }: { source: ImageSource | number | string; 
         w ? (
           <View style={{ position: "absolute", left: -(tw - w) / 2, top: -th * 0.15 }}>
             {Array.from({ length: rows }, (_, r) => (
-              <Image key={r} source={source} blurRadius={4} contentFit="fill" style={{ width: tw, height: th, transform: [{ scaleY: r % 2 ? -1 : 1 }] }} />
+              // the blur fades each picture's edges to dark, which showed as a thin dark line
+              // between strips on some iPhones (16 Plus, 2026-12-14): every strip is drawn a
+              // little taller than its slot and the faded rims are cut off,
+              // and the strips overlap by a point so rounding leaves no hairline gap
+              <View key={r} style={{ width: tw, height: th + 1, marginTop: r ? -1 : 0, overflow: "hidden", transform: [{ scaleY: r % 2 ? -1 : 1 }] }}>
+                <Image source={source} blurRadius={4} contentFit="fill" style={{ position: "absolute", left: -BLUR_RIM, top: -BLUR_RIM, width: tw + BLUR_RIM * 2, height: th + BLUR_RIM * 2 }} />
+              </View>
             ))}
           </View>
         ) : null
