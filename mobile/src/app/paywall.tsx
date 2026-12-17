@@ -134,12 +134,13 @@ function Paywall() {
         </Pressable>
 
         {/* our glass star on top, then the product's own name: Wishpool white and
-            Premium in our blue, the way it was before (her call, 2026-12-17).
+            Premium in the light blue she picked, #8FC4FF: the accent blue sank
+            into the deep blue glow behind the headline.
             No line under it, the perks say what it gives. */}
         <View className="items-center pt-8">
           <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92, marginBottom: 16 }} contentFit="contain" />
           <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[34px] leading-[38px] text-white" style={{ letterSpacing: -1 }}>Wishpool</Txt>
-          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[34px] leading-[38px]" style={{ letterSpacing: -1, color: C.blue }}>Premium</Txt>
+          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[34px] leading-[38px]" style={{ letterSpacing: -1, color: "#8FC4FF" }}>Premium</Txt>
         </View>
 
         {/* what Premium gives: centred in the space left, so the gap up to the
