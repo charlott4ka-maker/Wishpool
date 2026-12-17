@@ -135,11 +135,11 @@
       "policy": "appVersion"
     },
     "updates": {
-      "url": "https://u.expo.dev/309fd266-5511-4c13-8cfe-a7fcda6f1259"
+      "url": "https://u.expo.dev/c7bf5a84-247c-4649-9227-3f5c6a02f28b"
     },
     "extra": {
       "eas": {
-        "projectId": "309fd266-5511-4c13-8cfe-a7fcda6f1259"
+        "projectId": "c7bf5a84-247c-4649-9227-3f5c6a02f28b"
       }
     }
   }
