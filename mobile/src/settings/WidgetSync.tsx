@@ -9,7 +9,7 @@ import { useEffect } from "react";
 import { Platform } from "react-native";
 
 import { useT } from "../i18n";
-import { useWishpool } from "../store/WishpoolContext";
+import { useWishpool, wishImages } from "../store/WishpoolContext";
 import { useSubscription } from "../subscription/SubscriptionContext";
 import type { Room } from "../types";
 
@@ -83,8 +83,20 @@ export function WidgetSync() {
       lang,
       next: occasions[0] || null,
       soon: occasions.slice(0, 3),
-      // your own list: how many, and the stickers of the newest few for the grid
-      wishes: { n: wishes.length, stickers: wishes.filter((w) => !w.giftedAt).slice(0, 4).map((w) => w.emoji) },
+      // your own list: how many, and the newest few for the grid. A photo if the
+      // wish has one (the widget downloads and keeps it), else its sticker; a
+      // guest's photo lives in the app's own folder, which the widget can't
+      // read, so only an uploaded one travels.
+      wishes: {
+        n: wishes.length,
+        items: wishes
+          .filter((w) => !w.giftedAt)
+          .slice(0, 4)
+          .map((w) => {
+            const img = wishImages(w)[0] || "";
+            return { img: img.startsWith("http") ? img : null, sticker: w.emoji };
+          }),
+      },
       s: {
         today: t("evToday"),
         nextEmpty: t("wgNextEmpty"),
@@ -94,6 +106,7 @@ export function WidgetSync() {
         wishesEmpty: t("wgWishesEmpty"),
         pasteTitle: t("wgPasteTitle"),
         pasteBtn: t("wgPasteBtn"),
+        inDays: t("wgInDays"),
         locked: t("wgLocked"),
       },
     };

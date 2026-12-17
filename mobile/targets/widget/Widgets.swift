@@ -28,7 +28,8 @@ struct Occasion: Codable {
   let sticker: String?
 }
 
-struct WishList: Codable { let n: Int; let stickers: [String] }
+struct WishItem: Codable { let img: String?; let sticker: String }
+struct WishList: Codable { let n: Int; let items: [WishItem] }
 
 struct Payload: Codable {
   let premium: Int
@@ -94,7 +95,41 @@ func loc(_ ru: String, _ uk: String, _ en: String) -> String {
   return l.hasPrefix("ru") ? ru : l.hasPrefix("uk") ? uk : en
 }
 
-struct Entry: TimelineEntry { let date: Date; let p: Payload? }
+struct Entry: TimelineEntry {
+  let date: Date
+  let p: Payload?
+  /** wish photos, by their URL; only the wishes widget fills this */
+  var imgs: [String: UIImage] = [:]
+}
+
+// MARK: - wish photos
+
+/// A wish photo, shrunk and kept in the App Group folder, so the widget
+/// downloads each one once. Only the four in the payload are kept: anything
+/// else in the folder goes, or old photos would pile up for good.
+func photo(_ urlString: String) async -> UIImage? {
+  guard let url = URL(string: urlString), url.scheme == "https",
+        let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?.appendingPathComponent("wimg", isDirectory: true)
+  else { return nil }
+  try? FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+  // the bucket key is unique enough to name the file by
+  let file = dir.appendingPathComponent(url.path.replacingOccurrences(of: "/", with: "_") + ".jpg")
+  if let d = try? Data(contentsOf: file), let img = UIImage(data: d) { return img }
+  guard let (data, _) = try? await URLSession.shared.data(from: url), let img = UIImage(data: data) else { return nil }
+  // a tile is about 56pt: a full photo would eat the widget's memory budget
+  let side: CGFloat = 200
+  let scale = max(side / max(img.size.width, 1), side / max(img.size.height, 1))
+  let size = CGSize(width: img.size.width * scale, height: img.size.height * scale)
+  let small = UIGraphicsImageRenderer(size: size).image { _ in img.draw(in: CGRect(origin: .zero, size: size)) }
+  if let jpg = small.jpegData(compressionQuality: 0.8) { try? jpg.write(to: file) }
+  return small
+}
+
+func keepOnly(_ names: Set<String>) {
+  guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroup)?.appendingPathComponent("wimg", isDirectory: true),
+        let files = try? FileManager.default.contentsOfDirectory(atPath: dir.path) else { return }
+  for f in files where !names.contains(f) { try? FileManager.default.removeItem(at: dir.appendingPathComponent(f)) }
+}
 
 struct Provider: TimelineProvider {
   func placeholder(in context: Context) -> Entry { Entry(date: Date(), p: nil) }
@@ -108,6 +143,35 @@ struct Provider: TimelineProvider {
     let days = (0..<7).compactMap { i in Calendar.current.date(byAdding: .day, value: i, to: today) }
     let entries = [Entry(date: Date(), p: p)] + days.dropFirst().map { Entry(date: $0, p: p) }
     completion(Timeline(entries: entries, policy: .atEnd))
+  }
+}
+
+/// The wishes widget: the same timeline, with the wish photos fetched first.
+struct PhotoProvider: TimelineProvider {
+  func placeholder(in context: Context) -> Entry { Entry(date: Date(), p: nil) }
+  func getSnapshot(in context: Context, completion: @escaping (Entry) -> Void) {
+    Task { completion(await entry()) }
+  }
+  func getTimeline(in context: Context, completion: @escaping (Timeline<Entry>) -> Void) {
+    Task {
+      let e = await entry()
+      let today = startOfToday()
+      let days = (0..<7).compactMap { Calendar.current.date(byAdding: .day, value: $0, to: today) }
+      let entries = [e] + days.dropFirst().map { Entry(date: $0, p: e.p, imgs: e.imgs) }
+      completion(Timeline(entries: entries, policy: .atEnd))
+    }
+  }
+  private func entry() async -> Entry {
+    let p = load()
+    var imgs: [String: UIImage] = [:]
+    var keep = Set<String>()
+    for it in p?.wishes.items ?? [] {
+      guard let u = it.img, let url = URL(string: u) else { continue }
+      keep.insert(url.path.replacingOccurrences(of: "/", with: "_") + ".jpg")
+      if imgs[u] == nil, let img = await photo(u) { imgs[u] = img }
+    }
+    keepOnly(keep)
+    return Entry(date: Date(), p: p, imgs: imgs)
   }
 }
 
@@ -154,19 +218,6 @@ struct Avatar: View {
   var body: some View {
     Text(initial).font(.system(size: size * 0.44, weight: .bold)).foregroundColor(.white)
       .frame(width: size, height: size).background(Circle().fill(tint))
-  }
-}
-
-/// the days badge on a row: the nearest one in our blue, the rest quiet
-struct DaysPill: View {
-  let text: String
-  var accent: Bool = false
-  var body: some View {
-    Text(text).font(.system(size: 12, weight: .semibold))
-      .foregroundColor(accent ? .white : t2)
-      .lineLimit(1)
-      .padding(.horizontal, 8).padding(.vertical, 4)
-      .background(Capsule().fill(accent ? blue : Color.white.opacity(0.08)))
   }
 }
 
@@ -251,59 +302,6 @@ struct NextWidget: Widget {
   }
 }
 
-// MARK: - what is coming up
-
-struct SoonView: View {
-  let entry: Entry
-  var body: some View {
-    let p = entry.p
-    let today = startOfToday()
-    Group {
-      if let p, p.premium == 1 {
-        let rows = p.soon.compactMap { o -> (Occasion, Int)? in daysLeft(o, today).map { (o, $0) } }
-        if rows.isEmpty {
-          Empty(symbol: "calendar", text: p.s["soonEmpty"] ?? "Nothing coming up yet")
-        } else {
-          VStack(alignment: .leading, spacing: 0) {
-            HStack(alignment: .top) {
-              Text(p.s["soonTitle"] ?? "Coming up").font(.system(size: 15, weight: .heavy)).foregroundColor(.white)
-              Spacer(minLength: 8)
-              Sticker(id: rows.first?.0.sticker, side: 26)
-            }
-            Spacer(minLength: 6)
-            ForEach(Array(rows.enumerated()), id: \.offset) { i, row in
-              HStack(spacing: 8) {
-                Avatar(initial: row.0.initial, tint: color(row.0.color), size: 22)
-                Text(row.0.name).font(.system(size: 13, weight: .bold)).foregroundColor(.white).lineLimit(1)
-                Text(row.0.kind).font(.system(size: 13, weight: .medium)).foregroundColor(t2).lineLimit(1)
-                Spacer(minLength: 6)
-                DaysPill(text: row.1 == 0 ? (p.s["today"] ?? "Today") : "\(row.1) \(dayWord(row.1, p.lang))", accent: i == 0)
-              }
-              if i < rows.count - 1 { Spacer(minLength: 4) }
-            }
-          }
-          .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        }
-      } else {
-        Locked(text: p?.s["locked"] ?? "Premium")
-      }
-    }
-    .widgetURL(URL(string: entry.p?.premium != 1
-      ? "wishpool://paywall?src=widget"
-      : entry.p?.soon.first.map { "wishpool://room/\($0.roomId)?src=widget" } ?? "wishpool://room/new?src=widget"))
-    .containerBackground(for: .widget) { TintGlow(tint: entry.p?.premium == 1 ? entry.p?.soon.first?.color : nil) }
-  }
-}
-
-struct SoonWidget: Widget {
-  var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "soon", provider: Provider()) { SoonView(entry: $0) }
-      .configurationDisplayName(loc("Скоро праздники", "Скоро свята", "Coming up"))
-      .description(loc("Ближайшие даты из твоих комнат списком.", "Найближчі дати з твоїх кімнат списком.", "The nearest dates from your rooms, as a list."))
-      .supportedFamilies([.systemMedium])
-  }
-}
-
 // MARK: - your own wishes
 
 struct WishesView: View {
@@ -321,7 +319,7 @@ struct WishesView: View {
               Spacer(minLength: 6)
               Text("\(p.wishes.n)").font(.system(size: 15, weight: .heavy)).foregroundColor(.white)
             }
-            let tiles = Array(p.wishes.stickers.prefix(4))
+            let tiles = Array(p.wishes.items.prefix(4))
             VStack(spacing: 6) {
               ForEach(0..<2, id: \.self) { row in
                 HStack(spacing: 6) {
@@ -329,7 +327,18 @@ struct WishesView: View {
                     let i = row * 2 + col
                     RoundedRectangle(cornerRadius: 12, style: .continuous)
                       .fill(Color.white.opacity(0.07))
-                      .overlay { if i < tiles.count { Sticker(id: tiles[i], side: 32) } }
+                      .overlay {
+                        if i < tiles.count {
+                          // the wish's own photo fills the tile; without one, its sticker
+                          if let u = tiles[i].img, let img = entry.imgs[u] {
+                            Image(uiImage: img).resizable().scaledToFill()
+                              .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                          } else {
+                            Sticker(id: tiles[i].sticker, side: 32)
+                          }
+                        }
+                      }
+                      .clipped()
                   }
                 }
               }
@@ -348,7 +357,7 @@ struct WishesView: View {
 
 struct WishesWidget: Widget {
   var body: some WidgetConfiguration {
-    StaticConfiguration(kind: "wishes", provider: Provider()) { WishesView(entry: $0) }
+    StaticConfiguration(kind: "wishes", provider: PhotoProvider()) { WishesView(entry: $0) }
       .configurationDisplayName(loc("Мои желания", "Мої бажання", "My wishes"))
       .description(loc("Сколько желаний в твоём списке.", "Скільки бажань у твоєму списку.", "How many wishes are on your list."))
       .supportedFamilies([.systemSmall])
@@ -370,9 +379,9 @@ struct PasteView: View {
             .font(.system(size: 15, weight: .heavy)).foregroundColor(.white)
             .fixedSize(horizontal: false, vertical: true)
             .lineLimit(2).minimumScaleFactor(0.8)
-          HStack(spacing: 6) {
-            Image(systemName: "doc.on.clipboard").font(.system(size: 12, weight: .bold))
-            Text(p.s["pasteBtn"] ?? "Paste").font(.system(size: 13, weight: .bold)).lineLimit(1)
+          HStack(spacing: 5) {
+            Image(systemName: "plus").font(.system(size: 13, weight: .bold))
+            Text(p.s["pasteBtn"] ?? "Add").font(.system(size: 13, weight: .bold)).lineLimit(1)
           }
           .foregroundColor(.white)
           .frame(maxWidth: .infinity)
@@ -399,12 +408,77 @@ struct PasteWidget: Widget {
   }
 }
 
+// MARK: - the lock screen
+
+/// Her design (Figma 225:6772): the nearest occasion on the Lock Screen, as a
+/// rectangle (icon, name, how long) and as a ring with the days in it. iOS
+/// draws these in its own one-colour style, so there is no glow and no colour
+/// here, only the shapes.
+struct LockView: View {
+  @Environment(\.widgetFamily) var family
+  let entry: Entry
+  /// the ring fills as the day comes closer, over the last month
+  private func progress(_ n: Int) -> Double { max(0, min(1, 1 - Double(min(n, 30)) / 30)) }
+  var body: some View {
+    let p = entry.p
+    let o = p?.next
+    let n = o.flatMap { daysLeft($0, startOfToday()) }
+    Group {
+      if let p, p.premium == 1, let o, let n {
+        if family == .accessoryCircular {
+          Gauge(value: progress(n)) {
+            Text("")
+          } currentValueLabel: {
+            VStack(spacing: -1) {
+              Text("\(n)").font(.system(size: 20, weight: .bold))
+              Text(dayWord(n, p.lang)).font(.system(size: 10, weight: .medium))
+            }
+          }
+          .gaugeStyle(.accessoryCircularCapacity)
+        } else {
+          HStack(spacing: 8) {
+            Image(systemName: o.md != nil ? "birthday.cake.fill" : "calendar")
+              .font(.system(size: 18, weight: .medium))
+            VStack(alignment: .leading, spacing: 1) {
+              Text(o.name).font(.system(size: 15, weight: .semibold)).lineLimit(1)
+              Text(n == 0 ? (p.s["today"] ?? "Today") : "\(p.s["inDays"] ?? "In") \(n) \(dayWord(n, p.lang))")
+                .font(.system(size: 13, weight: .regular)).lineLimit(1).minimumScaleFactor(0.8)
+            }
+          }
+          .frame(maxWidth: .infinity, alignment: .leading)
+        }
+      } else if family == .accessoryCircular {
+        Image(systemName: "crown.fill").font(.system(size: 18, weight: .semibold))
+      } else {
+        HStack(spacing: 8) {
+          Image(systemName: "crown.fill").font(.system(size: 17, weight: .medium))
+          Text(p?.s["locked"] ?? "Premium").font(.system(size: 14, weight: .semibold)).lineLimit(2)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+      }
+    }
+    .widgetURL(URL(string: entry.p?.premium != 1
+      ? "wishpool://paywall?src=widget"
+      : entry.p?.next.map { "wishpool://room/\($0.roomId)?src=widget" } ?? "wishpool://?src=widget"))
+    .containerBackground(.clear, for: .widget)
+  }
+}
+
+struct LockWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "lock", provider: Provider()) { LockView(entry: $0) }
+      .configurationDisplayName(loc("Ближайший праздник", "Найближче свято", "Next occasion"))
+      .description(loc("Счётчик дней на экране блокировки.", "Лічильник днів на екрані блокування.", "A countdown on your Lock Screen."))
+      .supportedFamilies([.accessoryRectangular, .accessoryCircular])
+  }
+}
+
 @main
 struct WishpoolWidgets: WidgetBundle {
   var body: some Widget {
     NextWidget()
-    SoonWidget()
     WishesWidget()
     PasteWidget()
+    LockWidget()
   }
 }
