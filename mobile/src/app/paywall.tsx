@@ -134,7 +134,7 @@ function Paywall() {
         {/* our glass star on top with the headline, centred and all white; no line under it, the perks say it */}
         <View className="items-center pt-8">
           <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92, marginBottom: 16 }} contentFit="contain" />
-          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[36px] leading-[42px] text-white" style={{ letterSpacing: -1.2 }}>{t("pwTitle")}</Txt>
+          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[40px] leading-[46px] text-white" style={{ letterSpacing: -1.2 }}>{t("pwTitle")}</Txt>
         </View>
 
         {/* what Premium gives: centred in the space left, so the gap up to the
