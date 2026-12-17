@@ -332,13 +332,18 @@ struct WishesView: View {
                           // the wish's own photo fills the tile; without one, its sticker
                           if let u = tiles[i].img, let img = entry.imgs[u] {
                             Image(uiImage: img).resizable().scaledToFill()
-                              .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                           } else {
                             Sticker(id: tiles[i].sticker, side: 32)
                           }
+                        } else {
+                          // room for one more: a quiet plus, the way the Home Screen does it
+                          Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
+                            .foregroundColor(.white.opacity(0.45))
                         }
                       }
-                      .clipped()
+                      // the tile does the clipping, not the picture: a filled photo
+                      // runs past its own frame, so its corners stayed square
+                      .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
                   }
                 }
               }

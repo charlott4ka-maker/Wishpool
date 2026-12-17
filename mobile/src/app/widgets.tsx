@@ -94,7 +94,7 @@ function WishesFace() {
         </View>
         <View className="flex-1 flex-row flex-wrap" style={{ gap: 6 }}>
           {tiles.map((s) => (
-            <View key={s} className="items-center justify-center overflow-hidden" style={{ width: tile, height: (W - 24 - 8 - 18 - 6) / 2, borderRadius: 10, backgroundColor: "rgba(255,255,255,0.07)" }}>
+            <View key={s} className="items-center justify-center overflow-hidden" style={{ width: tile, height: (W - 24 - 8 - 18 - 6) / 2, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.07)" }}>
               <Sticker emoji={s} size={28} />
             </View>
           ))}
@@ -162,8 +162,9 @@ export default function WidgetsScreen() {
           {/* the phone, cut off at the bottom like Apple's own explainers */}
           <View className="mx-6 overflow-hidden" style={{ height: 300, borderTopLeftRadius: 44, borderTopRightRadius: 44, backgroundColor: "#262B33" }}>
             <View className="self-center" style={{ marginTop: 14, width: 96, height: 28, borderRadius: 14, backgroundColor: "#15181D" }} />
-            {/* the widget sits in the middle of the phone */}
-            <Animated.View className="self-center" style={[{ marginTop: 40, width: W, height: W, borderRadius: 30, overflow: "hidden", backgroundColor: C.card }, face]}>
+            {/* the widget sits in the middle of the phone; the corner is the
+                iPhone's own, 22 at this size: rounder than that ate the title */}
+            <Animated.View className="self-center" style={[{ marginTop: 40, width: W, height: W, borderRadius: 22, overflow: "hidden", backgroundColor: C.card }, face]}>
               <Face kind={STEPS[step]} />
             </Animated.View>
             {/* the phone fades into the card at the bottom */}
