@@ -5,7 +5,7 @@
 import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
-import { Check, X } from "lucide-react-native";
+import { Check, Folder, ImagePlus, Sticker, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,7 +15,7 @@ import { Pill, Txt } from "../components/ui";
 import { useT } from "../i18n";
 import { DAY_FORMS, plural } from "../lib/dates";
 import { haptic } from "../lib/haptics";
-import { PREMIUM_ENABLED } from "../subscription/featureFlags";
+import { PLAN_LIMITS, PREMIUM_ENABLED } from "../subscription/featureFlags";
 import type { PremiumPackage } from "../subscription/purchases";
 import { useSubscription } from "../subscription/SubscriptionContext";
 import { EdgeGlow } from "../components/EdgeGlow";
@@ -29,6 +29,15 @@ const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || "https://wishpool.clickbr
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || "https://wishpool.clickbrickk.com/privacy";
 
 const ORDER: Record<string, number> = { annual: 0, monthly: 1 };
+
+// What Premium gives, three lines, the strongest first: the tiles are the ones
+// from the Premium page, a size up. No blue tile here, it would sink into the
+// glow; folders take the purple one.
+const PERK_ROWS = [
+  { icon: Folder, tint: "#AF52DE", key: "pwPerkFolders" },
+  { icon: Sticker, tint: "#FF9500", key: "pwPerkStickers" },
+  { icon: ImagePlus, tint: "#FF4D8D", key: "pwPerkPhotos" },
+] as const;
 
 export default function PaywallRoute() {
   useAccent(); // re-render in place when the app colour changes
@@ -121,12 +130,26 @@ function Paywall() {
           <X size={20} color="#fff" />
         </Pressable>
 
-        {/* our glass star on top, the title and line under it, centred */}
-        <View className="flex-1 items-center justify-center py-8">
+        {/* our glass star on top with the title, centred; no line under it, the perks say it */}
+        <View className="items-center pt-8">
           <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92, marginBottom: 16 }} contentFit="contain" />
           <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2 }}>Wishpool</Txt>
           <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2, color: "#8FC4FF" }}>Premium</Txt>
-          <Txt className="mt-3 max-w-[300px] text-center text-[16px] leading-[22px]" style={{ color: "rgba(255,255,255,0.82)" }}>{isPremium ? t("premiumActive") : t("premiumCardSub")}</Txt>
+        </View>
+
+        {/* what Premium gives: centred in the space left, so the gap up to the
+            title and the gap down to the plans are the same */}
+        <View className="flex-1 justify-center py-8">
+          <View className="gap-4">
+            {PERK_ROWS.map(({ icon: Icon, tint, key }) => (
+              <View key={key} className="flex-row items-center gap-4">
+                <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: tint }}>
+                  <Icon size={22} color="#fff" strokeWidth={2.2} />
+                </View>
+                <Txt className="flex-1 font-m600 text-[16px] leading-[21px]">{t(key, { n: PLAN_LIMITS.premium.photosPerWish })}</Txt>
+              </View>
+            ))}
+          </View>
         </View>
 
         {isPremium ? (
