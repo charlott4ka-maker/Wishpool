@@ -277,7 +277,8 @@ struct NextView: View {
           }
           .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .leading)
           .overlay(alignment: .topTrailing) {
-            Sticker(id: o.sticker, side: 76).offset(x: 22, y: -14)
+            // further into the corner than before: it crowded the name (her call)
+            Sticker(id: o.sticker, side: 76).offset(x: 30, y: -22)
           }
         } else {
           Empty(symbol: "calendar", text: p.s["nextEmpty"] ?? "Add a date to a room")
@@ -304,6 +305,34 @@ struct NextWidget: Widget {
 
 // MARK: - your own wishes
 
+/// One tile of the wish grid: the wish's own photo if it has one, else its
+/// sticker, else a plus where there is room for one more. The tile does the
+/// clipping, not the picture: a filled photo runs past its own frame, so its
+/// corners came out square next to the empty ones.
+struct WishTile: View {
+  let item: WishItem?
+  let img: UIImage?
+  var radius: CGFloat = 12
+  var side: CGFloat = 32
+  var body: some View {
+    RoundedRectangle(cornerRadius: radius, style: .continuous)
+      .fill(Color.white.opacity(0.07))
+      .overlay {
+        if let item {
+          if let img {
+            Image(uiImage: img).resizable().scaledToFill()
+          } else {
+            Sticker(id: item.sticker, side: side)
+          }
+        } else {
+          Image(systemName: "plus").font(.system(size: side * 0.55, weight: .semibold))
+            .foregroundColor(.white.opacity(0.45))
+        }
+      }
+      .clipShape(RoundedRectangle(cornerRadius: radius, style: .continuous))
+  }
+}
+
 struct WishesView: View {
   let entry: Entry
   var body: some View {
@@ -325,25 +354,8 @@ struct WishesView: View {
                 HStack(spacing: 6) {
                   ForEach(0..<2, id: \.self) { col in
                     let i = row * 2 + col
-                    RoundedRectangle(cornerRadius: 12, style: .continuous)
-                      .fill(Color.white.opacity(0.07))
-                      .overlay {
-                        if i < tiles.count {
-                          // the wish's own photo fills the tile; without one, its sticker
-                          if let u = tiles[i].img, let img = entry.imgs[u] {
-                            Image(uiImage: img).resizable().scaledToFill()
-                          } else {
-                            Sticker(id: tiles[i].sticker, side: 32)
-                          }
-                        } else {
-                          // room for one more: a quiet plus, the way the Home Screen does it
-                          Image(systemName: "plus").font(.system(size: 17, weight: .semibold))
-                            .foregroundColor(.white.opacity(0.45))
-                        }
-                      }
-                      // the tile does the clipping, not the picture: a filled photo
-                      // runs past its own frame, so its corners stayed square
-                      .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+                    let it = i < tiles.count ? tiles[i] : nil
+                    WishTile(item: it, img: it?.img.flatMap { entry.imgs[$0] })
                   }
                 }
               }
@@ -366,6 +378,55 @@ struct WishesWidget: Widget {
       .configurationDisplayName(loc("Мои желания", "Мої бажання", "My wishes"))
       .description(loc("Сколько желаний в твоём списке.", "Скільки бажань у твоєму списку.", "How many wishes are on your list."))
       .supportedFamilies([.systemSmall])
+  }
+}
+
+/// The same list, medium: the title on top and the wishes in one row across.
+/// Four tiles always, a plus where a wish is missing, so a list with one thing
+/// in it still reads as a widget rather than an empty plate (the medium list of
+/// occasions failed exactly there).
+struct WishesRowView: View {
+  let entry: Entry
+  var body: some View {
+    let p = entry.p
+    Group {
+      if let p, p.premium == 1 {
+        VStack(alignment: .leading, spacing: 10) {
+          HStack {
+            Text(p.s["wishesTitle"] ?? "My wishes").font(.system(size: 15, weight: .heavy)).foregroundColor(.white).lineLimit(1)
+            Spacer(minLength: 8)
+            if p.wishes.n > 0 {
+              Text("\(p.wishes.n)").font(.system(size: 15, weight: .heavy)).foregroundColor(t2)
+            }
+          }
+          if p.wishes.n == 0 {
+            Text(p.s["wishesEmpty"] ?? "Add your first wish")
+              .font(.system(size: 13, weight: .semibold)).foregroundColor(t2)
+          }
+          let tiles = Array(p.wishes.items.prefix(4))
+          HStack(spacing: 8) {
+            ForEach(0..<4, id: \.self) { i in
+              let it = i < tiles.count ? tiles[i] : nil
+              WishTile(item: it, img: it?.img.flatMap { entry.imgs[$0] }, radius: 14, side: 40)
+            }
+          }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+      } else {
+        Locked(text: p?.s["locked"] ?? "Premium")
+      }
+    }
+    .widgetURL(URL(string: entry.p?.premium != 1 ? "wishpool://paywall?src=widget" : "wishpool://?src=widget"))
+    .containerBackground(for: .widget) { TintGlow() }
+  }
+}
+
+struct WishesRowWidget: Widget {
+  var body: some WidgetConfiguration {
+    StaticConfiguration(kind: "wishesRow", provider: PhotoProvider()) { WishesRowView(entry: $0) }
+      .configurationDisplayName(loc("Список желаний", "Список бажань", "Wishlist"))
+      .description(loc("Твои желания с фото в один ряд.", "Твої бажання з фото в один ряд.", "Your wishes with their photos, in a row."))
+      .supportedFamilies([.systemMedium])
   }
 }
 
@@ -483,6 +544,7 @@ struct WishpoolWidgets: WidgetBundle {
   var body: some Widget {
     NextWidget()
     WishesWidget()
+    WishesRowWidget()
     PasteWidget()
     LockWidget()
   }
