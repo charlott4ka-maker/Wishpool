@@ -124,7 +124,7 @@ export const MOBILE_STRINGS = {
   premiumGiftForever: { uk: "Premium у подарунок назавжди", ru: "Premium в подарок навсегда", en: "Premium as a gift, forever" },
   premiumActive: { uk: "Premium активний", ru: "Premium активен", en: "Premium is on" },
   premiumCardTitle: { uk: "Wishpool Premium", ru: "Wishpool Premium", en: "Wishpool Premium" },
-  premiumCardSub: { uk: "Папки з хутра й шкіри, 3D‑стікери, віджети і тема застосунку.", ru: "Папки из меха и кожи, 3D‑стикеры, виджеты и тема приложения.", en: "Folders in fur and leather, 3D stickers, widgets and your app theme." },
+  premiumCardSub: { uk: "Нехай твій вішлист виглядає так, як ти хочеш.", ru: "Пусть твой вишлист выглядит так, как ты хочешь.", en: "Let your wishlist look the way you want." },
   premiumTry: { uk: "Спробувати безкоштовно", ru: "Попробовать бесплатно", en: "Try for free" },
   premiumTgSub: { uk: "Поки є лише в застосунку для iPhone: кастомні папки, своє фото на папці, кольори й іконка.", ru: "Пока есть только в приложении для iPhone: кастомные папки, своё фото на папке, цвета и иконка.", en: "For now it's only in the iPhone app: custom folders, your own photo on a folder, colours and an icon." },
   premiumGetApp: { uk: "Завантажити в App Store", ru: "Скачать в App Store", en: "Get it on the App Store" },
