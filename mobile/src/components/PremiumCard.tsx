@@ -36,7 +36,7 @@ export function PremiumCard() {
         <View style={{ marginTop: Platform.OS === "web" ? -3 : 0 }}>
           <Crown size={18} color="#fff" fill="#fff" strokeWidth={1.5} />
         </View>
-        <Txt className="font-m800 text-[17px] text-white">{t("premium")}</Txt>
+        <Txt className="flex-1 font-m800 text-[17px] text-white">{t("premiumCardTitle")}</Txt>
       </View>
       <Txt className="mt-2 text-[14px] leading-[20px]" style={{ color: "rgba(255,255,255,0.85)" }}>{t(IN_TG ? "premiumTgSub" : "premiumCardSub")}</Txt>
       <View className="mt-4 flex-row">
