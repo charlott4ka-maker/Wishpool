@@ -163,8 +163,9 @@ export const MOBILE_STRINGS = {
   perkIconSub: { uk: "Скляна зірка на темному тлі на екрані «Додому».", ru: "Стеклянная звезда на тёмном фоне на экране «Домой».", en: "A glass star on dark blue on your Home Screen." },
   // the paywall's own perk lines: one line each, no second line under them
   pwPerkFolders: { uk: "Обирай матеріал, колір і своє фото для папки", ru: "Выбирай материал, цвет и своё фото для папки", en: "Choose a folder's material, colour and photo" },
-  pwPerkStickers: { uk: "Прикрашай кімнати ексклюзивними 3D-стікерами", ru: "Украшай комнаты эксклюзивными 3D-стикерами", en: "Decorate rooms with exclusive 3D stickers" },
+  pwPerkStickers: { uk: "Прикрашай кімнати ексклюзивними 3D‑стікерами", ru: "Украшай комнаты эксклюзивными 3D‑стикерами", en: "Decorate rooms with exclusive 3D stickers" },
   pwPerkPhotos: { uk: "До {n} фото до кожного бажання", ru: "До {n} фото к каждому желанию", en: "Up to {n} photos on every wish" },
+  pwPerkTheme: { uk: "Свій колір і іконка застосунку", ru: "Свой цвет и иконка приложения", en: "Your own app colour and icon" },
   premiumNextPay: { uk: "Підписка активна. Наступний платіж {date}", ru: "Подписка активна. Следующий платёж {date}", en: "Subscription active. Next payment {date}" },
   premiumUntil: { uk: "Підписка активна до {date}", ru: "Подписка активна до {date}", en: "Subscription active until {date}" },
   premiumManage: { uk: "Керувати підпискою", ru: "Управлять подпиской", en: "Manage subscription" },

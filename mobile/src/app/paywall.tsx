@@ -5,7 +5,7 @@
 import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
-import { Check, Folder, ImagePlus, Sticker, X } from "lucide-react-native";
+import { Check, Folder, ImagePlus, Palette, Sticker, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -30,13 +30,14 @@ const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || "https://wishpool.cli
 
 const ORDER: Record<string, number> = { annual: 0, monthly: 1 };
 
-// What Premium gives, three lines, the strongest first: the tiles are the ones
-// from the Premium page, a size up. No blue tile here, it would sink into the
+// What Premium gives, a line each, the strongest first: the tiles are the ones
+// from the Premium page. No blue tile here, it would sink into the
 // glow; folders take the purple one.
 const PERK_ROWS = [
   { icon: Folder, tint: "#AF52DE", key: "pwPerkFolders" },
   { icon: Sticker, tint: "#FF9500", key: "pwPerkStickers" },
   { icon: ImagePlus, tint: "#FF4D8D", key: "pwPerkPhotos" },
+  { icon: Palette, tint: "#34C759", key: "pwPerkTheme" },
 ] as const;
 
 export default function PaywallRoute() {
@@ -133,8 +134,9 @@ function Paywall() {
         {/* our glass star on top with the title, centred; no line under it, the perks say it */}
         <View className="items-center pt-8">
           <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92, marginBottom: 16 }} contentFit="contain" />
-          <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2 }}>Wishpool</Txt>
-          <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2, color: "#8FC4FF" }}>Premium</Txt>
+          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[36px] leading-[42px]" style={{ letterSpacing: -1.2 }}>
+            Wishpool <Txt className="font-m800" style={{ color: "#8FC4FF" }}>Premium</Txt>
+          </Txt>
         </View>
 
         {/* what Premium gives: centred in the space left, so the gap up to the
@@ -143,8 +145,8 @@ function Paywall() {
           <View className="gap-4">
             {PERK_ROWS.map(({ icon: Icon, tint, key }) => (
               <View key={key} className="flex-row items-center gap-4">
-                <View className="items-center justify-center" style={{ width: 40, height: 40, borderRadius: 12, backgroundColor: tint }}>
-                  <Icon size={22} color="#fff" strokeWidth={2.2} />
+                <View className="items-center justify-center" style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: tint }}>
+                  <Icon size={19} color="#fff" strokeWidth={2.2} />
                 </View>
                 <Txt className="flex-1 font-m600 text-[16px] leading-[21px]">{t(key, { n: PLAN_LIMITS.premium.photosPerWish })}</Txt>
               </View>
