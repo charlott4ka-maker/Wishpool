@@ -1,194 +1,177 @@
 // How to add our widgets (Premium › Widgets), like Mononote's explainer: a
-// phone in a card where a widget grows from small to medium and swaps between
-// Birthday and Secret Santa on a loop, and the steps under it.
+// phone in a card where a widget grows from small to medium and runs through
+// our four widgets on a loop, and the steps under it. Every face here is drawn
+// the same way as in targets/widget/Widgets.swift.
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { Cake, ChevronLeft, Gift, Snowflake } from "lucide-react-native";
+import { ChevronLeft, ClipboardPaste } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
-import Svg, { Defs, LinearGradient as SvgGradient, Path, Stop } from "react-native-svg";
+import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { EdgeGlow } from "../components/EdgeGlow";
 import { Sticker } from "../components/Sticker";
 import { GlassCircle, Txt } from "../components/ui";
 import { useT } from "../i18n";
-import { C, mixHex } from "../theme/tokens";
+import { C } from "../theme/tokens";
 import { useAccent } from "../theme/accent";
 
 const SMALL = 132; // a small widget, the phone mockup's scale
 const MEDIUM = 288;
 const H = 132;
-const BDAY_TINT = "#FF4D8D"; // the demo birthday room's colour
-// snowflakes on the Santa widget, as fractions of its box: x, y, size, opacity (the same in Widgets.swift)
-export const FLAKES: [number, number, number, number][] = [
-  [0.9, 0.1, 16, 0.35], [0.82, 0.34, 10, 0.22], [0.95, 0.5, 12, 0.26], [0.86, 0.72, 8, 0.18], [0.97, 0.28, 8, 0.18], [0.76, 0.12, 9, 0.2],
-];
+const PINK = "#FF4D8D"; // the demo birthday room's colour
 const EASE = Easing.bezier(0.3, 0, 0.2, 1);
-// the loop: birthday small, birthday medium, santa small, santa medium
-type Kind = "bday" | "folder" | "santa" | "santaFolder";
-// TEMPORARY while she picks a birthday widget: the folder variant is in the loop too
+
+type Kind = "next" | "soon" | "wishes" | "paste";
 const STEPS: { kind: Kind; wide: boolean }[] = [
-  { kind: "folder", wide: false },
-  { kind: "folder", wide: true },
-  { kind: "santaFolder", wide: false },
-  { kind: "santaFolder", wide: true },
-  { kind: "bday", wide: false },
-  { kind: "bday", wide: true },
-  { kind: "santa", wide: false },
-  { kind: "santa", wide: true },
+  { kind: "next", wide: false },
+  { kind: "soon", wide: true },
+  { kind: "wishes", wide: false },
+  { kind: "paste", wide: false },
 ];
+
+/** the room colour as a soft light out of the top right corner (TintGlow in Widgets.swift) */
+function Glow({ tint, wide }: { tint: string; wide: boolean }) {
+  const w = wide ? MEDIUM : SMALL;
+  const side = Math.max(w, H) * 1.6;
+  const id = `wg-${wide ? "w" : "s"}-${tint.replace("#", "")}`;
+  return (
+    <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: C.raised }}>
+      <Svg width={w} height={H} style={{ position: "absolute" }}>
+        <Defs>
+          <RadialGradient id={id} cx="50%" cy="50%" r="50%">
+            <Stop offset="0" stopColor={tint} stopOpacity={0.85} />
+            <Stop offset="0.5" stopColor={tint} stopOpacity={0.28} />
+            <Stop offset="1" stopColor={tint} stopOpacity={0} />
+          </RadialGradient>
+        </Defs>
+        <Rect x={w * 0.92 - side / 2} y={H * 0.02 - side / 2} width={side} height={side} fill={`url(#${id})`} />
+      </Svg>
+    </View>
+  );
+}
 
 function Avatar({ letter, tint, size }: { letter: string; tint: string; size: number }) {
   return (
     <View style={{ width: size, height: size, borderRadius: size / 2, backgroundColor: tint, alignItems: "center", justifyContent: "center" }}>
-      <Txt className="font-m700 text-white" style={{ fontSize: size * 0.42 }}>{letter}</Txt>
+      <Txt className="font-m700 text-white" style={{ fontSize: size * 0.44 }}>{letter}</Txt>
     </View>
   );
 }
 
-/** a flip calendar card (FlipCard in Widgets.swift, her reference): dark bezel, grey card
- *  folded across the middle with hinges at the sides, a big light number, the unit under it */
-function FlipCard({ big, unit, size, style }: { big: string; unit: string; size: number; style?: object }) {
+function Pill({ text, accent }: { text: string; accent?: boolean }) {
   return (
-    <View style={[{ borderRadius: 16, backgroundColor: "#101114", borderWidth: 1, borderColor: "rgba(255,255,255,0.08)", padding: 6 }, style]}>
-      <View className="flex-1 items-center justify-center overflow-hidden" style={{ borderRadius: 11 }}>
-        <LinearGradient colors={["#3A3C43", "#2B2D33"]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-        <Txt className="font-m800" style={{ fontSize: size, lineHeight: size * 1.02, color: "#DADBDF" }}>{big}</Txt>
-        <Txt className="font-m700" style={{ fontSize: Math.max(11, size * 0.24), color: "#A9ABB0", marginTop: -2 }}>{unit}</Txt>
-        <View pointerEvents="none" style={{ position: "absolute", left: 0, right: 0, top: "42%", height: 2, backgroundColor: "rgba(0,0,0,0.55)" }} />
+    <View style={{ borderRadius: 999, paddingHorizontal: 8, paddingVertical: 4, backgroundColor: accent ? C.blue : "rgba(255,255,255,0.08)" }}>
+      <Txt numberOfLines={1} className="font-m600 text-[12px]" style={{ color: accent ? "#fff" : C.t2 }}>{text}</Txt>
+    </View>
+  );
+}
+
+/** the nearest occasion: who, how many days, and what the day is */
+function NextFace() {
+  const { t } = useT();
+  return (
+    <View className="flex-1">
+      <Glow tint={PINK} wide={false} />
+      <View className="flex-1 p-3">
+        <Avatar letter={t("wgDemoBdayName")[0]} tint={PINK} size={30} />
+        <Txt numberOfLines={1} className="mt-1.5 font-m800 text-[14px] text-white">{t("wgDemoBdayName")}</Txt>
+        <View className="flex-1" />
+        <View className="flex-row items-baseline" style={{ gap: 5 }}>
+          <Txt className="font-m800 text-[40px] leading-[42px] text-white">5</Txt>
+          <Txt className="font-m700 text-[15px]" style={{ color: "rgba(255,255,255,0.9)" }}>{t("wgDemoDays")}</Txt>
+        </View>
+        <Txt numberOfLines={1} className="text-[11px]" style={{ color: "rgba(255,255,255,0.6)" }}>{t("wgUntilBday")}</Txt>
       </View>
-      {/* the hinges */}
-      <View pointerEvents="none" style={{ position: "absolute", left: 4, top: "34%", width: 4, height: "16%", borderRadius: 2, backgroundColor: "#9A9DA3" }} />
-      <View pointerEvents="none" style={{ position: "absolute", right: 4, top: "34%", width: 4, height: "16%", borderRadius: 2, backgroundColor: "#9A9DA3" }} />
+      <View pointerEvents="none" className="absolute" style={{ top: -14, right: -22 }}>
+        <Sticker emoji="stk:cake" size={76} />
+      </View>
     </View>
   );
 }
 
-/** the birthday widget: the room colour's glow from the bottom, who, and the days on a flip
- *  card (full width on a small one; on a medium one bigger, on the right, the sticker left) */
-function BdayFolder({ wide }: { wide: boolean }) {
+/** what is coming up: the nearest dates as a list */
+function SoonFace() {
   const { t } = useT();
-  const head = (
-    <View>
-      <Txt numberOfLines={1} className="font-m600 text-[11px]" style={{ color: "rgba(255,255,255,0.65)" }}>{t("wgBday")}</Txt>
-      <Txt numberOfLines={1} className="font-m800 text-white" style={{ fontSize: wide ? 22 : 16 }}>{t("wgDemoBdayName")}</Txt>
-    </View>
-  );
+  const rows: [string, string, number, string][] = [
+    [t("wgDemoBdayName"), t("wgBday"), 5, PINK],
+    [t("wgDemoSantaName"), t("wgKindEvent"), 12, "#0A82F9"],
+    [t("wgDemoName3"), t("wgKindAnniv"), 20, "#AF52DE"],
+  ];
   return (
-    <View className="flex-1" style={{ backgroundColor: C.raised }}>
-      <EdgeGlow side="bottom" tint={BDAY_TINT} />
-      {wide ? (
-        <View className="flex-1 flex-row p-3.5" style={{ gap: 14 }}>
-          <View className="flex-1 justify-between">
-            {head}
-            <Sticker emoji="stk:cake" size={50} rotate={-6} />
-          </View>
-          <FlipCard big="5" unit={t("wgDemoDays")} size={56} style={{ width: 150 }} />
+    <View className="flex-1">
+      <Glow tint={PINK} wide />
+      <View className="flex-1 p-3">
+        <View className="flex-row items-start">
+          <Txt className="flex-1 font-m800 text-[15px] text-white">{t("wgSoonTitle")}</Txt>
+          <Sticker emoji="stk:cake" size={26} />
         </View>
-      ) : (
-        <View className="flex-1 p-3" style={{ gap: 6 }}>
-          {head}
-          <FlipCard big="5" unit={t("wgDemoDays")} size={36} style={{ flex: 1 }} />
-        </View>
-      )}
-    </View>
-  );
-}
-
-/** the birthday, variant 2 (BirthdayFolderView in Widgets.swift): a folder filling the widget
- *  like the app's folders: tall gift cards with a white edge peeking out of the back, a frosted
- *  front (a blur and the room colour), a soft bevel and a light lip, and a glass pill */
-// snowflakes over the Santa folder (folderFlakes in Widgets.swift): x, y, size, opacity
-const FOLDER_FLAKES: [number, number, number, number][] = [[0.08, 0.1, 14, 0.5], [0.92, 0.08, 12, 0.45], [0.15, 0.62, 10, 0.35], [0.86, 0.58, 13, 0.4], [0.5, 0.94, 8, 0.25], [0.33, 0.06, 9, 0.35], [0.7, 0.72, 9, 0.3]];
-const GIFT_CARDS = ["stk:headphones", "stk:lipstick", "stk:book"];
-function GiftFolder({ wide, santa }: { wide: boolean; santa?: boolean }) {
-  const tint = santa ? "#8F2F3F" : BDAY_TINT;
-  const cards = santa ? ["stk:camera", "stk:glassheart", "stk:disco"] : GIFT_CARDS;
-  const { t } = useT();
-  const w = wide ? MEDIUM : SMALL, h = H;
-  const ch = h * (wide ? 0.66 : 0.6), cw = ch * 0.82;
-  const spots: [number, number, number][] = wide ? [[0.22, 0.13, -10], [0.78, 0.11, 9], [0.5, 0.04, 0]] : [[0.3, 0.14, -10], [0.72, 0.12, 9], [0.5, 0.05, 0]];
-  const yT = h * 0.42, yB = h * (wide ? 0.52 : 0.54), xt = w * (wide ? 0.42 : 0.5), rt = 22;
-  // the sides and the bottom run past the widget, so the shade and the lip only show along the top
-  const front = `M -20 ${yT} L ${xt - 18} ${yT} C ${xt + 4} ${yT} ${xt} ${yB} ${xt + 22} ${yB} L ${w + 20} ${yB} L ${w + 20} ${h + 20} L -20 ${h + 20} Z`;
-  return (
-    <View style={{ width: w, height: h, overflow: "hidden" }}>
-      <LinearGradient colors={[mixHex(C.card, tint, 0.36), mixHex(C.card, tint, 0.26)]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-      {spots.map(([x, y, r], i) => (
-        <View key={i} style={{ position: "absolute", left: w * x - cw / 2, top: h * y, width: cw, height: ch, padding: 3, borderRadius: 10, backgroundColor: "#fff", transform: [{ rotate: `${r}deg` }] }}>
-          <View className="flex-1 items-center justify-center overflow-hidden" style={{ borderRadius: 7 }}>
-            <LinearGradient colors={["#F1F4F9", "#D9E0EB"]} style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }} />
-            <Sticker emoji={cards[i]} size={cw * 0.8} />
-          </View>
-        </View>
-      ))}
-      {/* the front: one shape with its tab (FullFront in Widgets.swift), the room colour over the
-          cards so they show through faintly, a soft shade inside the edge and a light lip */}
-      <Svg width={w} height={h} style={{ position: "absolute" }}>
-        <Defs>
-          <SvgGradient id={`gf-${santa ? "s" : "b"}-${wide}`} x1="0" y1="0" x2="0" y2="1">
-            <Stop offset={yT / h} stopColor={mixHex(C.card, tint, 0.62)} stopOpacity={0.9} />
-            <Stop offset="1" stopColor={mixHex(C.card, tint, 0.48)} stopOpacity={1} />
-          </SvgGradient>
-        </Defs>
-        <Path d={front} fill={`url(#gf-${santa ? "s" : "b"}-${wide})`} />
-        <Path d={front} fill="none" stroke="#000" strokeOpacity={0.12} strokeWidth={10} />
-        <Path d={front} fill="none" stroke="#fff" strokeOpacity={0.22} strokeWidth={1.2} />
-      </Svg>
-      {santa
-        ? FOLDER_FLAKES.map(([x, y, size, o], i) => (
-            <View key={i} pointerEvents="none" style={{ position: "absolute", left: w * x - size / 2, top: h * y - size / 2, opacity: o }}>
-              <Snowflake size={size} color="#fff" strokeWidth={1.5} absoluteStrokeWidth />
+        <View className="flex-1 justify-end" style={{ gap: 6 }}>
+          {rows.map(([name, kind, days, tint], i) => (
+            <View key={name} className="flex-row items-center" style={{ gap: 8 }}>
+              <Avatar letter={name[0]} tint={tint} size={22} />
+              <Txt numberOfLines={1} className="font-m700 text-[13px] text-white">{name}</Txt>
+              <Txt numberOfLines={1} className="flex-1 text-[13px] text-t2">{kind}</Txt>
+              <Pill text={`${days} ${t("wgDemoDays")}`} accent={i === 0} />
             </View>
-          ))
-        : null}
-      <View className="absolute flex-row items-center self-center" style={{ bottom: wide ? 12 : 10, height: wide ? 36 : 30, paddingHorizontal: wide ? 14 : 9, gap: wide ? 6 : 4, borderRadius: 999, backgroundColor: "rgba(255,255,255,0.2)", borderWidth: 0.5, borderColor: "rgba(255,255,255,0.25)", maxWidth: w - 16 }}>
-        {santa ? <Gift size={wide ? 14 : 11} color="#fff" strokeWidth={2} /> : <Cake size={wide ? 14 : 11} color="#fff" strokeWidth={2} />}
-        <Txt numberOfLines={1} className="font-m700 text-white" style={{ fontSize: wide ? 15 : santa ? 10.5 : 11.5, flexShrink: 1 }}>
-          {santa ? `${wide ? t("wgYouGive") + " " : ""}${t("wgDemoSantaName")} · ${t("wgDemoSwapDays")}` : `${t("wgDemoBdayName")} · ${t("wgDemoIn")}`}
-        </Txt>
+          ))}
+        </View>
       </View>
     </View>
   );
 }
 
-/** what the widget shows, small or wide (the same drawing as targets/widget/Widgets.swift):
- * the birthday as its room's folder; Secret Santa in the Premium card's look with a red glow */
-function Face({ kind, wide }: { kind: Kind; wide: boolean }) {
+/** your own list: how many wishes, and the stickers of the newest few */
+function WishesFace() {
   const { t } = useT();
-  if (kind === "bday") return <BdayFolder wide={wide} />;
-  if (kind === "folder") return <GiftFolder wide={wide} />;
-  if (kind === "santaFolder") return <GiftFolder wide={wide} santa />;
-  const name = t("wgDemoSantaName");
+  const tiles = ["stk:headphones", "stk:lipstick", "stk:book", "stk:camera"];
   return (
-    <View className="flex-1" style={{ backgroundColor: C.raised }}>
-      <EdgeGlow side="bottom" tone="red" />
-      {FLAKES.map(([x, y, size, o], i) => (
-        <View key={i} pointerEvents="none" style={{ position: "absolute", left: `${x * 100}%`, top: `${y * 100}%`, opacity: o, transform: [{ translateX: -size / 2 }] }}>
-          <Snowflake size={size} color="#fff" strokeWidth={1.5} absoluteStrokeWidth />
+    <View className="flex-1">
+      <Glow tint={C.blue} wide={false} />
+      <View className="flex-1 p-3" style={{ gap: 10 }}>
+        <View className="flex-row items-center">
+          <Txt numberOfLines={1} className="flex-1 font-m600 text-[13px] text-t2">{t("wgWishesTitle")}</Txt>
+          <Txt className="font-m800 text-[15px] text-white">8</Txt>
         </View>
-      ))}
-      <View className="flex-1 flex-row items-center p-3.5">
-        <View className="flex-1 self-stretch justify-between">
-          <Txt className="font-m700 text-[12px] text-white">{t("wgSanta")}</Txt>
-          <View className={`flex-row items-center ${wide ? "gap-2.5" : "gap-2"}`}>
-            <Avatar letter={name[0]} tint="#0A82F9" size={wide ? 46 : 26} />
-            <View className="flex-1">
-              <Txt numberOfLines={1} className="font-m600 text-[11px]" style={{ color: "rgba(255,255,255,0.8)" }}>{t("wgYouGive")}</Txt>
-              <Txt numberOfLines={1} className="font-m800 text-white" style={{ fontSize: wide ? 20 : 15 }}>{name}</Txt>
+        <View className="flex-1 flex-row flex-wrap" style={{ gap: 6 }}>
+          {tiles.map((s) => (
+            <View key={s} className="items-center justify-center" style={{ width: (SMALL - 24 - 6) / 2, flexBasis: (SMALL - 24 - 6) / 2, flexGrow: 1, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.07)" }}>
+              <Sticker emoji={s} size={32} />
             </View>
-          </View>
-          <Txt numberOfLines={1} className="font-m800 text-[12px] text-white">{t(wide ? "wgDemoSwap" : "wgDemoSwapShort")}</Txt>
+          ))}
         </View>
-        {/* the room's sticker on the right of a medium widget only */}
-        {wide ? <Sticker emoji="stk:santa" size={62} rotate={-6} /> : null}
       </View>
     </View>
   );
+}
+
+/** a link you copied in a shop goes straight into a new wish */
+function PasteFace() {
+  const { t } = useT();
+  return (
+    <View className="flex-1">
+      <Glow tint={C.blue} wide={false} />
+      <View className="flex-1 p-3">
+        <Sticker emoji="stk:gift" size={44} />
+        <View className="flex-1" />
+        <Txt numberOfLines={2} className="font-m800 text-[15px] leading-[18px] text-white">{t("wgPasteTitle")}</Txt>
+        <View className="mt-2.5 h-7 flex-row items-center justify-center rounded-full" style={{ gap: 6, backgroundColor: C.blue }}>
+          <ClipboardPaste size={12} color="#fff" strokeWidth={2.4} />
+          <Txt numberOfLines={1} className="font-m700 text-[13px] text-white">{t("wgPasteBtn")}</Txt>
+        </View>
+      </View>
+    </View>
+  );
+}
+
+function Face({ kind }: { kind: Kind }) {
+  if (kind === "next") return <NextFace />;
+  if (kind === "soon") return <SoonFace />;
+  if (kind === "wishes") return <WishesFace />;
+  return <PasteFace />;
 }
 
 export default function WidgetsScreen() {
@@ -232,7 +215,7 @@ export default function WidgetsScreen() {
             <View style={{ marginTop: 36, marginLeft: 18 }}>
               <Animated.View style={[{ height: H, borderRadius: 26, overflow: "hidden", backgroundColor: C.card, borderWidth: 0.5, borderColor: "rgba(255,255,255,0.08)" }, box]}>
                 <Animated.View style={[{ flex: 1 }, face]}>
-                  <Face kind={s.kind} wide={s.wide} />
+                  <Face kind={s.kind} />
                 </Animated.View>
               </Animated.View>
             </View>

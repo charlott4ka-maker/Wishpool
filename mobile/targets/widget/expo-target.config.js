@@ -1,4 +1,5 @@
-// Home-screen widgets (Premium): the nearest birthday and Secret Santa.
+// Home-screen widgets (Premium): the nearest occasion, what is coming up, your
+// own wishes and a quick wish from a copied link.
 // Built by @bacons/apple-targets; the app writes the data into the shared
 // App Group (src/settings/WidgetSync.tsx) and the widgets read it.
 /** @type {import('@bacons/apple-targets/app.plugin').ConfigFunction} */
