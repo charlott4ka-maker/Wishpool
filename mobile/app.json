@@ -55,6 +55,7 @@
     },
     "plugins": [
       "expo-router",
+      "@bacons/apple-targets",
       "expo-image",
       "expo-font",
       "expo-localization",
