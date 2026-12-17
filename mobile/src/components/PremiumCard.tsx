@@ -1,11 +1,10 @@
 // Profile: the Premium offer right under your picture and name (until you
-// have it): our block colour with a blue glow rising from the bottom, a line
-// on what it gives, and "Try for free" (the 7-day trial
+// have it): our block colour with a blue glow rising from the bottom, the
+// title, a line on what it gives, and "Try for free" (the 7-day trial
 // on the yearly plan) to the paywall.
 import { EdgeGlow } from "./EdgeGlow";
 import { useRouter } from "expo-router";
-import { Crown } from "lucide-react-native";
-import { Linking, Platform, View } from "react-native";
+import { Linking, View } from "react-native";
 
 import { useT } from "../i18n";
 import { haptic } from "../lib/haptics";
@@ -31,13 +30,7 @@ export function PremiumCard() {
       {/* our block colour with a glow rising from the bottom edge, in layers
           like stacked inner shadows: deep blue, then lighter, then a thin light lip */}
       <EdgeGlow side="bottom" />
-      <View className="flex-row items-center gap-2">
-        {/* centred on the capitals: measured on an iPhone (it sat 1.7pt high at -3) and on the web */}
-        <View style={{ marginTop: Platform.OS === "web" ? -3 : 0 }}>
-          <Crown size={18} color="#fff" fill="#fff" strokeWidth={1.5} />
-        </View>
-        <Txt className="flex-1 font-m800 text-[17px] text-white">{t("premiumCardTitle")}</Txt>
-      </View>
+      <Txt className="font-m800 text-[17px] text-white">{t("premiumCardTitle")}</Txt>
       <Txt className="mt-2 text-[14px] leading-[20px]" style={{ color: "rgba(255,255,255,0.85)" }}>{t(IN_TG ? "premiumTgSub" : "premiumCardSub")}</Txt>
       <View className="mt-4 flex-row">
         <Press onPress={open} className="h-sm items-center justify-center rounded-full bg-white px-5">

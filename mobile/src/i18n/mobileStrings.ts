@@ -164,8 +164,7 @@ export const MOBILE_STRINGS = {
   perkIconSub: { uk: "Скляна зірка на темному тлі на екрані «Додому».", ru: "Стеклянная звезда на тёмном фоне на экране «Домой».", en: "A glass star on dark blue on your Home Screen." },
   // the paywall's own perk lines: one line each, no second line under them
   pwTitle: { uk: "Відкрий Premium", ru: "Открой Premium", en: "Unlock Premium" },
-  pwPerkFolders: { uk: "Свої папки: матеріал, колір, фото", ru: "Свои папки: материал, цвет, фото", en: "Folders: material, colour and photo" },
-  pwPerkStickers: { uk: "Ексклюзивні 3D‑стікери", ru: "Эксклюзивные 3D‑стикеры", en: "Exclusive 3D stickers" },
+  pwPerkLooks: { uk: "Свої папки й ексклюзивні 3D‑стікери", ru: "Свои папки и эксклюзивные 3D‑стикеры", en: "Your own folders and exclusive 3D stickers" },
   pwPerkPhotos: { uk: "До {n} фото до кожного бажання", ru: "До {n} фото к каждому желанию", en: "Up to {n} photos on every wish" },
   pwPerkWidgets: { uk: "Віджети на екрані «Додому»", ru: "Виджеты на экране «Домой»", en: "Widgets on your Home Screen" },
   pwPerkTheme: { uk: "Своя тема застосунку", ru: "Своя тема приложения", en: "Your own app theme" },

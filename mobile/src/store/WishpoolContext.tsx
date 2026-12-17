@@ -12,6 +12,11 @@ import { api } from "../services/api";
 import { getPrefs, setPref } from "../settings/prefs";
 import type { AppState, NewWish, Room, Wish } from "../types";
 import { asMe, useMe } from "../lib/me";
+import { basicLook } from "../lib/basicLook";
+import { PREVIEW_PREMIUM } from "../lib/premiumGate";
+import { getRemoteConfig } from "../lib/remoteConfig";
+import { PREMIUM_ENABLED } from "../subscription/featureFlags";
+import { useSubscription } from "../subscription/SubscriptionContext";
 import { setGift } from "../subscription/gift";
 import { setTrackSignedIn } from "../lib/track";
 
@@ -33,6 +38,9 @@ type WishpoolValue = AppState & {
   updateRoom: (id: string, r: Partial<Room>) => Promise<void>;
   /** Leave a room (or delete it for everyone when you own it). */
   removeRoom: (id: string, asOwner: boolean) => Promise<void>;
+  /** The room as it is stored, premium look and all: only for the edit screen,
+   *  which would otherwise save the stripped look over her own (basicLook). */
+  rawRoom: (id: string) => Room | undefined;
 };
 
 const Ctx = createContext<WishpoolValue | null>(null);
@@ -254,10 +262,21 @@ export function WishpoolProvider({ children }: { children: React.ReactNode }) {
 
   // your own avatar everywhere reads exactly as the profile (never "You")
   const me = useMe();
-  const rooms = useMemo(() => state.rooms.map((r) => ({ ...r, members: (r.members || []).map((m) => asMe(m, me)) })), [state.rooms, me.name, me.color, me.photo]); // eslint-disable-line react-hooks/exhaustive-deps
+  // No Premium: every room goes back to the basic folder, hers and her friends'
+  // alike (her call, 2026-12-17: half the rooms dressed and half plain looked
+  // worse than all plain). The look stays in the data and comes back with
+  // Premium; admins and the admin-page preview keep theirs, and nothing moves
+  // while the store is still answering, or the folders would flash.
+  const { isPremium, loading: subLoading } = useSubscription();
+  const lookLocked = PREMIUM_ENABLED && !PREVIEW_PREMIUM && !subLoading && !isPremium && !state.admin;
+  const rooms = useMemo(
+    () => state.rooms.map((r) => basicLook({ ...r, members: (r.members || []).map((m) => asMe(m, me)) }, lookLocked, getRemoteConfig().stickers)),
+    [state.rooms, me.name, me.color, me.photo, lookLocked], // eslint-disable-line react-hooks/exhaustive-deps
+  );
+  const rawRoom = useCallback((id: string) => state.rooms.find((r) => r.id === id), [state.rooms]);
   const value = useMemo<WishpoolValue>(
-    () => ({ ...state, rooms, ready, online, refresh, addWish, updateWish, deleteWish, setGifted, toggleWishRoom, createRoom, updateRoom, removeRoom }),
-    [state, rooms, ready, online, refresh, addWish, updateWish, deleteWish, setGifted, toggleWishRoom, createRoom, updateRoom, removeRoom],
+    () => ({ ...state, rooms, ready, online, refresh, addWish, updateWish, deleteWish, setGifted, toggleWishRoom, createRoom, updateRoom, removeRoom, rawRoom }),
+    [state, rooms, ready, online, refresh, addWish, updateWish, deleteWish, setGifted, toggleWishRoom, createRoom, updateRoom, removeRoom, rawRoom],
   );
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

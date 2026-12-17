@@ -35,6 +35,7 @@ import { useT } from "../../i18n";
 import { haptic } from "../../lib/haptics";
 import { api } from "../../services/api";
 import { useWishpool } from "../../store/WishpoolContext";
+import { basicLook } from "../../lib/basicLook";
 import { useSubscription } from "../../subscription/SubscriptionContext";
 import { C, hex, ROOM_COLORS } from "../../theme/tokens";
 import { defaultSticker, NEW_YEAR_STICKERS, PREMIUM_ENABLED } from "../../subscription/featureFlags";
@@ -91,8 +92,12 @@ export default function CreateRoomScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { id, preset: presetParam } = useLocalSearchParams<{ id?: string; preset?: string }>();
-  const { rooms, createRoom, updateRoom, online, refresh, admin } = useWishpool();
-  const editing = id ? rooms.find((r) => r.id === id) : undefined;
+  const { rawRoom, createRoom, updateRoom, online, refresh, admin } = useWishpool();
+  // the room as it is stored, premium look and all: without Premium the app
+  // shows the basic folder (basicLook), but editing a name must not save that
+  // stripped look over hers, so this screen starts from the raw room and only
+  // the preview below is stripped
+  const editing = id ? rawRoom(id) : undefined;
   const { isStickerLocked, isPremium } = useSubscription();
   // premium folder looks: open to subscribers; before the launch only admins (and dev builds) see them
   // the folder picker arrives with the premium build (1.0.2+), not in 1.0.1 even for admins
@@ -267,7 +272,7 @@ export default function CreateRoomScreen() {
       {/* live preview: the room as a folder, like on the Rooms tab */}
       <View className="mx-auto w-1/2">
         <RoomFolder
-          room={{ id: "preview", name: title, type: preset.type, emoji, tint, stickerPos, skin, cover: coverShown || undefined, charms, members: editing?.members || [], eventDate: (bday || swapDate) && date ? date : undefined }}
+          room={basicLook({ id: "preview", name: title, type: preset.type, emoji, tint, stickerPos, skin, cover: coverShown || undefined, charms, members: editing?.members || [], eventDate: (bday || swapDate) && date ? date : undefined }, skinLocked, stickerCfg)}
           wishes={[]}
           onPress={() => {}}
           onStickerMove={setStickerPos}
