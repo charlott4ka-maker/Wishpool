@@ -126,7 +126,7 @@ function Paywall() {
       {/* the Profile card's glow, coming down from the top edge */}
       <EdgeGlow side="top" />
 
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 4, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => router.back()} className="h-sm w-sm items-center justify-center rounded-full bg-white/15" accessibilityLabel={t("back")}>
           <X size={20} color="#fff" />
         </Pressable>
@@ -212,7 +212,7 @@ function Paywall() {
           </>
         )}
 
-        <View className="mt-6 flex-row items-center justify-center gap-3">
+        <View className="mt-3 flex-row items-center justify-center gap-3">
           <FooterLink label={t("legalTerms")} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} />
           {PRIVACY_URL ? (
             <>
