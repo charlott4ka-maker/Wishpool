@@ -5,7 +5,7 @@
 import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
-import { Check, Folder, ImagePlus, Palette, Sticker, X } from "lucide-react-native";
+import { Check, Folder, ImagePlus, LayoutGrid, Palette, Sticker, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -37,6 +37,7 @@ const PERK_ROWS = [
   { icon: Folder, tint: "#AF52DE", key: "pwPerkFolders" },
   { icon: Sticker, tint: "#FF9500", key: "pwPerkStickers" },
   { icon: ImagePlus, tint: "#FF4D8D", key: "pwPerkPhotos" },
+  { icon: LayoutGrid, tint: "#FF3B30", key: "pwPerkWidgets" },
   { icon: Palette, tint: "#34C759", key: "pwPerkTheme" },
 ] as const;
 
