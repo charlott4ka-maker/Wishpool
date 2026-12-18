@@ -21,11 +21,11 @@ const LOCAL_KEY = "wp_local_state";
 // A shop that refuses leaves the wish with its sticker, which the store
 // pictures need anyway: half the grid is photos, half is stickers.
 const LINKS: Record<string, string> = {
-  w1: "", // кросівки
-  w3: "", // фен для волосся
-  w4: "", // набір для вій
-  w5: "", // худі
-  w6: "", // гантелі
+  w1: "https://newbalance.ua/store/new-balance-725-newbalance-ml725aa-sirij",
+  w3: "https://bt.rozetka.com.ua/ua/dyson-hs08swpbrc/p560167470/",
+  w4: "https://www.notino.ua/paco-rabanne/fame-parfumovana-voda-dlja-zhinok/p-16136900/",
+  w5: "https://answear.ua/p/bavovnyana-futbolka-adidas-originals-kolir-korychnevyj-z-pryntom-kg6436-1715880",
+  w6: "https://rozetka.com.ua/ua/fit_on_2010_0003/p263916581/",
 };
 
 // Faces for the demo people. Our own stickers, served from our own domain, so
@@ -103,14 +103,14 @@ export async function fillDemo(lang: Lang) {
     w("w2", "stk:headphones", { uk: "Бездротові навушники", ru: "Беспроводные наушники", en: "Wireless headphones" }, price("4 200 ₴", "$99"), ["r-friends", "r-us"], {
       link: "https://rozetka.com.ua/ua/headphones/", note: p({ uk: "Чорні або білі, з шумодавом", ru: "Чёрные или белые, с шумоподавлением", en: "Black or white, with noise cancelling" }),
     }),
-    w("w3", "stk:kiss", { uk: "Фен для волосся", ru: "Фен для волос", en: "Hair dryer" }, price("2 900 ₴", "$70"), ["r-friends"], {
-      link: "https://rozetka.com.ua/ua/feny/c80182/",
+    w("w3", "stk:kiss", { uk: "Стайлер для волосся", ru: "Стайлер для волос", en: "Hair styler" }, price("24 999 ₴", "$600"), ["r-friends"], {
+      note: p({ uk: "Та сама мрія, можна скинутись", ru: "Та самая мечта, можно скинуться", en: "The dream one, chip in together" }),
     }),
-    w("w4", "stk:eyes", { uk: "Набір для вій", ru: "Набор для ресниц", en: "Lash kit" }, price("690 ₴", "$20"), []),
-    w("w5", "stk:bear", { uk: "Худі оверсайз", ru: "Худи оверсайз", en: "Oversized hoodie" }, price("1 500 ₴", "$45"), ["r-family"], {
-      note: p({ uk: "Бежеве або молочне", ru: "Бежевое или молочное", en: "Beige or cream" }),
+    w("w4", "stk:hibiscus", { uk: "Парфуми", ru: "Парфюм", en: "Perfume" }, price("4 500 ₴", "$110"), ["r-us"]),
+    w("w5", "stk:bear", { uk: "Футболка з принтом", ru: "Футболка с принтом", en: "Printed T-shirt" }, price("1 400 ₴", "$40"), ["r-family"], {
+      note: p({ uk: "Розмір S, коричнева", ru: "Размер S, коричневая", en: "Size S, brown" }),
     }),
-    w("w6", "stk:ball8", { uk: "Гантелі 2 кг", ru: "Гантели 2 кг", en: "Dumbbells, 2 kg" }, price("850 ₴", "$25"), []),
+    w("w6", "stk:ball8", { uk: "Гантелі 2 кг", ru: "Гантели 2 кг", en: "Dumbbells, 2 kg" }, price("700 ₴", "$20"), []),
     w("w7", "stk:plane", { uk: "Квитки до Барселони", ru: "Билеты в Барселону", en: "Trip to Barcelona" }, p({ uk: "від 6 000 ₴", ru: "от 6 000 ₴", en: "from $150" }), ["r-us"]),
     w("w8", "stk:book", { uk: "Книга «Атомні звички»", ru: "Книга «Атомные привычки»", en: "Atomic Habits book" }, price("450 ₴", "$15"), ["r-friends", "r-family"], { link: "https://www.yakaboo.ua/" }),
     w("w9", "stk:matcha", { uk: "Набір для матчі", ru: "Набор для матчи", en: "Matcha set" }, price("1 300 ₴", "$35"), []),
