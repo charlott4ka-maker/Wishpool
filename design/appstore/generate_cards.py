@@ -59,12 +59,27 @@ LOOK = (
     "has air in it."
 )
 
+# The banner is a different animal: one object on a flat graphic background,
+# so the depth and light of the scene cards would fight it.
+FLAT_LOOK = (
+    "A clean, glossy 3D render of a single object, centred, against a flat "
+    "graphic background. The object is lit crisply with soft studio light and "
+    "bright specular highlights so it reads at a glance. "
+    "Strictly no particles floating in the air, no sparkles, no glitter, no "
+    "lens flare, no bloom, no haze. "
+    "No text, no letters, no numbers, no logos, no brand names. "
+    "The object is whole inside the picture with clear space all around it and "
+    "touches no edge; the background runs to every edge."
+)
+
 # What each reference picture is, so the model knows which is which.
-GUIDE = (
+STAR_GUIDE = (
     "Use the attached reference pictures exactly, do not redesign them. "
-    "The first is the star character: keep its shape, its eyes and its ribbon. "
-    "The next two are folders: keep their shape and their material exactly, "
-    "they are rounded rectangular folders with a tab on the top left. "
+    "The first is the star character: keep its shape, its eyes and its ribbon."
+)
+PROPS_GUIDE = (
+    " The next pictures are folders: keep their shape and their material "
+    "exactly, they are rounded rectangular folders with a tab on the top left. "
     "The last picture is a sheet of stickers, each with a white die cut rim: "
     "use these stickers and no others."
 )
@@ -121,20 +136,24 @@ JOBS = {
         crop=(16, 9), out="event_valentines_1920x1080.jpg", final=(1920, 1080),
     ),
     "banner": dict(
-        star="mobile/assets/splash-icon.png",
-        folders=["knit", "puffer", "gummy"],
-        stickers="gift cake bow bauble ring flower".split(),
+        star="mobile/assets/premium-star.png",
+        folders=[], stickers=[], look="FLAT",
         prompt=(
-            "Scene: a soft blue set, a seamless studio sweep that falls gently "
-            "out of focus behind. The ground runs the whole width of the "
-            "picture. The three folders stand upright on it, spread across the "
-            "frame at three different distances and leaning at different "
-            "angles, the far one smaller and softer. Several stickers are "
-            "stuck flat on their fronts, overlapping the folder edges, and two "
-            "more lie on the surface at different depths. "
-            "The star sits in the middle of the picture, closest to the camera "
-            "and the largest single object, with the folders fanned out behind "
-            "it to both sides so the frame is filled evenly."),
+            "A large clear glass Christmas bauble hangs in the middle of the "
+            "picture, seen straight on, round and perfectly clean, with soft "
+            "curved reflections in the glass and one bright highlight on its "
+            "upper left. Its cap is a polished silver mirrored disco ball with "
+            "a small silver ring on top. "
+            "Inside the bauble floats the star from the reference picture: the "
+            "pale blue glass star with its blue eyes and its red satin ribbon "
+            "and bow. Light it brightly, with crisp white highlights and a "
+            "soft pale glow behind it inside the ball, so it stands out "
+            "clearly against the background seen through the glass. "
+            "The background is a flat graphic sunburst: straight stripes "
+            "radiating from directly behind the bauble out to every edge of "
+            "the picture, alternating between a strong azure blue and a "
+            "lighter sky blue. Flat colour, no texture, no shading, no "
+            "gradient in the stripes themselves."),
         crop=(1.43, 1), out="news_banner_1430x1000.webp", final=(1430, 1000),
     ),
 }
@@ -158,11 +177,15 @@ def sticker_sheet(names, path: Path) -> Path:
 
 def generate(name: str, job: dict):
     REFS.mkdir(exist_ok=True)
-    sheet = sticker_sheet(job["stickers"], REFS / f"{name}_stickers.png")
-    paths = [ROOT / job["star"]] + \
-            [FLD / f"{f}_front.webp" for f in job["folders"]] + [sheet]
+    paths = [ROOT / job["star"]]
+    guide = STAR_GUIDE
+    if job["folders"] or job["stickers"]:
+        paths += [FLD / f"{f}_front.webp" for f in job["folders"]]
+        paths.append(sticker_sheet(job["stickers"], REFS / f"{name}_stickers.png"))
+        guide += PROPS_GUIDE
 
-    prompt = f"{LOOK} {GUIDE} {job['prompt']}"
+    look = FLAT_LOOK if job.get("look") == "FLAT" else LOOK
+    prompt = f"{look} {guide} {job['prompt']}"
     data = {"model": MODEL, "prompt": prompt,
             "size": "1536x1024", "quality": "high", "n": str(VARIANTS)}
     handles = [open(p, "rb") for p in paths]
