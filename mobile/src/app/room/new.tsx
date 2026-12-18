@@ -219,9 +219,11 @@ export default function CreateRoomScreen() {
     if (!p.santa && NEW_YEAR_STICKERS.includes(emoji)) setEmoji(defaultSticker(stickerCfg));
     if (p.santa && tint === ROOM_COLORS[0]) setTint("#FF4D8D");
   };
-  // opened from the Secret Santa banner: start as a Santa room
+  // opened from the Secret Santa banner or an App Store event: start on that type
   useEffect(() => {
-    if (!editing && presetParam === "santa") pickPreset(PRESETS.find((p) => p.santa)!);
+    if (editing || !presetParam) return;
+    const p = presetParam === "santa" ? PRESETS.find((x) => x.santa) : PRESETS.find((x) => !x.santa && x.type === presetParam);
+    if (p) pickPreset(p);
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const autoName = bday ? (mode === "self" ? t("bdayRoomNameMine") : celName.trim() ? t("bdayRoomNameOf", { name: celName.trim() }) : t("roomBirthday")) : t(preset.key);
   const title = name.trim() || autoName;
