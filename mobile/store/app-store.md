@@ -160,7 +160,14 @@ Terms of Use: https://wishpool.clickbrickk.com/terms
 Privacy Policy: https://wishpool.clickbrickk.com/privacy
 
 **Keywords** (100):
-list,secret,santa,present,christmas,xmas,registry,wedding,surprise,couple,friends,family,save,shop
+list,secret,santa,reminder,tracker,exchange,planner,organizer,swap,registry,present,christmas,xmas
+
+Английское поле собрано 18.12.2026 по частотности из подборщика запросов для США:
+birthday reminder 867, gift tracker 652, gift exchange 592, secret santa app 490,
+gift ideas 445, wishlist app 277, gift planner 229, gift registry 172,
+secret santa draw 129, gift organizer 88, gift swap 80. Слова `birthday` и `ideas`
+берутся из подзаголовка, `wishlist` и `gifts` из названия, `app` Apple игнорирует,
+поэтому в поле лежат только недостающие половинки этих фраз.
 
 **What's new** (1.1.3):
 Widgets on your Home Screen: the nearest occasion, the dates coming up, your wishes and a quick wish from a link. A refreshed Premium screen.

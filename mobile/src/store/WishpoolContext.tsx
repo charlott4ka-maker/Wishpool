@@ -268,7 +268,9 @@ export function WishpoolProvider({ children }: { children: React.ReactNode }) {
   // Premium; admins and the admin-page preview keep theirs, and nothing moves
   // while the store is still answering, or the folders would flash.
   const { isPremium, loading: subLoading } = useSubscription();
-  const lookLocked = PREMIUM_ENABLED && !PREVIEW_PREMIUM && !subLoading && !isPremium && !state.admin;
+  // the demo content exists to be photographed for the store, so it keeps its
+  // premium folders whoever is looking at it
+  const lookLocked = PREMIUM_ENABLED && !PREVIEW_PREMIUM && !subLoading && !isPremium && !state.admin && !getPrefs().demo;
   const rooms = useMemo(
     () => state.rooms.map((r) => basicLook({ ...r, members: (r.members || []).map((m) => asMe(m, me)) }, lookLocked, getRemoteConfig().stickers)),
     [state.rooms, me.name, me.color, me.photo, lookLocked], // eslint-disable-line react-hooks/exhaustive-deps
