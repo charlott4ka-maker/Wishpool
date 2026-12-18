@@ -43,13 +43,20 @@ LOOK = (
     "lens flare, no bloom, no glow, no haze. Calm and uncluttered. "
     "No text, no letters, no numbers, no logos, no brand names, and no "
     "character other than the star. "
-    "Every object is whole inside the picture and nothing is cut by an edge. "
-    "Framing matters: the picture is cropped to a wide strip afterwards, so "
-    "keep the top fifth and the bottom fifth of the frame as empty background "
-    "with nothing in them. The tallest object must end well clear of the top "
-    "edge, with a visible band of background above it, and the nearest object "
-    "must end well clear of the bottom edge. Pull the camera back rather than "
-    "let anything touch an edge."
+    "Fill the whole frame, edge to edge and corner to corner: no empty half, "
+    "no dead corner. Build real depth, with things close to the camera, in the "
+    "middle and far behind, the far ones smaller and softer. Arrange them on a "
+    "lively diagonal rather than in a row, each at its own angle. "
+    "The star and the folders must be whole, none of them cut by an edge; only "
+    "scenery, ground and distant background may run off the sides. "
+    "The star in particular: it stands away from every edge, with a clear "
+    "band of ground visible between it and the right edge and between it and "
+    "the bottom edge, and it is about two fifths of the frame tall, no more. "
+    "The picture is cropped to a wide strip afterwards, so keep the star and "
+    "the folders clear of the top fifth and the bottom fifth of the frame. "
+    "The background is never a flat wall of colour: give it graded colour, "
+    "real distance and a soft pool of light behind the group, so the picture "
+    "has air in it."
 )
 
 # What each reference picture is, so the model knows which is which.
@@ -65,56 +72,69 @@ GUIDE = (
 JOBS = {
     "newyear": dict(
         star="mobile/assets/newyear-star.png",
-        folders=["xmas", "giftwrap"],
-        stickers="santa tree bauble gingerbread reindeer snowman".split(),
+        folders=["xmas", "giftwrap", "knit"],
+        stickers="santa tree bauble gingerbread reindeer snowman bow gift".split(),
         prompt=(
-            "Scene: a soft bank of clean fresh snow. The two folders stand "
-            "upright in the snow, side by side and slightly overlapping, each "
-            "leaning a little, sunk an inch into the drift so the snow banks "
-            "against them. Three or four of the stickers are stuck flat on the "
-            "folders' fronts, overlapping their edges a little, and one more "
-            "rests in the snow. The star sits in the snow in front of them, "
-            "lower and closer to the camera, the largest single object. "
-            "Behind everything, a smooth deep winter blue background that "
-            "falls softly out of focus. Snow lies on the ground only, nothing "
-            "falls through the air. "
-            "Arrange all of this in the right two thirds of the picture and "
-            "leave the lower left as plain empty snow, so a caption can sit "
-            "there later."),
+            "Scene: a winter evening. Behind everything the sky runs from a "
+            "deep midnight blue at the top down to a pale cold glow at the "
+            "horizon, and low snowy hills recede into that glow, softly out "
+            "of focus, with a few small fir trees on them. Far away, warm "
+            "golden lights shine faintly out of focus, like a garland strung "
+            "somewhere beyond the hills. Snow covers the ground across the "
+            "whole width of the picture, in soft mounds of different heights, "
+            "with the light raking across it so the drifts have shape. "
+            "The three folders stand upright in the snow, spread across the "
+            "frame at three different distances: one far on the left and "
+            "smaller, one in the middle, one nearer on the right and larger. "
+            "They lean at different angles, sunk into the drift. Several "
+            "stickers are stuck flat on their fronts, overlapping the folder "
+            "edges, and two or three more stand propped in the snow at "
+            "different depths. A small decorated fir tree stands in the snow "
+            "behind on the left, softly out of focus. "
+            "The star sits in the snow in the right half, closest to the "
+            "camera and the largest single object, turned a little towards us. "
+            "Snow lies on the ground only, nothing falls through the air."),
         crop=(16, 9), out="event_newyear_1920x1080.jpg", final=(1920, 1080),
     ),
     "valentines": dict(
         star="mobile/assets/premium-star.png",
-        folders=["pinkleo", "gummy"],
-        stickers="glassheart leoheart kiss ring cherries".split(),
+        folders=["pinkleo", "gummy", "croc"],
+        stickers="glassheart leoheart kiss ring cherries hibiscus flower".split(),
         prompt=(
-            "Scene: a smooth soft pink surface, like a seamless photo studio "
-            "sweep, the background rising into a warmer rose that falls out of "
-            "focus. The two folders stand upright on the surface, side by "
-            "side and slightly overlapping, each leaning a little. Three or "
-            "four of the stickers are stuck flat on the folders' fronts, "
-            "overlapping their edges a little, and one more lies on the "
-            "surface. The clear glass star sits on the surface in front of "
-            "them, lower and closer to the camera, the largest single object, "
-            "catching a soft highlight through its glass. "
-            "Arrange all of this in the right two thirds of the picture and "
-            "leave the lower left as plain empty surface, so a caption can sit "
-            "there later."),
+            "Scene: a warm pink set with air in it. The background runs from a "
+            "deep raspberry at the top through rose to a soft blush where it "
+            "meets the ground, with a gentle pool of warm light behind the "
+            "group. Far back and heavily out of focus, a few big soft heart "
+            "shapes float as blurred silhouettes, barely there. The ground is "
+            "a soft pink surface that runs the whole width of the picture and "
+            "catches a faint reflection of what stands on it. "
+            "The three folders stand upright on it, spread across the frame at "
+            "three different distances: one far on the left and smaller, one "
+            "in the middle, one nearer on the right and larger. They lean at "
+            "different angles. Several stickers are stuck flat on their "
+            "fronts, overlapping the folder edges, and three more lie or stand "
+            "on the surface at different depths, one of them close to the "
+            "camera and softly out of focus. "
+            "The clear glass star sits in the right half, closest to the "
+            "camera and the largest single object, catching a soft highlight "
+            "through its glass."),
         crop=(16, 9), out="event_valentines_1920x1080.jpg", final=(1920, 1080),
     ),
     "banner": dict(
         star="mobile/assets/splash-icon.png",
-        folders=["knit", "puffer"],
-        stickers="gift cake bow bauble".split(),
+        folders=["knit", "puffer", "gummy"],
+        stickers="gift cake bow bauble ring flower".split(),
         prompt=(
-            "Scene: a smooth soft blue surface, like a seamless photo studio "
-            "sweep, the background falling gently out of focus. The two "
-            "folders stand upright on it, side by side and slightly "
-            "overlapping, each leaning a little. Three of the stickers are "
-            "stuck flat on the folders' fronts, overlapping their edges a "
-            "little. The star sits on the surface in front of them, lower and "
-            "closer to the camera, the largest single object. Centre the whole "
-            "group in the picture, with even space on both sides."),
+            "Scene: a soft blue set, a seamless studio sweep that falls gently "
+            "out of focus behind. The ground runs the whole width of the "
+            "picture. The three folders stand upright on it, spread across the "
+            "frame at three different distances and leaning at different "
+            "angles, the far one smaller and softer. Several stickers are "
+            "stuck flat on their fronts, overlapping the folder edges, and two "
+            "more lie on the surface at different depths. "
+            "The star sits in the middle of the picture, closest to the camera "
+            "and the largest single object, with the folders fanned out behind "
+            "it to both sides so the frame is filled evenly."),
         crop=(1.43, 1), out="news_banner_1430x1000.webp", final=(1430, 1000),
     ),
 }
