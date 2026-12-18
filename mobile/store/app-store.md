@@ -247,10 +247,16 @@ Widgets on your Home Screen: the nearest occasion, the dates coming up, your wis
 иначе ревью его отклонит.
 
 Карточка события 1920x1080, без текста: название и описание Apple рисует поверх сама.
+Важно: Apple кладёт плашку с бейджем, названием и описанием на нижнюю треть карточки,
+поэтому всё главное должно быть выше. Готовые файлы для ASC собирает
+`design/appstore/fit_cards.py`: он поднимает сцену на 200 пикселей и доращивает землю
+под ней зеркальной копией чистого участка, так что папки и звезда остаются целыми.
+У валентинки он заодно убирает поцелуй, лежавший наполовину за нижним краем.
 Обе карточки нарисованы `design/appstore/generate_cards.py` (OpenAI, `gpt-image-2.6-sunburst`,
 правки по нашим референсам: звезда, папки и лист стикеров уходят в запрос картинками, стиль
-и композиция заданы в `LOOK`). Выбранные файлы: `design/appstore/generated/1_event_newyear_1920x1080.jpg`
-и `1_event_valentines_1920x1080.jpg`. Старая сборка из стикеров (`event_cards.py`) ей не
+и композиция заданы в `LOOK`). Исходники: `design/appstore/generated/1_event_newyear_1920x1080.jpg`
+и `1_event_valentines_1920x1080.jpg`; в App Store Connect залиты
+`design/appstore/event_newyear_card_1920x1080.jpg` и `event_valentines_card_1920x1080.jpg`. Старая сборка из стикеров (`event_cards.py`) ей не
 подошла визуально, но лежит рядом.
 
 Поля: название 30 знаков, короткое описание 50, длинное 120 (если App Store Connect
