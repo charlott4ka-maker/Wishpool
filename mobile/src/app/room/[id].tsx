@@ -32,6 +32,7 @@ import { api, SITE_URL, type DrawData } from "../../services/api";
 import { actionSheet } from "../../lib/actionSheet";
 import { asMe, useMe } from "../../lib/me";
 import { usePullRefresh } from "../../lib/pullRefresh";
+import { roomJoined } from "../../lib/review";
 import { askReport } from "../../lib/report";
 import { openedWish, type RoomWish } from "../../lib/openedWish";
 import { useWishpool } from "../../store/WishpoolContext";
@@ -74,6 +75,12 @@ export default function RoomScreen() {
       setLoading(false);
     }
   }, [online, id]);
+  // Somebody else is in a room of yours: the invite worked, which is a good
+  // moment to ask for a rating (lib/review.ts decides whether it really asks).
+  useEffect(() => {
+    if (online && detail?.owner && (detail.members || []).some((m) => !m.you)) roomJoined();
+  }, [online, detail]);
+
   // also reloads after the "I'll get it" and pick-wishes sheets close
   useFocusEffect(
     useCallback(() => {

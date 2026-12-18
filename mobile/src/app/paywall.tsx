@@ -22,6 +22,7 @@ import { EdgeGlow } from "../components/EdgeGlow";
 import { C } from "../theme/tokens";
 import { useWishpool } from "../store/WishpoolContext";
 import { useAccent } from "../theme/accent";
+import { paywallShown } from "../lib/review";
 import { track } from "../lib/track";
 
 // Our terms (they point to Apple's standard EULA too).
@@ -54,6 +55,9 @@ function Paywall() {
   const { src } = useLocalSearchParams<{ src?: string }>();
   useEffect(() => {
     track("paywall_open");
+    // nobody rates an app that has just asked them for money: lib/review.ts
+    // keeps the rating prompt away for a few minutes
+    paywallShown();
     if (src === "widget") track("open_widget");
     if (src === "onboarding") track("paywall_onboarding");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps

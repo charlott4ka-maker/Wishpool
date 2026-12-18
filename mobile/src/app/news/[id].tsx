@@ -7,7 +7,7 @@ import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
 import { ChevronLeft } from "lucide-react-native";
 import { useEffect } from "react";
-import { ScrollView, View } from "react-native";
+import { Linking, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SheetFooter } from "../../components/SheetFooter";
@@ -50,7 +50,10 @@ export default function NewsItemScreen() {
   const go = () => {
     haptic("light");
     const a = n.button.action;
-    if (a === "link" && n.button.url) WebBrowser.openBrowserAsync(n.button.url).catch(() => {});
+    // An App Store address belongs to the App Store app: the in-app browser
+    // shows it as a web page, and ...?action=write-review does nothing there.
+    if (a === "link" && /^https:\/\/apps\.apple\.com\//.test(n.button.url)) Linking.openURL(n.button.url).catch(() => {});
+    else if (a === "link" && n.button.url) WebBrowser.openBrowserAsync(n.button.url).catch(() => {});
     else if (a === "santa") router.push({ pathname: "/room/new", params: { preset: "santa" } });
     else if (a === "newRoom") router.push("/room/new");
     else if (a === "newWish") router.push("/wish/new");
