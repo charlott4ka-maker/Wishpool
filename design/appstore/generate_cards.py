@@ -68,8 +68,8 @@ FLAT_LOOK = (
     "Strictly no particles floating in the air, no sparkles, no glitter, no "
     "lens flare, no bloom, no haze. "
     "No text, no letters, no numbers, no logos, no brand names. "
-    "The object is whole inside the picture with clear space all around it and "
-    "touches no edge; the background runs to every edge."
+    "The object itself is whole inside the picture with clear space around it; "
+    "the background runs to every edge."
 )
 
 # What each reference picture is, so the model knows which is which.
@@ -142,18 +142,27 @@ JOBS = {
             "A large clear glass Christmas bauble hangs in the middle of the "
             "picture, seen straight on, round and perfectly clean, with soft "
             "curved reflections in the glass and one bright highlight on its "
-            "upper left. Its cap is a polished silver mirrored disco ball with "
-            "a small silver ring on top. "
+            "upper left. Its cap is a polished silver mirrored disco ball. "
+            "From the cap a thin silver chain runs straight up and leaves the "
+            "picture through the top edge: no ring, no clasp and no end of the "
+            "chain is visible anywhere, it simply continues out of frame. "
+            "The bauble keeps clear space to its left, to its right and below "
+            "it, and only the chain reaches an edge. "
             "Inside the bauble floats the star from the reference picture: the "
             "pale blue glass star with its blue eyes and its red satin ribbon "
             "and bow. Light it brightly, with crisp white highlights and a "
             "soft pale glow behind it inside the ball, so it stands out "
             "clearly against the background seen through the glass. "
-            "The background is a flat graphic sunburst: straight stripes "
-            "radiating from directly behind the bauble out to every edge of "
-            "the picture, alternating between a strong azure blue and a "
-            "lighter sky blue. Flat colour, no texture, no shading, no "
-            "gradient in the stripes themselves."),
+            "The background is a flat graphic sunburst in pink: about thirty "
+            "narrow straight rays, evenly spaced, radiating from directly "
+            "behind the bauble out to every edge of the picture. A deep rose "
+            "base with lighter soft pink rays. The rays are gentle, a little "
+            "translucent, their edges soft rather than hard, so the pattern "
+            "reads quietly and does not shout. "
+            "Over the whole background lies a soft radial shading: lightest "
+            "and warmest right around the bauble, deepening evenly to a "
+            "richer rose towards the corners, like a wide gentle vignette. "
+            "No texture, no noise, no pattern other than the rays."),
         crop=(1.43, 1), out="news_banner_1430x1000.webp", final=(1430, 1000),
     ),
 }
