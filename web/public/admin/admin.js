@@ -604,15 +604,15 @@
   function loadInsights() {
     if (!$("insights").innerHTML) $("insights").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
     api("GET", "/admin/insights?days=" + insDays).then(function (r) {
-      var f = r.funnel, steps = [[f.n, "Пришли в приложение"], [f.wish, "Добавили желание"], [f.room, "Есть комната"], [f.friends, "В комнате с друзьями"], [f.gift, "Взяли подарок другу"]];
+      var f = r.funnel, steps = [[f.n, "Новые пользователи"], [f.wish, "Добавили желание"], [f.room, "Состоят в комнате"], [f.friends, "В комнате с друзьями"], [f.gift, "Взяли подарок другу"]];
       var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
       var P = r.popular;
       $("insights").innerHTML =
-        '<h3 style="margin:20px 0 0">Воронка</h3><p class="hint" style="margin-top:4px">' + (r.days ? "Люди, которые пришли за последние " + r.days + " дней" : "Все люди") + ", и сколько из них дошли до каждого шага.</p>" +
+        '<h3 style="margin:20px 0 0">Активность новых пользователей</h3><p class="hint" style="margin-top:4px">' + (r.days ? "Пользователи, впервые пришедшие за последние " + r.days + " дней" : "Все пользователи") + ". Для каждого действия показана доля этой группы. Действия могут перекрываться и учитываются за всё время — это не последовательная воронка.</p>" +
         '<div class="funnel">' + steps.map(function (s, i) {
-          return '<div class="st"><div class="top"><span>' + s[1] + '</span><span><b>' + s[0] + "</b> · " + pct(s[0], f.n) + (i ? ' <span class="key">' + pct(s[0], steps[i - 1][0]) + " от прошлого шага</span>" : "") + '</span></div><div class="tr"><div class="fl" style="width:' + (f.n ? Math.max(2, s[0] / f.n * 100) : 0) + '%"></div></div></div>';
+          return '<div class="st"><div class="top"><span>' + s[1] + '</span><span><b>' + s[0] + "</b> · " + pct(s[0], f.n) + '</span></div><div class="tr"><div class="fl" style="width:' + (f.n ? Math.max(2, s[0] / f.n * 100) : 0) + '%"></div></div></div>';
         }).join("") + "</div>" +
-        '<div class="kpis">' + kpi(pct(f.week, f.n), "Вернулись через неделю", f.week + " из " + f.n + " заходили спустя 7+ дней") + "</div>" +
+        '<div class="kpis">' + kpi(pct(f.week, f.n), "Открывали спустя 7+ дней", f.week + " из " + f.n + " открывали приложение не раньше чем через 7 дней после первого визита") + "</div>" +
         '<h3 style="margin:28px 0 0">Стикеры на желаниях</h3>' + stkTiles(P.wishStickers) +
         '<h3 style="margin:24px 0 0">Стикеры на комнатах</h3>' + stkTiles(P.roomStickers) +
         '<h3 style="margin:24px 0 0">Кастомные папки</h3>' + (P.folders.length ? '<div class="pop">' + P.folders.map(function (x) {
