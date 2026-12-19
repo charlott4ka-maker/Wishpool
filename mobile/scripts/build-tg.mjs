@@ -13,7 +13,8 @@ fs.rmSync(out, { recursive: true, force: true });
 execSync(`npx expo export --platform web --output-dir "${out}"`, {
   cwd: root,
   stdio: "inherit",
-  env: { ...process.env, WP_TG: "1", EXPO_PUBLIC_API_URL: "https://wishpool.clickbrickk.com", CI: "1" },
+  // Premium is on sale in Telegram too, for Stars (server/stars.js)
+  env: { ...process.env, WP_TG: "1", EXPO_PUBLIC_PREMIUM: "1", EXPO_PUBLIC_API_URL: "https://wishpool.clickbrickk.com", CI: "1" },
 });
 const index = path.join(out, "index.html");
 let html = fs.readFileSync(index, "utf8");

@@ -15,6 +15,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { Platform } from "react-native";
 
+import { IN_TG, tgOpenInvoice, tgLanguage } from "../lib/telegram";
+import { api } from "../services/api";
+import { setGift } from "./gift";
+
 export const ENTITLEMENT_ID = "premium";
 
 export type PremiumPackage = {
@@ -201,5 +205,69 @@ function createRevenueCat(): PurchasesAdapter {
   };
 }
 
-export const purchases: PurchasesAdapter =
-  Platform.OS === "ios" && IOS_KEY && !FORCE_MOCK && !IN_EXPO_GO ? createRevenueCat() : createMock(__DEV__ || FORCE_MOCK);
+// The Telegram Mini App sells Premium for Stars (server/stars.js): the bot sends an
+// invoice, Telegram's own sheet takes the payment, and the server turns it into
+// Premium the way an admin gift works (it comes back in /state as premiumGift,
+// stars: true). So this store never says "premium" itself: the gift does.
+function createStars(): PurchasesAdapter {
+  const lang = (tgLanguage() || "").slice(0, 2);
+  // the bot's note about the payment can land a moment after Telegram's sheet closes
+  const waitForGift = async (tries: number) => {
+    for (let i = 0; i < tries; i++) {
+      try {
+        const { gift } = await api.starsStatus();
+        if (gift && gift.until > Date.now()) {
+          setGift(gift);
+          return true;
+        }
+      } catch {
+        /* offline for a moment: try again */
+      }
+      if (i < tries - 1) await new Promise((r) => setTimeout(r, 1500));
+    }
+    return false;
+  };
+  return {
+    mock: false,
+    async init() {},
+    async isPremium() {
+      return false;
+    },
+    async packages() {
+      const { plans } = await api.starsPlans();
+      return plans.map((p) => ({
+        id: p.id,
+        kind: p.id === "year" ? "annual" : "monthly",
+        title: "Wishpool Premium",
+        priceString: `${p.stars} ⭐`,
+        price: p.stars,
+        currencyCode: "XTR",
+        pricePerMonthString: null,
+        trialDays: 0,
+      }));
+    },
+    async purchase(pkg) {
+      const { url } = await api.starsInvoice(pkg.id, lang);
+      const status = await tgOpenInvoice(url);
+      if (status === "cancelled") return false;
+      if (status === "failed") throw new Error("stars_failed");
+      // paid (or pending): Premium turns on once the server has the payment
+      return waitForGift(status === "paid" ? 10 : 4);
+    },
+    async restore() {
+      return waitForGift(1);
+    },
+    async expiresAt() {
+      return null;
+    },
+    onChange() {
+      return () => {};
+    },
+  };
+}
+
+export const purchases: PurchasesAdapter = IN_TG
+  ? createStars()
+  : Platform.OS === "ios" && IOS_KEY && !FORCE_MOCK && !IN_EXPO_GO
+    ? createRevenueCat()
+    : createMock(__DEV__ || FORCE_MOCK);

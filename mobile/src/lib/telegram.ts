@@ -17,6 +17,7 @@ type WebApp = {
   setBottomBarColor?: (c: string) => void;
   openLink: (url: string) => void;
   openTelegramLink: (url: string) => void;
+  openInvoice?: (url: string, cb: (status: "paid" | "cancelled" | "failed" | "pending") => void) => void;
   HapticFeedback?: { impactOccurred: (s: string) => void; notificationOccurred: (s: string) => void; selectionChanged: () => void };
 };
 
@@ -49,6 +50,14 @@ export function tgHaptic(kind: "light" | "select" | "success" | "warning" | "err
   if (kind === "select") h.selectionChanged();
   else if (kind === "light") h.impactOccurred("light");
   else h.notificationOccurred(kind);
+}
+
+/** Telegram's own payment sheet for an invoice link (Stars); resolves with how it closed. */
+export function tgOpenInvoice(url: string): Promise<"paid" | "cancelled" | "failed" | "pending"> {
+  return new Promise((resolve) => {
+    if (!TG?.openInvoice) return resolve("failed");
+    TG.openInvoice(url, resolve);
+  });
 }
 
 /** Telegram's share picker: the link plus a line of text. */

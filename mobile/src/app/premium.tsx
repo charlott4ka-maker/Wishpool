@@ -16,6 +16,7 @@ import { useT } from "../i18n";
 import { FOLDER_SKINS } from "../lib/folderSkins";
 import { PERKS } from "../lib/perks";
 import { PREVIEW_PREMIUM } from "../lib/premiumGate";
+import { IN_TG } from "../lib/telegram";
 import { useWishpool } from "../store/WishpoolContext";
 import { appIconsSupported } from "../subscription/appIcon";
 import { useSubscription } from "../subscription/SubscriptionContext";
@@ -76,16 +77,21 @@ export default function PremiumScreen() {
             ))}
           </View>
 
-          <SettingsGroup>
-            {WIDGETS_ENABLED ? <SettingsCell icon={LayoutGrid} tint="#FF3B30" label={t("wgHowRow")} onPress={() => router.push("/widgets")} /> : null}
-            <SettingsCell icon={CreditCard} tint="#8E8E93" label={t("premiumManage")} onPress={() => Linking.openURL("https://apps.apple.com/account/subscriptions")} />
-          </SettingsGroup>
+          {/* Stars subscriptions are managed in Telegram's own settings: no row there */}
+          {IN_TG ? null : (
+            <SettingsGroup>
+              {WIDGETS_ENABLED ? <SettingsCell icon={LayoutGrid} tint="#FF3B30" label={t("wgHowRow")} onPress={() => router.push("/widgets")} /> : null}
+              <SettingsCell icon={CreditCard} tint="#8E8E93" label={t("premiumManage")} onPress={() => Linking.openURL("https://apps.apple.com/account/subscriptions")} />
+            </SettingsGroup>
+          )}
           {/* small, at the very bottom: it's on, and the next payment (or, once cancelled, the last day) */}
           {isPremium ? (
-            <Txt className="-mt-4 px-4 text-center text-[12.5px] leading-[18px] text-t3">
+            <Txt className={`${IN_TG ? "" : "-mt-4 "}px-4 text-center text-[12.5px] leading-[18px] text-t3`}>
               {until
                 ? t(until.renews ? "premiumNextPay" : "premiumUntil", { date: fmt(until.date) })
-                : gift
+                : gift?.stars
+                  ? t("premiumUntil", { date: fmt(new Date(gift.until)) })
+                  : gift
                   ? gift.forever ? t("premiumGiftForever") : t("premiumGiftUntil", { date: fmt(new Date(gift.until)) })
                   : t("premiumActive")}
             </Txt>

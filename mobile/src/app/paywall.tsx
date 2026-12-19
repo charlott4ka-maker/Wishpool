@@ -12,6 +12,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { toast } from "../components/Toast";
 import { Pill, Txt } from "../components/ui";
+import { IN_TG } from "../lib/telegram";
 import { useT } from "../i18n";
 import { DAY_FORMS, plural } from "../lib/dates";
 import { haptic } from "../lib/haptics";
@@ -59,6 +60,7 @@ function Paywall() {
 
   const annual = plans.find((p) => p.kind === "annual");
   const monthly = plans.find((p) => p.kind === "monthly");
+  const stars = sel?.currencyCode === "XTR"; // Telegram: Premium for Stars
   const save = annual && monthly && monthly.price > 0 ? Math.round((1 - annual.price / (monthly.price * 12)) * 100) : 0;
 
   const days = (n: number) => (lang === "en" ? `${n}-day` : `${n} ${plural(lang, n, DAY_FORMS[lang])}`);
@@ -126,7 +128,7 @@ function Paywall() {
           <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92, marginBottom: 16 }} contentFit="contain" />
           <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2 }}>Wishpool</Txt>
           <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2, color: "#8FC4FF" }}>Premium</Txt>
-          <Txt className="mt-3 max-w-[300px] text-center text-[16px] leading-[22px]" style={{ color: "rgba(255,255,255,0.82)" }}>{isPremium ? t("premiumActive") : t("premiumCardSub")}</Txt>
+          <Txt className="mt-3 max-w-[300px] text-center text-[16px] leading-[22px]" style={{ color: "rgba(255,255,255,0.82)" }}>{isPremium ? t("premiumActive") : t(IN_TG ? "premiumTgSub" : "premiumCardSub")}</Txt>
         </View>
 
         {isPremium ? (
@@ -180,7 +182,7 @@ function Paywall() {
                 <Txt className="text-center text-[14px] leading-[20px] text-t2">
                   {sel.trialDays
                     ? t(sel.kind === "monthly" ? "trialThenMonth" : "trialThenYear", { price: sel.priceString })
-                    : t(sel.kind === "monthly" ? "planNoteMonth" : "planNoteYear", { price: sel.priceString })}
+                    : t(sel.kind === "monthly" ? (stars ? "planNoteMonthStars" : "planNoteMonth") : stars ? "planNoteYearStars" : "planNoteYear", { price: sel.priceString })}
                 </Txt>
               ) : null}
             </View>

@@ -98,6 +98,10 @@ export const api = {
     if (s.me && typeof s.me === "object") self = s.me as Self;
     return { ...s, rooms: (s.rooms || []).map((r) => ({ ...r, members: withSelf(r.members) || r.members })) };
   },
+  // Premium for Telegram Stars (the Mini App only, server/stars.js)
+  starsPlans: () => req<{ plans: { id: "month" | "year"; stars: number; days: number; sub: boolean }[] }>("GET", "/stars/plans"),
+  starsInvoice: (plan: string, lang: string) => req<{ url: string }>("POST", "/stars/invoice", { plan, lang }),
+  starsStatus: () => req<{ gift: { until: number; forever: boolean; stars?: boolean } | null }>("GET", "/stars/status"),
   createWish: (w: NewWish) => req<{ wish?: Wish }>("POST", "/wishes", w),
   updateWish: (id: string, w: Partial<NewWish>) => req("PATCH", "/wishes/" + id, w),
   deleteWish: (id: string) => req("DELETE", "/wishes/" + id),

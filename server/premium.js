@@ -15,7 +15,8 @@ const FOREVER = 253402300799000; // 9999-12-31: "forever" kept as a date so one 
 /** the gift's end as the app sees it: ms, or null when there is no gift (or it ran out) */
 export async function premiumGift(store, userId, now = Date.now()) {
   const g = await store.premiumGrant(userId);
-  return g && g.until > now ? { until: g.until, forever: g.until >= FOREVER } : null;
+  // stars: bought for Telegram Stars (server/stars.js), so the app says "until", not "a gift"
+  return g && g.until > now ? { until: g.until, forever: g.until >= FOREVER, stars: String(g.note || "").startsWith("Telegram Stars") } : null;
 }
 
 const PAID = ["INITIAL_PURCHASE", "RENEWAL", "NON_RENEWING_PURCHASE", "PRODUCT_CHANGE"];

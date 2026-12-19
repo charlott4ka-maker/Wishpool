@@ -74,7 +74,7 @@ export function createPgStore(q) {
       const { rows } = await q(`SELECT g.user_id,g.until,g.note,g.created_at,u.name FROM premium_grants g LEFT JOIN users u ON u.id=g.user_id ORDER BY g.created_at DESC LIMIT 300`);
       return rows.map(r => ({ userId: r.user_id, name: r.name, until: Number(r.until), note: r.note || "", at: Number(r.created_at) }));
     },
-    async addSubEvent(e) { await q(`INSERT INTO sub_events(id,at,user_id,type,product,period,price,env,conversion,expires) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(id) DO NOTHING`, [e.id, e.at, e.userId, e.type, e.product, e.period, e.price, e.env, e.conversion, e.expires]); },
+    async addSubEvent(e) { const { rows } = await q(`INSERT INTO sub_events(id,at,user_id,type,product,period,price,env,conversion,expires) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(id) DO NOTHING RETURNING id`, [e.id, e.at, e.userId, e.type, e.product, e.period, e.price, e.env, e.conversion, e.expires]); return rows.length > 0; },
     async subEvents(since) {
       const { rows } = await q(`SELECT * FROM sub_events WHERE at>=$1 ORDER BY at`, [since]);
       return rows.map(r => ({ id: r.id, at: Number(r.at), userId: r.user_id, type: r.type, product: r.product, period: r.period, price: Number(r.price) || 0, env: r.env, conversion: !!r.conversion, expires: r.expires == null ? null : Number(r.expires) }));

@@ -3,14 +3,15 @@
 // store's own status, so a gift unlocks everything a purchase does.
 import { useEffect, useState } from "react";
 
-export type Gift = { until: number; forever: boolean } | null;
+/** stars: bought for Telegram Stars (server/stars.js), not handed out */
+export type Gift = { until: number; forever: boolean; stars?: boolean } | null;
 
 let gift: Gift = null;
 const subs = new Set<(g: Gift) => void>();
 
 export function setGift(g: Gift | undefined) {
-  const next = g && typeof g.until === "number" ? { until: g.until, forever: !!g.forever } : null;
-  if (next?.until === gift?.until && next?.forever === gift?.forever) return;
+  const next = g && typeof g.until === "number" ? { until: g.until, forever: !!g.forever, stars: !!g.stars } : null;
+  if (next?.until === gift?.until && next?.forever === gift?.forever && next?.stars === gift?.stars) return;
   gift = next;
   subs.forEach((cb) => cb(next));
 }

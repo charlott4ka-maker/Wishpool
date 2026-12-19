@@ -15,7 +15,7 @@ const pickLang = (code) => (code || "").startsWith("uk") ? "uk" : (code || "").s
 
 export const webhookSecret = (token) => crypto.createHash("sha256").update("wp-webhook:" + token).digest("hex").slice(0, 48);
 
-async function tg(token, method, body) {
+export async function tg(token, method, body) {
   const r = await fetch(`https://api.telegram.org/bot${token}/${method}`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(5000),
   });
@@ -35,8 +35,8 @@ export async function ensureWebhook(token) {
   try {
     const info = await tg(token, "getWebhookInfo", {});
     const upd = (info && info.result && info.result.allowed_updates) || [];
-    if (info && info.result && info.result.url === url && upd.includes("callback_query")) return;
-    const r = await tg(token, "setWebhook", { url, secret_token: webhookSecret(token), allowed_updates: ["message", "callback_query"] });
+    if (info && info.result && info.result.url === url && upd.includes("callback_query") && upd.includes("pre_checkout_query")) return;
+    const r = await tg(token, "setWebhook", { url, secret_token: webhookSecret(token), allowed_updates: ["message", "callback_query", "pre_checkout_query"] });
     console.log("setWebhook", url, r && r.ok);
   } catch (e) { console.error("setWebhook failed", e.message); }
 }
@@ -121,7 +121,25 @@ export function botRoute(token, hooks = {}) {
       } catch (e) { console.error("callback failed", e.message); }
       return res.json({ ok: true });
     }
+    // Premium for Stars (server/stars.js): Telegram asks first, then reports the payment
+    const pq = req.body && req.body.pre_checkout_query;
+    if (pq) {
+      const ok = !!(hooks.checkoutOk && hooks.checkoutOk(pq));
+      try {
+        await tg(token, "answerPreCheckoutQuery", ok ? { pre_checkout_query_id: pq.id, ok: true } : { pre_checkout_query_id: pq.id, ok: false, error_message: "Please try again from the app." });
+      } catch (e) { console.error("pre-checkout failed", e.message); }
+      return res.json({ ok: true });
+    }
     const msg = req.body && req.body.message;
+    if (msg && msg.successful_payment && msg.from) {
+      try {
+        if (hooks.paid) await hooks.paid(msg);
+      } catch (e) {
+        console.error("stars payment failed", e.message);
+        return res.status(500).end(); // Telegram retries; the charge id keeps it counted once
+      }
+      return res.json({ ok: true });
+    }
     if (!msg || !msg.chat || !msg.from || msg.chat.type !== "private") return res.json({ ok: true });
     const L = ADD[pickLang(msg.from.language_code)];
     const text = (msg.text || msg.caption || "").trim();

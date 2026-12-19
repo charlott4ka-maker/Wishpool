@@ -94,7 +94,7 @@ export function WishpoolProvider({ children }: { children: React.ReactNode }) {
   stateRef.current = state;
   // Premium given on the admin page goes to the subscription context
   const gift = state.premiumGift;
-  useEffect(() => setGift(online ? gift : null), [online, gift?.until, gift?.forever]);
+  useEffect(() => setGift(online ? gift : null), [online, gift?.until, gift?.forever, gift?.stars]);
   useEffect(() => setTrackSignedIn(online), [online]);
 
   // only a guest's things live on the phone: right after signing out the account's

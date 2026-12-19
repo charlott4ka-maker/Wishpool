@@ -62,7 +62,7 @@ export type AppState = {
   /** this account can use the admin page (and try premium looks before launch) */
   admin?: boolean;
   /** Premium given on the admin page: until when (ms), or forever */
-  premiumGift?: { until: number; forever: boolean } | null;
+  premiumGift?: { until: number; forever: boolean; stars?: boolean } | null;
   /** answers from support not read yet (a red count on Settings › Support) */
   supportUnread?: number;
 };

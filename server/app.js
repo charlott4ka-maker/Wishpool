@@ -5,7 +5,7 @@ import { getStore } from "./store.js";
 import { authMiddleware } from "./auth.js";
 import { uid, cleanImages, pubUser, cleanEvent, cleanNote, cleanStickerPos, cleanSkin, cleanCharms, cleanTag } from "./util.js";
 import { pushRoutes } from "./push.js";
-import { botRoute, ensureWebhook, ensureBotMenu, remindRoute, telegramBirthdate, notifyWishShared, notifyGiftPicked } from "./bot.js";
+import { botRoute, tg, ensureWebhook, ensureBotMenu, remindRoute, telegramBirthdate, notifyWishShared, notifyGiftPicked } from "./bot.js";
 import { previewLink, probe } from "./preview.js";
 import { storageOn, storeImages, storeImage, dropImages } from "./storage.js";
 import { nativeAuthRoutes, hashToken } from "./native-auth.js";
@@ -16,6 +16,7 @@ import { drawRoutes } from "./draw.js";
 import { reviewDemoRoutes } from "./review-demo.js";
 import { adminLoginRoute, ADMIN_PANEL_ID } from "./admin-auth.js";
 import { premiumAdminRoutes, premiumGift, revenueCatWebhook } from "./premium.js";
+import { checkoutOk, onStarsPaid, starsRoutes } from "./stars.js";
 import { supportRoutes } from "./support.js";
 import { insightsRoutes } from "./insights.js";
 
@@ -77,6 +78,8 @@ export async function createApp() {
   // Wishes sent to the bot: a product link (filled in like the add form does),
   // a photo with its caption, or just a name. They land in the private pool.
   app.post("/api/tg-webhook", botRoute(BOT_TOKEN, {
+    checkoutOk,
+    paid: (msg) => onStarsPaid(store, msg),
     async addWish(from, { text, url, image, fallbackTitle }) {
       const owner = { id: String(from.id), name: from.first_name || "User", lang: from.language_code };
       await store.ensureBotUser(owner);
@@ -309,6 +312,7 @@ export async function createApp() {
   };
   adminConfigRoutes(api, store, (req) => isAdmin(req.user.id));
   premiumAdminRoutes(api, store, (req) => isAdmin(req.user.id));
+  starsRoutes(api, store, tg, BOT_TOKEN);
   supportRoutes(api, store, (req) => isAdmin(req.user.id));
   insightsRoutes(api, store, (req) => isAdmin(req.user.id));
   friendRoutes(api, store);
