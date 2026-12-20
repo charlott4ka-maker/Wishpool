@@ -44,7 +44,7 @@
       data = res[1];
       show("noStorage", !res[0].storage);
       show("app", true); show("logout", true);
-      renderAll(); loadStats(); startPreview(); supportCount();
+      renderAll(); phoneFor(tab); loadStats(); startPreview(); supportCount();
     }).catch(function () {
       localStorage.removeItem("wp_admin_token"); token = ""; show("login", true);
     });
@@ -56,7 +56,7 @@
       tab = b.dataset.tab;
       document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
       document.querySelectorAll("[data-pane]").forEach(function (p) { p.classList.toggle("hidden", p.dataset.pane !== tab); });
-      updateBar();
+      updateBar(); phoneFor(tab);
       pv.clearMark(); pv.note("");
       if (tab === "reports") loadReports();
       if (tab === "stats") loadStats();
@@ -69,6 +69,9 @@
       if (tab === "news") { pv.go(focusNews ? "/news/" + focusNews : "/news"); pv.push(); }
     };
   });
+  // the phone preview is only useful where the tab changes what people see;
+  // the rest (numbers, chats) get the whole width instead
+  function phoneFor(t) { document.querySelector(".layout").classList.toggle("nophone", ["stats", "insights", "premium", "support", "reports"].indexOf(t) >= 0); }
   function dirty(key) { return JSON.stringify(saved[key]) !== JSON.stringify(draft[key]); }
   function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)); pv.push(); }
   $("discard").onclick = function () { draft = clone(saved); renderAll(); };
@@ -583,7 +586,7 @@
         '<h3 style="margin:24px 0 0">Последние 14 дней</h3><div class="chart">' + bars + "</div>" +
         '<div class="legend"><span><i style="background:var(--blue)"></i>Активные</span><span><i style="background:#34C759"></i>Новые</span></div>' +
         (s.clicks && s.clicks.length ? '<h3 style="margin:24px 0 0">Что делают за 7 дней</h3><table class="ev">' + s.clicks.slice(0, 15).map(function (c) {
-          return "<tr><td>" + esc(EVENT[c.name] || c.name) + ' <span class="key">' + esc(c.name) + '</span></td><td class="n">' + c.n + " раз · " + c.users + " чел.</td></tr>";
+          return "<tr><td>" + esc(EVENT[c.name] || c.name) + ' <span class="key">' + esc(c.name) + '</span></td><td class="n">' + c.n + " раз, " + c.users + " чел.</td></tr>";
         }).join("") + "</table>" : "");
     }).catch(function (e) { $("stats").innerHTML = '<p class="hint" style="margin-top:12px">Ошибка: ' + esc(e.message) + "</p>"; });
   }
@@ -594,21 +597,43 @@
   function usd(n) { return "$" + (Math.round(n * 100) / 100).toLocaleString("ru", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function dmy(ms) { return new Date(ms).toLocaleDateString("ru"); }
   function plan(p) { return /annual|year/i.test(p || "") ? "год" : /month/i.test(p || "") ? "месяц" : (p || ""); }
+  // Apple keeps 30% until the Small Business Program, 15% from the month it starts
+  function cutLine(s) {
+    var from = new Date(s.smallBusinessFrom).toLocaleDateString("ru", { day: "numeric", month: "long", year: "numeric" });
+    return (s.rateFromApple ? "Для покупок, по которым Apple прислала свою ставку, беру её. Для остальных: " : "Для App Store: ")
+      + "30% до программы для малого бизнеса и 15% с " + from + ", сейчас " + s.appleRateNow + "%.";
+  }
+  // the date Apple's lower rate starts, as the server computed it
+  var premSB = Date.UTC(2027, 0, 1);
+  // what one purchase really brings in: the same maths as server/premium.js
+  function netOf(e) {
+    if (!e.price || /^tg_stars_/.test(e.product || "")) return e.price || 0;
+    var tax = typeof e.tax === "number" ? e.tax : 0;
+    var cut = typeof e.commission === "number" ? e.commission : (e.at >= premSB ? 0.15 : 0.3);
+    return e.price * (1 - tax) * (1 - cut);
+  }
   function loadPremium() {
     if (!$("premStats").innerHTML) $("premStats").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
     api("GET", "/admin/premium").then(function (r) {
       var s = r.stats, conv = s.trialsEnded30 ? Math.round(s.converted30 / s.trialsEnded30 * 100) + "%" : "–";
+      if (s.smallBusinessFrom) premSB = s.smallBusinessFrom;
       var rc = r.revenuecat;
       $("premStats").innerHTML =
         (r.webhook ? "" : '<p class="hint" style="margin-top:12px;color:#FFC94D">Данные о покупках ещё не подключены. В RevenueCat › Integrations › Webhooks добавь адрес <b>https://wishpool.clickbrickk.com/api/revenuecat</b> и заголовок Authorization с любым длинным паролем, и этот же пароль положи в Vercel как <b>REVENUECAT_WEBHOOK_AUTH</b>.</p>') +
         '<div class="kpis">' +
-        kpi(s.subs, "Платных подписчиков", "месяц: " + s.monthly + " · год: " + s.annual) +
+        kpi(s.subs, "Платных подписчиков", "месяц " + s.monthly + ", год " + s.annual) +
         kpi(s.trials, "На пробном периоде", "начали за 30 дней: " + s.trialsStarted30) +
         kpi(conv, "Пробный → платный", "за 30 дней: " + s.converted30 + " из " + s.trialsEnded30) +
         kpi(s.cancelling, "Отключили продление", "ещё с Premium до конца срока") +
-        kpi(usd(s.revenue30), "Выручка за 30 дней", "за 7 дней: " + usd(s.revenue7)) +
-        kpi(usd(s.revenueAll), "Выручка всего", "до комиссии Apple") +
         kpi(r.grants.filter(function (g) { return g.active; }).length, "Подарено сейчас", "Premium без покупки") +
+        "</div>" +
+        '<h3 style="margin:24px 0 0">Деньги</h3>' +
+        '<p class="hint" style="margin-top:4px">«На счёт» это то, что реально придёт: без комиссии магазина и без НДС, который он берёт с покупателя. ' + cutLine(s) + " Telegram Stars сразу считаются по выплате, 0,013 $ за звезду.</p>" +
+        '<div class="kpis">' +
+        kpi(usd(s.net30), "На счёт за 30 дней", "заплатили " + usd(s.revenue30) + ", за 7 дней " + usd(s.net7)) +
+        kpi(usd(s.netAll), "На счёт всего", "заплатили " + usd(s.revenueAll)) +
+        kpi(usd(s.appleNetAll), "Из App Store", "заплатили " + usd(s.appleAll)) +
+        kpi(usd(s.starsAll), "Из Telegram Stars", "уже за вычетом комиссии") +
         "</div>" +
         (s.sandbox ? '<p class="hint" style="margin-top:8px">Тестовых покупок (песочница, не считаются): ' + s.sandbox + "</p>" : "") +
         (rc && rc.metrics ? '<h3 style="margin:24px 0 0">RevenueCat</h3><div class="kpis">' + rc.metrics.map(function (m) {
@@ -617,8 +642,8 @@
         }).join("") + "</div>" : rc && rc.error ? '<p class="hint" style="margin-top:12px">RevenueCat: ' + esc(rc.error) + "</p>" :
           '<p class="hint" style="margin-top:12px">Цифры прямо из RevenueCat (MRR, активные подписки) появятся, если положить в Vercel <b>REVENUECAT_API_KEY</b> (секретный ключ v2, только чтение) и <b>REVENUECAT_PROJECT_ID</b>.</p>') +
         (r.recent.length ? '<h3 style="margin:24px 0 0">Последние события</h3><table class="ev">' + r.recent.map(function (e) {
-          return "<tr><td>" + esc(EV_NAME[e.type] || e.type) + (e.period === "TRIAL" ? " (пробный)" : "") + ' · <b>' + esc(e.name || e.userId) + "</b>" + (e.product ? ' <span class="key">' + esc(plan(e.product)) + "</span>" : "") +
-            '</td><td class="n">' + (e.price ? usd(e.price) + " · " : "") + new Date(e.at).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + "</td></tr>";
+          return "<tr><td>" + esc(EV_NAME[e.type] || e.type) + (e.period === "TRIAL" ? " (пробный)" : "") + ', <b>' + esc(e.name || e.userId) + "</b>" + (e.product ? ' <span class="key">' + esc(plan(e.product)) + "</span>" : "") +
+            '</td><td class="n">' + (e.price ? '<b title="заплатили ' + usd(e.price) + '">' + usd(netOf(e)) + "</b>, " : "") + new Date(e.at).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + "</td></tr>";
         }).join("") + "</table>" : "");
       $("premGrants").innerHTML = r.grants.length ? r.grants.map(function (g) {
         return '<div class="urow"><div class="who"><b>' + esc(g.name || "без имени") + '</b><span class="hint">' + (g.forever ? "навсегда" : (g.active ? "до " : "закончился ") + dmy(g.until)) + (g.note ? " · " + esc(g.note) : "") + ' · <span class="key">' + esc(g.userId) + "</span></span></div>" +
@@ -635,7 +660,7 @@
     premT = setTimeout(function () {
       api("GET", "/admin/premium/users?q=" + encodeURIComponent(q)).then(function (r) {
         $("premFound").innerHTML = r.users.length ? r.users.map(function (u) {
-          return '<div class="urow"><div class="who"><b>' + esc(u.name || "без имени") + '</b><span class="hint">' + esc(u.email || "Telegram") + (u.lastSeen ? " · был " + dmy(u.lastSeen) : "") + ' · <span class="key">' + esc(u.id) + "</span></span></div>" +
+          return '<div class="urow"><div class="who"><b>' + esc(u.name || "без имени") + '</b><span class="hint">' + esc(u.email || "Telegram") + (u.lastSeen ? ", был " + dmy(u.lastSeen) : "") + ' · <span class="key">' + esc(u.id) + "</span></span></div>" +
             [[30, "Месяц"], [90, "3 месяца"], [365, "Год"], [0, "Навсегда"]].map(function (d) { return '<button class="btn2 sm" data-grant="' + esc(u.id) + '" data-days="' + d[0] + '" data-name="' + esc(u.name || "") + '">' + d[1] + "</button>"; }).join("") + "</div>";
         }).join("") : '<p class="hint" style="margin-top:8px">Никого не нашёл.</p>';
       }).catch(function (e) { toast("Ошибка: " + e.message); });
@@ -671,6 +696,32 @@
   function stkTiles(list) {
     return list.length ? '<div class="pop">' + list.map(function (x) { var n = x.id.replace(/^stk:/, ""); return '<div class="p"><img src="/stickers/' + esc(n) + '.webp" alt=""><b>' + x.n + "</b>" + esc(n) + "</div>"; }).join("") + "</div>" : '<p class="hint">Пока пусто.</p>';
   }
+  // who comes back, where they come from, how far they get towards paying
+  function growthHtml(g) {
+    if (!g) return "";
+    var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
+    var bar = function (val, of, label, showOf) {
+      return '<div class="st"><div class="top"><span>' + label + '</span><span><b>' + val + "</b>" + (showOf ? " из " + of : "") + ", " + pct(val, of) + '</span></div>' +
+        '<div class="tr"><div class="fl" style="width:' + (of ? Math.max(2, val / of * 100) : 0) + '%"></div></div></div>';
+    };
+    var R = { 1: "Вернулись на следующий день", 7: "Вернулись через неделю", 30: "Вернулись через месяц" };
+    var rows = g.retention.filter(function (x) { return x.of; });
+    var pw = g.paywall, plat = g.platform, people = plat.ios + plat.tg;
+    return '<h3 style="margin:28px 0 0">Кто возвращается</h3>' +
+      '<p class="hint" style="margin-top:4px">Из тех, кто пришёл за этот период и уже успел дожить до этого дня: открывали приложение спустя столько дней после первого захода.</p>' +
+      (rows.length ? '<div class="funnel">' + rows.map(function (x) { return bar(x.back, x.of, R[x.day], true); }).join("") + "</div>"
+        : '<p class="hint">Пока не из кого считать: нужны люди, пришедшие хотя бы день назад.</p>') +
+      '<h3 style="margin:28px 0 0">Откуда приходят</h3>' +
+      '<p class="hint" style="margin-top:4px">iPhone это те, кто вошёл в приложении (Apple ID или почта). Остальные пришли через Telegram.</p>' +
+      '<div class="funnel">' + bar(plat.ios, people, "iPhone", true) + bar(plat.tg, people, "Telegram", true) + "</div>" +
+      '<h3 style="margin:28px 0 0">Путь к оплате</h3>' +
+      '<p class="hint" style="margin-top:4px">Разные люди за период. Экран оплаты считается с версии 1.0.2, покупки идут из RevenueCat и Telegram Stars.</p>' +
+      '<div class="funnel">' +
+      bar(pw.open, pw.open, "Видели экран оплаты") +
+      bar(pw.tap, pw.open, "Нажали кнопку покупки") +
+      bar(pw.bought, pw.open, "Оплатили") +
+      "</div>";
+  }
   function loadInsights() {
     if (!$("insights").innerHTML) $("insights").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
     api("GET", "/admin/insights?days=" + insDays).then(function (r) {
@@ -678,11 +729,11 @@
       var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
       var P = r.popular;
       $("insights").innerHTML =
-        '<h3 style="margin:20px 0 0">Активность новых пользователей</h3><p class="hint" style="margin-top:4px">' + (r.days ? "Пользователи, впервые пришедшие за последние " + r.days + " дней" : "Все пользователи") + ". Для каждого действия показана доля этой группы. Действия могут перекрываться и учитываются за всё время — это не последовательная воронка.</p>" +
+        '<h3 style="margin:20px 0 0">Активность новых пользователей</h3><p class="hint" style="margin-top:4px">' + (r.days ? "Пользователи, впервые пришедшие за последние " + r.days + " дней" : "Все пользователи") + ". Для каждого действия показана доля этой группы. Действия могут перекрываться и учитываются за всё время, это не последовательная воронка.</p>" +
         '<div class="funnel">' + steps.map(function (s, i) {
-          return '<div class="st"><div class="top"><span>' + s[1] + '</span><span><b>' + s[0] + "</b> · " + pct(s[0], f.n) + '</span></div><div class="tr"><div class="fl" style="width:' + (f.n ? Math.max(2, s[0] / f.n * 100) : 0) + '%"></div></div></div>';
+          return '<div class="st"><div class="top"><span>' + s[1] + '</span><span><b>' + s[0] + "</b>, " + pct(s[0], f.n) + '</span></div><div class="tr"><div class="fl" style="width:' + (f.n ? Math.max(2, s[0] / f.n * 100) : 0) + '%"></div></div></div>';
         }).join("") + "</div>" +
-        '<div class="kpis">' + kpi(pct(f.week, f.n), "Открывали спустя 7+ дней", f.week + " из " + f.n + " открывали приложение не раньше чем через 7 дней после первого визита") + "</div>" +
+        growthHtml(r.growth) +
         '<h3 style="margin:28px 0 0">Стикеры на желаниях</h3>' + stkTiles(P.wishStickers) +
         '<h3 style="margin:24px 0 0">Стикеры на комнатах</h3>' + stkTiles(P.roomStickers) +
         '<h3 style="margin:24px 0 0">Кастомные папки</h3>' + (P.folders.length ? '<div class="pop">' + P.folders.map(function (x) {

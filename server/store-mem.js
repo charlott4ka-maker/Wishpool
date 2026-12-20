@@ -27,6 +27,25 @@ export function createMemStore() {
         week: us.filter(u => u.lastSeen - u.firstSeen >= 604800000).length,
       };
     },
+    async growth(since, now) {
+      const D1 = 86400000;
+      const us = Object.values(D.users).filter(u => u.id !== "admin-panel" && (u.firstSeen || 0) >= since);
+      const back = (d) => {
+        const cohort = us.filter(u => u.firstSeen <= now - d * D1);
+        return { day: d, of: cohort.length, back: cohort.filter(u => D.events.some(e => e.userId === u.id && e.at >= u.firstSeen + d * D1)).length };
+      };
+      const has = (id) => Object.values(D.identities || {}).some(v => v === id);
+      const users = (test) => new Set(D.events.filter(e => e.at >= since && test(e.name)).map(e => e.userId)).size;
+      return {
+        retention: [back(1), back(7), back(30)],
+        platform: { ios: us.filter(u => has(u.id)).length, tg: us.filter(u => !has(u.id)).length },
+        paywall: {
+          open: users(n => /^paywall_open/.test(n) || n === "paywall_onboarding"),
+          tap: users(n => /^paywall_buy_/.test(n)),
+          bought: new Set(D.subEvents.filter(e => e.env === "prod" && e.type === "INITIAL_PURCHASE" && e.at >= since).map(e => e.userId)).size,
+        },
+      };
+    },
     async popular(since) {
       const top = (list, key, max = 40) => { const c = {}; for (const x of list) { const k = key(x); if (k) c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, n]) => ({ id, n })); };
       const ws = Object.values(D.wishes).filter(w => w.createdAt >= since), rs = Object.values(D.rooms).filter(r => (r.createdAt || 0) >= since);

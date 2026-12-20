@@ -14,7 +14,11 @@ body{padding:16px 16px 96px}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px;align-items:start}
 .col{display:flex;flex-direction:column;gap:4px;min-width:0}
 @media (max-width:1100px){.layout{grid-template-columns:minmax(0,1fr)}.phoneCol{display:none}}
+/* tabs that have nothing to preview (numbers, chats) get the whole width */
+.layout.nophone{grid-template-columns:minmax(0,1fr)}.layout.nophone .phoneCol{display:none}
 .tabs,.tabs2{display:flex;gap:4px;background:var(--bg);border-radius:999px;padding:4px;width:max-content;max-width:100%;overflow-x:auto}
+/* every tab stays visible: the row wraps instead of hiding the last ones */
+.tabs{flex-wrap:wrap;overflow-x:visible;border-radius:24px}
 .tabs button,.tabs2 button,.btn2{font:inherit;font-weight:700;font-size:14px;border:0;border-radius:999px;height:40px;padding:0 16px;cursor:pointer;white-space:nowrap;display:inline-flex;align-items:center;justify-content:center;gap:8px}
 .tabs button,.tabs2 button{background:none;color:var(--t2)}
 .tabs button.on,.tabs2 button.on{background:#353C49;color:var(--t1)}
@@ -98,7 +102,7 @@ input[type=range]{accent-color:#0A82F9;width:160px}
 .file .name{font-size:14px;color:var(--t2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
 .file.has .name{color:var(--t1)}
 /* stats */
-.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:12px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fill,minmax(176px,1fr));gap:8px;margin-top:12px}
 .kpi{background:var(--raised);border-radius:20px;padding:16px}
 .kpi .n{font-size:28px;font-weight:800;letter-spacing:-.5px}
 .kpi .l{font-size:13px;color:var(--t2);margin-top:4px}
@@ -106,7 +110,7 @@ input[type=range]{accent-color:#0A82F9;width:160px}
 .chart{display:flex;align-items:flex-end;gap:4px;height:160px;margin-top:16px}
 .chart .c{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;min-width:0}
 .chart .bars{display:flex;align-items:flex-end;gap:2px;width:100%;justify-content:center;flex:1}
-.chart .b{width:40%;max-width:14px;border-radius:4px 4px 0 0;min-height:2px}
+.chart .b{width:40%;max-width:28px;border-radius:6px 6px 0 0;min-height:2px}
 .chart .d{font-size:11px;color:var(--t3)}
 .legend{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--t2)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
