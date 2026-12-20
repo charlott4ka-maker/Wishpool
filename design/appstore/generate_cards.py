@@ -72,9 +72,13 @@ FRAME_TALL = (
     "frame and large, things far away high in the frame and small. "
     "Text is laid over the lowest third of the picture afterwards, so every "
     "object sits in the upper two thirds and the lowest third is nothing but "
-    "ground. Keep the folders and the star clear of the top eighth too. The "
-    "star is about one quarter of the frame tall and whole, away from every "
-    "edge."
+    "ground. Keep the folders and the star clear of the top eighth too. "
+    "A strip is cut off the left and the right afterwards as well, so leave a "
+    "wide empty margin down both sides: nothing but ground or background in "
+    "the leftmost sixth and the rightmost sixth of the picture. Every folder "
+    "and the star stand whole and well inside that margin, the star near the "
+    "middle of the width rather than against a side, about one quarter of the "
+    "frame tall. Nothing touches the left or the right edge."
 )
 
 # The banner is a different animal: one object on a flat graphic background,
@@ -289,6 +293,11 @@ def generate(name: str, job: dict):
     OUT.mkdir(exist_ok=True)
     for i, item in enumerate(r.json()["data"], 1):
         im = Image.open(io.BytesIO(base64.b64decode(item["b64_json"])))
+        # keep what the model actually drew: the crop below throws away the sides
+        # of a tall picture, and a good render is worth re-cropping by hand
+        raw = OUT / f"raw_{i}_{Path(job['out']).stem}.png"
+        OUT.mkdir(exist_ok=True)
+        im.save(raw)
         ratio = job["crop"][0] / job["crop"][1]
         h = min(im.height, round(im.width / ratio))
         w = round(h * ratio)
