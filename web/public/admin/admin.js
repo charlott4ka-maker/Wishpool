@@ -62,6 +62,7 @@
       if (tab === "stats") loadStats();
       if (tab === "premium") loadPremium();
       if (tab === "insights") loadInsights();
+      if (tab === "site") loadSite();
       if (tab === "support") loadSupport();
       if (tab === "banners") { pv.go("/"); pv.push(); }
       if (tab === "stickers") pv.go("/wish/new");
@@ -71,7 +72,7 @@
   });
   // the phone preview is only useful where the tab changes what people see;
   // the rest (numbers, chats) get the whole width instead
-  function phoneFor(t) { document.querySelector(".layout").classList.toggle("nophone", ["stats", "insights", "premium", "support", "reports"].indexOf(t) >= 0); }
+  function phoneFor(t) { document.querySelector(".layout").classList.toggle("nophone", ["stats", "insights", "site", "premium", "support", "reports"].indexOf(t) >= 0); }
   function dirty(key) { return JSON.stringify(saved[key]) !== JSON.stringify(draft[key]); }
   function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)); pv.push(); }
   $("discard").onclick = function () { draft = clone(saved); renderAll(); };
@@ -763,6 +764,109 @@
         (P.picks.length ? '<table class="ev">' + P.picks.map(function (x) { return "<tr><td>" + esc(pickName(x.id)) + '</td><td class="n">' + x.n + " чел.</td></tr>"; }).join("") + "</table>" : '<p class="hint">Пока пусто.</p>');
     }).catch(function (e) { $("insights").innerHTML = '<p class="hint" style="margin-top:12px">Ошибка: ' + esc(e.message) + "</p>"; });
   }
+
+  // ---------- the website: visits, sources, clicks (server/site.js, web/public/site.js) ----------
+  var siteDays = 30, heatDev = 1, heatPage = "/about", siteData = null;
+  document.querySelectorAll("#siteDays button").forEach(function (b) {
+    b.onclick = function () { siteDays = +b.dataset.d; document.querySelectorAll("#siteDays button").forEach(function (x) { x.classList.toggle("on", x === b); }); loadSite(); };
+  });
+  document.querySelectorAll("#heatDev button").forEach(function (b) {
+    b.onclick = function () { heatDev = +b.dataset.v; document.querySelectorAll("#heatDev button").forEach(function (x) { x.classList.toggle("on", x === b); }); heatFrame(); };
+  });
+  $("heatPage").onchange = function () { heatPage = this.value; loadSite(); };
+  var EL = { nav_how: "Меню: Как работает", nav_look: "Меню: Экраны", nav_rooms: "Меню: Комнаты", nav_feats: "Меню: Возможности", nav_premium: "Меню: Premium", nav_top: "Логотип" };
+  function elName(k) {
+    if (EL[k]) return EL[k];
+    var m = /^(appstore|telegram)_?(.*)$/.exec(k);
+    if (m) return (m[1] === "appstore" ? "App Store" : "Telegram") + (m[2] ? " · " + ({ header: "шапка", get: "внизу", premium: "Premium", "": "" }[m[2]] || m[2]) : "");
+    if (k.indexOf("link_") === 0) return "Ссылка /" + k.slice(5);
+    if (k.indexOf("btn_") === 0) return "Кнопка «" + k.slice(4) + "»";
+    return k;
+  }
+  function sbars(list, name) {
+    var max = list.reduce(function (m, x) { return Math.max(m, x.v); }, 0) || 1;
+    return list.length ? list.map(function (x) { return '<div class="sbar"><span title="' + esc(x.k) + '">' + esc(name ? name(x.k) : x.k) + '</span><div class="tr"><i style="width:' + Math.max(2, x.v / max * 100) + '%"></i></div><b>' + x.v + "</b></div>"; }).join("") : '<p class="hint">Пока пусто.</p>';
+  }
+  function loadSite() {
+    if (!$("site").innerHTML) $("site").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
+    api("GET", "/admin/site?days=" + siteDays + "&page=" + encodeURIComponent(heatPage)).then(function (r) {
+      siteData = r;
+      var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
+      var max = r.perDay.reduce(function (m, d) { return Math.max(m, d.views); }, 0) || 1;
+      var days = r.perDay.slice(-31);
+      var bars = days.map(function (d) {
+        return '<div class="c" title="' + d.d + ": просмотров " + d.views + ", посетителей " + d.visitors + '"><div class="bars"><div class="b" style="height:' + (d.views / max * 100) + '%;background:#0A82F9"></div><div class="b" style="height:' + (d.visitors / max * 100) + '%;background:#34C759"></div></div>' + (days.length <= 14 ? '<div class="d">' + d.d.slice(8) + "</div>" : "") + "</div>";
+      }).join("");
+      var LANG = { uk: "Українська", ru: "Русский", en: "English", "?": "не знаем" };
+      var DEV = { desktop: "Компьютер", mobile: "Телефон" };
+      $("site").innerHTML =
+        '<div class="kpis">' +
+        '<div class="kpi"><div class="n">' + r.visitors + '</div><div class="l">Посетителей</div><div class="s">разных браузеров</div></div>' +
+        '<div class="kpi"><div class="n">' + r.views + '</div><div class="l">Просмотров страниц</div></div>' +
+        '<div class="kpi"><div class="n">' + r.storeVisitors + '</div><div class="l">Нажали App Store или Telegram</div><div class="s">' + pct(r.storeVisitors, r.visitors) + " посетителей, нажатий " + r.storeClicks + "</div></div>" +
+        '<div class="kpi"><div class="n">' + pct((r.scroll.quarters[3] || {}).n || 0, r.scroll.visits) + '</div><div class="l">Долистали лендинг до конца</div><div class="s">из ' + r.scroll.visits + " заходов</div></div>" +
+        "</div>" +
+        '<div class="chart">' + bars + '</div><div class="legend"><span><i style="background:#0A82F9"></i>Просмотры</span><span><i style="background:#34C759"></i>Посетители</span></div>' +
+        '<div class="scols">' +
+        '<div><h3 style="margin:28px 0 0">Откуда пришли</h3><p class="hint" style="margin-top:4px">Сайт, с которого перешли, или метка ?utm_source. «direct» это набрали адрес сами или открыли из приложения.</p>' + sbars(r.refs) + "</div>" +
+        '<div><h3 style="margin:28px 0 0">Страницы</h3><p class="hint" style="margin-top:4px">Просмотры по страницам.</p>' + sbars(r.pages) + "</div>" +
+        '<div><h3 style="margin:28px 0 0">Что нажимают</h3><p class="hint" style="margin-top:4px">Кнопки и ссылки, все страницы вместе.</p>' + sbars(r.els, elName) + "</div>" +
+        '<div><h3 style="margin:28px 0 0">До куда долистали лендинг</h3><p class="hint" style="margin-top:4px">Доля заходов, дошедших хотя бы до этой части страницы.</p>' +
+        sbars(r.scroll.quarters.map(function (x) { return { k: x.q === 100 ? "до конца" : "до " + x.q + "%", v: x.n }; })) + "</div>" +
+        '<div><h3 style="margin:28px 0 0">Язык</h3>' + sbars(r.langs, function (k) { return LANG[k] || k; }) + "</div>" +
+        '<div><h3 style="margin:28px 0 0">Устройство</h3>' + sbars(r.devs, function (k) { return DEV[k] || k; }) + "</div>" +
+        "</div>";
+      var pages = r.heatPages.indexOf(heatPage) < 0 ? [heatPage].concat(r.heatPages) : r.heatPages;
+      $("heatPage").innerHTML = pages.map(function (p) { return '<option value="' + esc(p) + '"' + (p === heatPage ? " selected" : "") + ">" + esc(p) + "</option>"; }).join("");
+      heatFrame();
+    }).catch(function (e) { $("site").innerHTML = '<p class="hint" style="margin-top:12px">Ошибка: ' + esc(e.message) + "</p>"; });
+  }
+  // the page itself in an iframe at a phone or computer width, the clicks painted over it
+  var heatSrc = "";
+  function heatFrame() {
+    var W = heatDev ? 1280 : 390, f = $("heatFrame"), src = heatPage + (heatPage.indexOf("?") < 0 ? "?" : "&") + "noev=1&heat=1";
+    f.style.width = W + "px";
+    if (src + W !== heatSrc) {
+      heatSrc = src + W;
+      f.style.height = "900px";
+      f.onload = function () {
+        var fit = function () {
+          try { var d = f.contentDocument; d.querySelectorAll(".rv").forEach(function (e) { e.classList.add("in"); }); f.style.height = d.documentElement.scrollHeight + "px"; } catch (e) {}
+          heatPaint();
+        };
+        setTimeout(fit, 600); setTimeout(fit, 1800);
+      };
+      f.src = src;
+    } else heatPaint();
+  }
+  function heatPaint() {
+    var f = $("heatFrame"), c = $("heatCanvas"), W = parseInt(f.style.width, 10), H = parseInt(f.style.height, 10);
+    var wrapW = $("heatWrap").clientWidth, k = Math.min(1, wrapW / W);
+    $("heatIn").style.transform = "scale(" + k + ")";
+    $("heatWrap").style.height = Math.round(H * k) + "px";
+    c.width = W; c.height = H;
+    var pts = ((siteData && siteData.heat) || []).filter(function (p) { return p[0] === heatDev; });
+    $("heatN").textContent = pts.length ? "кликов: " + pts.length : "кликов пока нет";
+    var g = c.getContext("2d"), R = heatDev ? 28 : 18;
+    g.clearRect(0, 0, W, H);
+    pts.forEach(function (p) {
+      var x = p[1] * W, y = p[2], grd = g.createRadialGradient(x, y, 0, x, y, R);
+      grd.addColorStop(0, "rgba(0,0,0,0.35)"); grd.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = grd; g.fillRect(x - R, y - R, R * 2, R * 2);
+    });
+    if (!pts.length) return;
+    var img = g.getImageData(0, 0, W, H), d = img.data;
+    for (var i = 0; i < d.length; i += 4) {
+      var a = d[i + 3] / 255; if (!a) continue;
+      // blue -> cyan -> green -> yellow -> red as the clicks pile up
+      var t = Math.min(1, a * 1.4), r, gg, b;
+      if (t < 0.25) { r = 0; gg = t * 4 * 200; b = 255; } else if (t < 0.5) { r = 0; gg = 200 + (t - .25) * 220; b = 255 - (t - .25) * 4 * 255; }
+      else if (t < 0.75) { r = (t - .5) * 4 * 255; gg = 255; b = 0; } else { r = 255; gg = 255 - (t - .75) * 4 * 255; b = 0; }
+      d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = Math.min(220, 60 + a * 255);
+    }
+    g.putImageData(img, 0, 0);
+  }
+  addEventListener("resize", function () { if (siteData) heatPaint(); });
 
   // ---------- feature switches (mobile/src/lib/flags.ts) ----------
   function renderFlags() {
