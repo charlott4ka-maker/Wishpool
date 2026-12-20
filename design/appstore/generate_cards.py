@@ -49,14 +49,32 @@ LOOK = (
     "lively diagonal rather than in a row, each at its own angle. "
     "The star and the folders must be whole, none of them cut by an edge; only "
     "scenery, ground and distant background may run off the sides. "
-    "The star in particular: it stands away from every edge, with a clear "
-    "band of ground visible between it and the right edge and between it and "
-    "the bottom edge, and it is about two fifths of the frame tall, no more. "
-    "The picture is cropped to a wide strip afterwards, so keep the star and "
-    "the folders clear of the top fifth and the bottom fifth of the frame. "
     "The background is never a flat wall of colour: give it graded colour, "
     "real distance and a soft pool of light behind the group, so the picture "
     "has air in it."
+)
+
+# Where things may sit in the frame. The wide card and the tall page carry the
+# same scene but App Store lays its text over different parts of each.
+FRAME_WIDE = (
+    " The picture is wide. The star stands away from every edge, with a clear "
+    "band of ground between it and the right edge and between it and the "
+    "bottom edge, and it is about two fifths of the frame tall, no more. The "
+    "picture is cropped to a wide strip afterwards, so keep the star and the "
+    "folders clear of the top fifth and the bottom fifth of the frame."
+)
+FRAME_TALL = (
+    " The picture is tall and upright, and the scene fills it from top to "
+    "bottom: sky or far background in the upper part, the group through the "
+    "middle, open ground running towards the camera at the bottom. Because "
+    "the folders stand side by side they take only part of the height, so "
+    "give the picture real depth instead: things near the camera low in the "
+    "frame and large, things far away high in the frame and small. "
+    "Text is laid over the lowest third of the picture afterwards, so every "
+    "object sits in the upper two thirds and the lowest third is nothing but "
+    "ground. Keep the folders and the star clear of the top eighth too. The "
+    "star is about one quarter of the frame tall and whole, away from every "
+    "edge."
 )
 
 # The banner is a different animal: one object on a flat graphic background,
@@ -135,6 +153,64 @@ JOBS = {
             "through its glass."),
         crop=(16, 9), out="event_valentines_1920x1080.jpg", final=(1920, 1080),
     ),
+    # The tall picture behind the event's own page in App Store. Same scene and
+    # the same things, stood up: App Store wants 1080x1920 beside the wide card.
+    "newyear_page": dict(
+        star="mobile/assets/newyear-star.png",
+        folders=["xmas", "giftwrap", "knit"],
+        stickers="santa tree bauble gingerbread reindeer snowman bow gift".split(),
+        frame=FRAME_TALL, size="1024x1536",
+        prompt=(
+            "Scene: a winter evening, seen as a tall upright picture. High in "
+            "the frame the sky runs from a deep midnight blue at the top down "
+            "to a pale cold glow at the horizon, and low snowy hills recede "
+            "into that glow, softly out of focus, with a few small fir trees "
+            "on them and warm golden lights shining faintly far away. Snow "
+            "covers the ground from the horizon all the way down to the "
+            "bottom edge, in soft mounds of different heights, the light "
+            "raking across it so the drifts have shape. "
+            "The three folders stand upright in the snow across the middle of "
+            "the picture, at three different distances: one further back and "
+            "smaller, one in the middle, one nearer and larger. They lean at "
+            "different angles, sunk into the drift. Several stickers are stuck "
+            "flat on their fronts, overlapping the folder edges, and two or "
+            "three more stand propped in the snow nearer the camera. A small "
+            "decorated fir tree stands in the snow behind on one side, softly "
+            "out of focus. "
+            "The star sits in the snow beside the folders, nearer the camera "
+            "and the largest single object, turned a little towards us. Below "
+            "them the snow runs on, empty and softly lit, down to the bottom "
+            "of the picture. Snow lies on the ground only, nothing falls "
+            "through the air."),
+        crop=(9, 16), out="page_newyear_1080x1920.jpg", final=(1080, 1920),
+    ),
+    "valentines_page": dict(
+        star="mobile/assets/premium-star.png",
+        folders=["pinkleo", "gummy", "croc"],
+        stickers="glassheart leoheart kiss ring cherries hibiscus flower".split(),
+        frame=FRAME_TALL, size="1024x1536",
+        prompt=(
+            "Scene: a warm pink set with air in it, seen as a tall upright "
+            "picture. High in the frame the background runs from a deep "
+            "raspberry at the top through rose to a soft blush where it meets "
+            "the ground, with a gentle pool of warm light behind the group, "
+            "and a few big soft heart shapes float far back as blurred "
+            "silhouettes, barely there. The ground is a soft pink surface "
+            "that runs from behind the group all the way down to the bottom "
+            "edge and catches a faint reflection of what stands on it. "
+            "The three folders stand upright on it across the middle of the "
+            "picture, at three different distances: one further back and "
+            "smaller, one in the middle, one nearer and larger. They lean at "
+            "different angles. Several stickers are stuck flat on their "
+            "fronts, overlapping the folder edges, and three more lie or "
+            "stand on the surface nearer the camera, one of them softly out "
+            "of focus. "
+            "The clear glass star sits beside the folders, nearer the camera "
+            "and the largest single object, catching a soft highlight through "
+            "its glass. Below them the pink surface runs on, empty and softly "
+            "lit, down to the bottom of the picture."),
+        crop=(9, 16), out="page_valentines_1080x1920.jpg", final=(1080, 1920),
+    ),
     "banner": dict(
         star="mobile/assets/premium-star.png",
         folders=[], stickers=[], look="FLAT",
@@ -193,10 +269,11 @@ def generate(name: str, job: dict):
         paths.append(sticker_sheet(job["stickers"], REFS / f"{name}_stickers.png"))
         guide += PROPS_GUIDE
 
-    look = FLAT_LOOK if job.get("look") == "FLAT" else LOOK
+    look = FLAT_LOOK if job.get("look") == "FLAT" else LOOK + job.get("frame", FRAME_WIDE)
     prompt = f"{look} {guide} {job['prompt']}"
     data = {"model": MODEL, "prompt": prompt,
-            "size": "1536x1024", "quality": "high", "n": str(VARIANTS)}
+            "size": job.get("size", "1536x1024"), "quality": "high",
+            "n": str(VARIANTS)}
     handles = [open(p, "rb") for p in paths]
     try:
         files = [("image[]", (p.name, fh, "image/png"))
