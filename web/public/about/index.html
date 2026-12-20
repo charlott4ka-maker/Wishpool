@@ -196,11 +196,8 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 .feat h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:16px}
 .feat p{color:var(--t2);font-size:15px;line-height:1.5;margin-top:8px}
 
-/* premium: the Profile card's look, a glow rising from the bottom */
+/* premium: centred, no glow (she took it off 2026-12-20) */
 #premium{position:relative;text-align:center;overflow-x:clip}
-#premium>.glow{position:absolute;inset:0;overflow:visible;border-radius:0}
-#premium>.glow::after{bottom:auto;top:160px;width:min(1200px,170%);height:800px}
-#premium>*:not(.glow){position:relative;z-index:1}
 .picon{display:block;width:112px;height:112px;border-radius:26px;margin:0 auto 24px;filter:drop-shadow(0 18px 30px rgba(10,130,249,.35))}
 #premium h2{font-size:clamp(32px,4.6vw,52px);max-width:720px;margin:16px auto 0}
 #premium .lead{max-width:640px;margin:16px auto 0;font-size:18px}
@@ -371,7 +368,6 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
   </section>
 
   <section id="premium">
-    <div class="glow"></div>
     <img class="picon rv" src="/about/icon-glow.png" alt="" />
     <p class="kicker rv">Premium</p>
     <h2 class="rv" data-t="premT"></h2>
