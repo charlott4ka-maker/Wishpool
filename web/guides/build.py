@@ -79,7 +79,7 @@ def page(slug, lang):
 </head>
 <body><main class="w">
 {chr(10).join(body)}
-</main></body>
+</main><script src="/site.js" defer></script></body>
 </html>
 """
 

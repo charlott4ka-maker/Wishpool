@@ -66,6 +66,9 @@ export function createPgStore(q) {
       await q(`ALTER TABLE sub_events ADD COLUMN IF NOT EXISTS commission double precision`);
       await q(`ALTER TABLE sub_events ADD COLUMN IF NOT EXISTS tax double precision`);
       await q(`CREATE TABLE IF NOT EXISTS broadcast_sent(campaign text, user_id text, at bigint, PRIMARY KEY(campaign, user_id))`);
+      // website visits (server/site.js)
+      await q(`CREATE TABLE IF NOT EXISTS site_events(at bigint, vid text, kind text, page text, ref text, lang text, dev text, x real, y real, el text, w int)`);
+      await q(`CREATE INDEX IF NOT EXISTS site_events_at ON site_events(at)`);
       // support: a chat per person (server/support.js)
       await q(`CREATE TABLE IF NOT EXISTS support_msgs(id text primary key, user_id text, author text, text text, at bigint)`);
       await q(`CREATE INDEX IF NOT EXISTS support_msgs_user ON support_msgs(user_id, at)`);
@@ -81,6 +84,13 @@ export function createPgStore(q) {
     // bot broadcasts (server/broadcast.js): Telegram people only (numeric ids), in id order
     async tgUsersAfter(after, limit) { const { rows } = await q(`SELECT id, lang FROM users WHERE id ~ '^[0-9]+$' AND id > $1 ORDER BY id LIMIT $2`, [after, limit]); return rows; },
     async tgUserCount() { const { rows } = await q(`SELECT count(*)::int AS n FROM users WHERE id ~ '^[0-9]+$'`); return rows[0].n; },
+    async siteLog(rows) {
+      const cols = ["at", "vid", "kind", "page", "ref", "lang", "dev", "x", "y", "el", "w"], vals = [], ph = [];
+      rows.forEach((r, i) => { ph.push("(" + cols.map((_, j) => "$" + (i * cols.length + j + 1)).join(",") + ")"); cols.forEach((c) => vals.push(r[c] ?? null)); });
+      await q(`INSERT INTO site_events(${cols.join(",")}) VALUES ${ph.join(",")}`, vals);
+      if (Math.random() < 0.01) await q(`DELETE FROM site_events WHERE at < $1`, [Date.now() - 400 * 86400000]);
+    },
+    async siteRows(since) { const { rows } = await q(`SELECT at::float8 AS at, vid, kind, page, ref, lang, dev, x, y, el, w FROM site_events WHERE at >= $1 ORDER BY at LIMIT 300000`, [since]); return rows; },
     async broadcastMark(campaign, userId) { const { rows } = await q(`INSERT INTO broadcast_sent(campaign,user_id,at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING user_id`, [campaign, userId, Date.now()]); return rows.length > 0; },
     async addSubEvent(e) { const { rows } = await q(`INSERT INTO sub_events(id,at,user_id,type,product,period,price,env,conversion,expires,commission,tax) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT(id) DO NOTHING RETURNING id`, [e.id, e.at, e.userId, e.type, e.product, e.period, e.price, e.env, e.conversion, e.expires, e.commission == null ? null : e.commission, e.tax == null ? null : e.tax]); return rows.length > 0; },
     async subEvents(since) {

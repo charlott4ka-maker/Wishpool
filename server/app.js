@@ -20,6 +20,7 @@ import { checkoutOk, onStarsPaid, starsRoutes } from "./stars.js";
 import { broadcastRoutes } from "./broadcast.js";
 import { supportRoutes } from "./support.js";
 import { insightsRoutes } from "./insights.js";
+import { siteRoutes } from "./site.js";
 
 export async function createApp() {
   const BOT_TOKEN = process.env.BOT_TOKEN || "";
@@ -317,6 +318,7 @@ export async function createApp() {
   broadcastRoutes(api, store, (req) => isAdmin(req.user.id), BOT_TOKEN);
   supportRoutes(api, store, (req) => isAdmin(req.user.id));
   insightsRoutes(api, store, (req) => isAdmin(req.user.id));
+  siteRoutes(app, api, store, (req) => isAdmin(req.user.id));
   friendRoutes(api, store);
   // push addresses of the iPhone app (server/push.js)
   pushRoutes(api, store);

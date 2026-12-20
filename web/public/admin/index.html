@@ -114,6 +114,14 @@ input[type=range]{accent-color:#0A82F9;width:160px}
 .chart .d{font-size:11px;color:var(--t3)}
 .legend{display:flex;gap:16px;margin-top:12px;font-size:13px;color:var(--t2)}
 .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.heatWrap{margin-top:12px;border-radius:20px;overflow:hidden;background:var(--bg);position:relative}
+.heatIn{position:relative;transform-origin:0 0}
+.heatIn iframe{display:block;border:0;pointer-events:none;background:#15181D}
+.heatIn canvas{position:absolute;left:0;top:0;pointer-events:none}
+.sbar{display:flex;align-items:center;gap:12px;font-size:14px;margin-top:8px}.sbar span:first-child{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sbar .tr{flex:1.4;height:8px;border-radius:4px;background:rgba(255,255,255,.06);overflow:hidden}.sbar .tr i{display:block;height:100%;background:#0A82F9;border-radius:4px}
+.sbar b{width:56px;text-align:right}
+.scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
 table.ev{width:100%;border-collapse:collapse;margin-top:12px;font-size:14px}
 table.ev td{padding:8px 0;border-top:1px solid rgba(255,255,255,.06)}
 table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:12px}
@@ -157,6 +165,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
         <div class="tabs">
           <button data-tab="stats" class="on">Статистика</button>
           <button data-tab="insights">Аналитика</button>
+          <button data-tab="site">Сайт</button>
           <button data-tab="banners">Баннеры</button>
           <button data-tab="strings">Тексты</button>
           <button data-tab="stickers">Стикеры</button>
@@ -253,6 +262,17 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
         <div class="row"><h2 style="margin:0">Аналитика</h2>
           <div class="tabs2" id="insDays" style="margin-left:auto"><button data-d="7">7 дней</button><button data-d="30" class="on">30 дней</button><button data-d="90">90 дней</button><button data-d="0">Всё время</button></div></div>
         <div id="insights"></div>
+      </div>
+
+      <div class="block hidden" data-pane="site">
+        <div class="row"><h2 style="margin:0">Сайт</h2>
+          <div class="tabs2" id="siteDays" style="margin-left:auto"><button data-d="1">Сегодня</button><button data-d="7">7 дней</button><button data-d="30" class="on">30 дней</button><button data-d="90">90 дней</button></div></div>
+        <p class="hint">Заходы на лендинг wishpool.clickbrickk.com/about, гайды и подборщик подарков. Без cookies: посетитель это один браузер. Боты и сама админка не считаются.</p>
+        <div id="site"></div>
+        <h3 style="margin:28px 0 0">Карта кликов</h3>
+        <p class="hint" style="margin-top:4px">Куда нажимают на странице: чем краснее, тем чаще. Компьютер и телефон считаются отдельно, потому что страница на них устроена по-разному.</p>
+        <div class="row" style="gap:8px;margin-top:8px"><select id="heatPage"></select><div class="tabs2" id="heatDev"><button data-v="1" class="on">Компьютер</button><button data-v="0">Телефон</button></div><span class="hint" id="heatN" style="margin:0"></span></div>
+        <div class="heatWrap" id="heatWrap"><div class="heatIn" id="heatIn"><iframe id="heatFrame" tabindex="-1" title=""></iframe><canvas id="heatCanvas"></canvas></div></div>
       </div>
 
       <div class="block hidden" data-pane="flags">
