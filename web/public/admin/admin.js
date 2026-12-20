@@ -37,6 +37,7 @@
   function start() {
     show("login", false);
     if (!token) { show("login", true); return; }
+    bcCount();
     Promise.all([api("GET", "/admin/config"), fetch("/admin/app-data.json").then(function (r) { return r.json(); })]).then(function (res) {
       saved = { strings: res[0].strings || {}, banners: res[0].banners || [], stickers: res[0].stickers || { hidden: [], extra: [], packOrder: [] }, folders: res[0].folders || { order: [], hidden: [] }, season: res[0].season || { newYear: true }, flags: res[0].flags || {}, news: res[0].news || [] };
       draft = clone(saved);
@@ -394,6 +395,32 @@
       (n.button.action !== "none" ? l3(i, "button.label", n.button.label, "Текст кнопки", false, 40) : "") +
       "</div>";
   }
+  // ---------- broadcast from the bot (server/broadcast.js) ----------
+  var BC = {
+    ru: "Ура, Premium теперь есть и в Telegram! ✨\n\nКастомные папки для комнат, своё фото на папке, цвета приложения и премиум-стикеры. Оплата звёздами: 250 ⭐ в месяц или 1250 ⭐ за год.\n\nОткрывай Wishpool › Профиль › «Получить Premium» 👇",
+    uk: "Ура, Premium тепер є і в Telegram! ✨\n\nКастомні папки для кімнат, своє фото на папці, кольори застосунку та преміум-стікери. Оплата зірками: 250 ⭐ на місяць або 1250 ⭐ за рік.\n\nВідкривай Wishpool › Профіль › «Отримати Premium» 👇",
+    en: "Yay, Premium is now in Telegram too! ✨\n\nCustom folders for rooms, your own photo on a folder, app colours and premium stickers. Pay with Stars: 250 ⭐ a month or 1250 ⭐ a year.\n\nOpen Wishpool › Profile › “Get Premium” 👇",
+  };
+  $("bcRu").value = BC.ru; $("bcUk").value = BC.uk; $("bcEn").value = BC.en;
+  $("bcPhoto").onchange = function () { $("bcImg").style.opacity = this.checked ? 1 : 0.25; };
+  function bcCount() { api("GET", "/admin/broadcast/count").then(function (r) { $("bcCount").textContent = r.users; }).catch(function () {}); }
+  function hash(s) { var h = 5381; for (var i = 0; i < s.length; i++) h = ((h * 33) ^ s.charCodeAt(i)) >>> 0; return h.toString(36); }
+  $("bcSend").onclick = function () {
+    var text = { ru: $("bcRu").value.trim(), uk: $("bcUk").value.trim(), en: $("bcEn").value.trim() };
+    if (!text.ru) { toast("Заполни русский текст"); return; }
+    if (!confirm("Разослать это сообщение всем в Telegram-боте? Отменить потом нельзя.")) return;
+    var body = { campaign: "c" + hash(text.ru + text.uk + text.en), text: text, button: { ru: "Открыть Wishpool", uk: "Відкрити Wishpool", en: "Open Wishpool" }, photo: $("bcPhoto").checked ? location.origin + "/promo/premium-stars.jpg" : "", after: "" };
+    var sent = 0, skipped = 0, btn = $("bcSend");
+    btn.disabled = true;
+    (function step() {
+      api("POST", "/admin/broadcast", body).then(function (r) {
+        sent += r.sent; skipped += r.skipped; body.after = r.next;
+        $("bcProg").textContent = "Отправлено: " + sent + ", пропущено: " + skipped + (r.done ? ". Готово" : "…");
+        if (r.done) { btn.disabled = false; toast("Рассылка готова"); } else step();
+      }).catch(function (e) { btn.disabled = false; $("bcProg").textContent += " Ошибка: " + e.message + ". Нажми ещё раз, продолжит с того же места."; });
+    })();
+  };
+
   function renderNews() {
     $("newsList").innerHTML = draft.news.length ? draft.news.map(newsHtml).join("") : '<p class="hint" style="margin-top:12px">Уведомлений пока нет.</p>';
   }

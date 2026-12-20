@@ -208,6 +208,19 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
         <p class="hint">Колокольчик в профиле справа сверху: список как в банковском приложении и страница уведомления. Пустой язык не показывается в этом языке. В тексте <b>**так**</b> пишется жирным, <b>{name}</b> заменится на имя человека; в списке каждый пункт с новой строки; абзацы разделяй пустой строкой. Нажми на уведомление, чтобы открыть его в телефоне справа.</p>
         <div id="newsList"></div>
         <div class="btns"><button class="btn2 ghost" id="addNews">+ Новое уведомление</button></div>
+
+        <h2 style="margin-top:32px">Рассылка в Telegram-бот</h2>
+        <p class="hint">Сообщение от бота всем, кто пользуется Wishpool в Telegram (<b id="bcCount">…</b> чел.). Каждый получит его один раз, даже если нажать кнопку снова. Кто не запускал бота или заблокировал его, не получит (это «пропущено»). Язык берётся из Telegram человека.</p>
+        <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:12px">
+          <img id="bcImg" src="/promo/premium-stars.jpg" alt="" style="width:240px;border-radius:12px">
+          <div style="flex:1;min-width:260px">
+            <label class="hint">Русский</label><textarea id="bcRu" rows="6" style="width:100%"></textarea>
+            <label class="hint">Українська</label><textarea id="bcUk" rows="6" style="width:100%"></textarea>
+            <label class="hint">English</label><textarea id="bcEn" rows="6" style="width:100%"></textarea>
+            <label class="hint"><input type="checkbox" id="bcPhoto" checked> С картинкой</label>
+          </div>
+        </div>
+        <div class="btns"><button class="btn2" id="bcSend">Разослать всем</button> <span class="hint" id="bcProg"></span></div>
       </div>
 
       <div class="block hidden" data-pane="premium">

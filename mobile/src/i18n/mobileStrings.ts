@@ -127,6 +127,9 @@ export const MOBILE_STRINGS = {
   premiumTry: { uk: "Спробувати безкоштовно", ru: "Попробовать бесплатно", en: "Try for free" },
   // Telegram (Premium for Stars): no app icon there, no free week
   premiumTgSub: { uk: "Кастомні папки, своє фото на папці, кольори застосунку й преміум-стікери.", ru: "Кастомные папки, своё фото на папке, цвета приложения и премиум-стикеры.", en: "Custom folders, your own photo on a folder, app colours and premium stickers." },
+  // Telegram › Profile: the iPhone app in the App Store
+  appCardTitle: { uk: "Wishpool для iPhone", ru: "Wishpool для iPhone", en: "Wishpool for iPhone" },
+  appCardGet: { uk: "Завантажити", ru: "Скачать", en: "Get" },
   premiumGetTg: { uk: "Отримати Premium", ru: "Получить Premium", en: "Get Premium" },
   premiumPerks: { uk: "Переваги підписки", ru: "Преимущества подписки", en: "What you get" },
   nyCountdown: { uk: "До Нового року {days}", ru: "До Нового года {days}", en: "{days} to New Year" },

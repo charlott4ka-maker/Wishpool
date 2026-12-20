@@ -22,6 +22,7 @@ import { usePrefs } from "../../settings/prefs";
 import { useWishpool } from "../../store/WishpoolContext";
 import { PREVIEW_PREMIUM, showPremium } from "../../lib/premiumGate";
 import { PremiumCard } from "../../components/PremiumCard";
+import { AppStoreCard, showAppStoreCard } from "../../components/AppStoreCard";
 import { useSubscription } from "../../subscription/SubscriptionContext";
 import { C, hex } from "../../theme/tokens";
 import { useAccent } from "../../theme/accent";
@@ -115,6 +116,12 @@ export default function ProfileScreen() {
           </View>
         ) : null}
 
+        {/* Telegram: the iPhone app in the App Store */}
+        {showAppStoreCard() ? (
+          <View className="mt-3">
+            <AppStoreCard />
+          </View>
+        ) : null}
 
         <View className="mt-8">
           <SettingsGroup>

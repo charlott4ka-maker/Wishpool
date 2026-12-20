@@ -9,6 +9,9 @@ export function createMemStore() {
     async grantPremium(id, until, note) { D.grants[id] = { until, note, at: Date.now() }; },
     async dropGrant(id) { delete D.grants[id]; },
     async listGrants() { return Object.entries(D.grants).map(([userId, g]) => ({ userId, name: D.users[userId]?.name || null, ...g })).sort((a, b) => b.at - a.at); },
+    async tgUsersAfter(after, limit) { return Object.values(D.users || {}).filter(u => /^[0-9]+$/.test(u.id) && u.id > after).sort((a, b) => (a.id < b.id ? -1 : 1)).slice(0, limit).map(u => ({ id: u.id, lang: u.lang || null })); },
+    async tgUserCount() { return Object.values(D.users || {}).filter(u => /^[0-9]+$/.test(u.id)).length; },
+    async broadcastMark(campaign, userId) { D.bsent = D.bsent || new Set(); const k = campaign + ":" + userId; if (D.bsent.has(k)) return false; D.bsent.add(k); return true; },
     async addSubEvent(e) { if (D.subEvents.some(x => x.id === e.id)) return false; D.subEvents.push({ ...e }); return true; },
     async subEvents(since) { return D.subEvents.filter(e => e.at >= since).sort((a, b) => a.at - b.at); },
     async funnel(since) {

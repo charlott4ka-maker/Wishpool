@@ -17,6 +17,7 @@ import { reviewDemoRoutes } from "./review-demo.js";
 import { adminLoginRoute, ADMIN_PANEL_ID } from "./admin-auth.js";
 import { premiumAdminRoutes, premiumGift, revenueCatWebhook } from "./premium.js";
 import { checkoutOk, onStarsPaid, starsRoutes } from "./stars.js";
+import { broadcastRoutes } from "./broadcast.js";
 import { supportRoutes } from "./support.js";
 import { insightsRoutes } from "./insights.js";
 
@@ -313,6 +314,7 @@ export async function createApp() {
   adminConfigRoutes(api, store, (req) => isAdmin(req.user.id));
   premiumAdminRoutes(api, store, (req) => isAdmin(req.user.id));
   starsRoutes(api, store, tg, BOT_TOKEN);
+  broadcastRoutes(api, store, (req) => isAdmin(req.user.id), BOT_TOKEN);
   supportRoutes(api, store, (req) => isAdmin(req.user.id));
   insightsRoutes(api, store, (req) => isAdmin(req.user.id));
   friendRoutes(api, store);

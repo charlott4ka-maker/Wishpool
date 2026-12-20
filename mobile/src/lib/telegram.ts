@@ -8,6 +8,7 @@ import { Platform } from "react-native";
 type TgUser = { id: number; first_name?: string; last_name?: string; photo_url?: string; language_code?: string };
 type WebApp = {
   initData: string;
+  platform?: string;
   initDataUnsafe: { user?: TgUser; start_param?: string };
   ready: () => void;
   expand: () => void;
@@ -35,6 +36,9 @@ export function tgUser(): { id: string; name: string; photo: string | null } | n
   if (!u) return null;
   return { id: String(u.id), name: [u.first_name, u.last_name].filter(Boolean).join(" ") || "User", photo: u.photo_url || null };
 }
+
+/** "ios", "android", "macos", "tdesktop", "weba"... (Telegram's own name for the client) */
+export const tgPlatform = (): string => TG?.platform || "";
 
 export function tgLanguage(): string | null {
   return TG?.initDataUnsafe.user?.language_code || null;
