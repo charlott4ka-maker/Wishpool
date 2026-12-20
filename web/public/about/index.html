@@ -163,11 +163,11 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 
 /* real screens from the app */
 .look{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
-.shot{overflow:hidden;padding:32px 24px 0;text-align:center}
+.shot{overflow:hidden;padding:32px 24px;text-align:center}
 .shot h3{position:relative;z-index:1;font-size:21px;font-weight:700;letter-spacing:-.02em}
 .shot p{position:relative;z-index:1;color:var(--t2);font-size:15.5px;line-height:1.5;margin-top:8px}
-.shot .ph{position:relative;z-index:1;width:min(264px,78%);margin:32px auto 0;padding:8px 8px 0;border-radius:44px 44px 0 0;background:#0A0C10;box-shadow:0 -2px 0 rgba(255,255,255,.06) inset,0 24px 60px rgba(0,0,0,.55)}
-.shot .ph img{display:block;width:100%;height:auto;border-radius:36px 36px 0 0}
+.shot .ph{position:relative;z-index:1;width:min(260px,72%);margin:32px auto 0}
+.shot .ph img{display:block;width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
 
 /* rooms: the app's folder, drawn with the same outline */
 .rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
@@ -265,7 +265,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
   .stk{width:76px}
   .steps,.look,.feats,.ends{grid-template-columns:1fr}
   .plist{grid-template-columns:1fr}
-  .shot{padding:28px 20px 0}
+  .shot{padding:28px 20px}
   .fin{grid-template-columns:1fr 1fr;gap:28px}
   .badge{display:none}
 }
@@ -341,8 +341,8 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <h2 class="rv" data-t="lookT"></h2>
     <p class="lead rv" data-t="lookP"></p>
     <div class="look">
-      <div class="card shot rv"><div class="glow"></div><h3 data-t="l1T"></h3><p data-t="l1P"></p><div class="ph"><img src="/about/shots/wishes.webp" alt="" width="760" height="1219" loading="lazy" /></div></div>
-      <div class="card shot rv d1"><div class="glow"></div><h3 data-t="l2T"></h3><p data-t="l2P"></p><div class="ph"><img src="/about/shots/room.webp" alt="" width="760" height="1219" loading="lazy" /></div></div>
+      <div class="card shot rv"><div class="glow"></div><h3 data-t="l1T"></h3><p data-t="l1P"></p><div class="ph"><img data-shot="wishes" src="/about/phones/wishes_uk.webp" alt="" width="678" height="1393" loading="lazy" /></div></div>
+      <div class="card shot rv d1"><div class="glow"></div><h3 data-t="l2T"></h3><p data-t="l2P"></p><div class="ph"><img data-shot="room" src="/about/phones/room_uk.webp" alt="" width="678" height="1393" loading="lazy" /></div></div>
     </div>
   </section>
 
