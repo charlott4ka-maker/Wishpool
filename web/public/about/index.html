@@ -225,7 +225,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 
 /* footer */
 footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:32px}
-.fin{max-width:1120px;margin:0 auto;padding:48px 16px 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+.fin{max-width:1120px;margin:0 auto;padding:48px 16px 40px;display:grid;grid-template-columns:2fr 1fr;gap:32px}
 .fcol h4{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
 .fcol a,.fcol p{display:block;font-size:14.5px;line-height:1.5;color:var(--t2);margin-top:12px;transition:color .2s}
 .fcol a:hover{color:var(--t1)}
@@ -403,24 +403,24 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
       <a class="logo" href="#top"><img class="st" src="/about/star.png" alt="" /><img class="wm" src="/about/wordmark.svg" alt="Wishpool" /></a>
       <p data-t="fAbout"></p>
     </div>
-    <div class="fcol">
-      <h4>Українською</h4>
+    <div class="fcol" data-glang="uk">
+      <h4 data-t="fGuides">Українською</h4>
       <a href="/uk/wishlist">Як зробити вішлист</a>
       <a href="/uk/secret-santa">Таємний Санта онлайн</a>
       <a href="/uk/birthday-wishlist">Вішлист на день народження</a>
       <a href="/uk/wedding-wishlist">Вішлист на весілля</a>
       <a href="/uk/kids-wishlist">Вішлист для дитини</a>
     </div>
-    <div class="fcol">
-      <h4>Русский</h4>
+    <div class="fcol" data-glang="ru">
+      <h4 data-t="fGuides">Русский</h4>
       <a href="/ru/wishlist">Как сделать вишлист</a>
       <a href="/ru/secret-santa">Тайный Санта онлайн</a>
       <a href="/ru/birthday-wishlist">Вишлист на день рождения</a>
       <a href="/ru/wedding-wishlist">Вишлист на свадьбу</a>
       <a href="/ru/kids-wishlist">Вишлист для ребёнка</a>
     </div>
-    <div class="fcol">
-      <h4>English</h4>
+    <div class="fcol" data-glang="en">
+      <h4 data-t="fGuides">English</h4>
       <a href="/en/wishlist">How to make a wishlist</a>
       <a href="/en/secret-santa">Secret Santa online</a>
       <a href="/en/birthday-wishlist">Birthday wishlist</a>
@@ -444,6 +444,7 @@ const T = {
   uk: {
     nHow: "Як працює", nLook: "Екрани", nRooms: "Кімнати", nFeats: "Можливості",
     get: "Завантажити", getIos: "Завантажити в App Store", orTg: "або відкрити в Telegram", openTg: "Відкрити в Telegram",
+    fGuides: "Гайди",
     title: "Місце для бажань, подарунків і сюрпризів", titleA: "Місце для бажань, подарунків і", titleB: "сюрпризів", tag: "Безкоштовно для iPhone і Telegram",
     sub: "Вішлисти для друзів, пари та днів народження",
     hint: "Перетягни в папку",
@@ -485,6 +486,7 @@ const T = {
   ru: {
     nHow: "Как работает", nLook: "Экраны", nRooms: "Комнаты", nFeats: "Возможности",
     get: "Скачать", getIos: "Скачать в App Store", orTg: "или открыть в Telegram", openTg: "Открыть в Telegram",
+    fGuides: "Гайды",
     title: "Место для желаний, подарков и сюрпризов", titleA: "Место для желаний, подарков и", titleB: "сюрпризов", tag: "Бесплатно для iPhone и Telegram",
     sub: "Вишлисты для друзей, пары и дней рождения",
     hint: "Перетащи в папку",
@@ -526,6 +528,7 @@ const T = {
   en: {
     nHow: "How it works", nLook: "Screens", nRooms: "Rooms", nFeats: "Features",
     get: "Download", getIos: "Download on the App Store", orTg: "or open in Telegram", openTg: "Open in Telegram",
+    fGuides: "Guides",
     title: "A place for wishes, gifts and surprises", titleA: "A place for wishes, gifts and", titleB: "surprises", tag: "Free on iPhone and Telegram",
     sub: "Wishlists for friends, couples and birthdays",
     hint: "Drag into the folder",
@@ -593,6 +596,7 @@ function apply() {
     (span || el).textContent = v;
   });
   document.getElementById("langCur").textContent = L.short;
+  document.querySelectorAll("[data-glang]").forEach(c => { c.hidden = c.dataset.glang !== lang; });
   document.querySelectorAll("[data-shot]").forEach(im => { im.src = `/about/phones/${im.dataset.shot}_${lang}.webp`; });
   document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
 }
