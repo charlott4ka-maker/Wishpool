@@ -50,6 +50,14 @@ label.f{display:block;font-size:13px;font-weight:700;color:var(--t2);margin:12px
 input[type=date]{font:inherit;font-weight:600;font-size:14px;color:var(--t1);background:var(--bg);border:1px solid transparent;border-radius:12px;padding:7px 10px;color-scheme:dark}
 .sch{display:inline-flex;align-items:center;font-size:11px;font-weight:700;border-radius:999px;padding:2px 8px;margin-left:8px}
 .sch.wait{color:#6FB6FF;background:rgba(10,130,249,.14)}.sch.live{color:#4CD964;background:rgba(52,199,89,.14)}.sch.over{color:var(--t3);background:rgba(255,255,255,.06)}
+.sch.draft{color:#FFC46B;background:rgba(255,176,32,.16)}
+.nrow{display:flex;align-items:center;gap:12px;width:100%;text-align:left;font:inherit;color:inherit;border:0;cursor:pointer;background:var(--raised);border-radius:20px;padding:12px 16px;margin-top:8px}
+.nrow:hover{box-shadow:inset 0 0 0 2px #2D3440}
+.nrow .circ{width:36px;height:36px;border-radius:999px;flex:none}
+.nrow .tx{flex:1;min-width:0}
+.nrow .tt{display:block;font-weight:700;font-size:15px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nrow .ss{display:block;margin-top:4px;color:var(--t2);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nhead{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:4px 0 12px}
 .urow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--raised);border-radius:16px;padding:12px 14px;margin-top:8px}
 .urow .who{flex:1;min-width:180px}.urow .who b{display:block}
 .tabs .cnt{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;border-radius:9px;background:#FF3B30;color:#fff;font-size:11px;padding:0 5px;margin-left:4px}
@@ -205,7 +213,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
 
       <div class="block hidden" data-pane="news">
         <h2 style="margin-top:0">Уведомления <span class="soon" title="Пользователи увидят это с версии 1.0.2 приложения">Выйдет в 1.0.2</span></h2>
-        <p class="hint">Колокольчик в профиле справа сверху: список как в банковском приложении и страница уведомления. Пустой язык не показывается в этом языке. В тексте <b>**так**</b> пишется жирным, <b>{name}</b> заменится на имя человека; в списке каждый пункт с новой строки; абзацы разделяй пустой строкой. Нажми на уведомление, чтобы открыть его в телефоне справа.</p>
+        <p class="hint">Колокольчик в профиле справа сверху: список как в банковском приложении и страница уведомления. Пустой язык не показывается в этом языке. В тексте <b>**так**</b> пишется жирным, <b>{name}</b> заменится на имя человека; в списке каждый пункт с новой строки; абзацы разделяй пустой строкой. Новое уведомление создаётся черновиком: его никто не видит, пока не нажмёшь «Опубликовать». Нажми на строку в списке, чтобы открыть уведомление целиком и увидеть его в телефоне справа.</p>
         <div id="newsList"></div>
         <div class="btns"><button class="btn2 ghost" id="addNews">+ Новое уведомление</button></div>
 

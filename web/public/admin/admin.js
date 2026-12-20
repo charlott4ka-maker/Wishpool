@@ -72,12 +72,13 @@
   function dirty(key) { return JSON.stringify(saved[key]) !== JSON.stringify(draft[key]); }
   function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)); pv.push(); }
   $("discard").onclick = function () { draft = clone(saved); renderAll(); };
-  $("save").onclick = function () {
-    var keys = ["banners", "strings", "stickers", "folders", "season", "news", "flags"].filter(dirty);
-    Promise.all(keys.map(function (k) { return api("PUT", "/admin/config/" + k, { value: draft[k] }).then(function (r) { saved[k] = r.value; }); }))
-      .then(function () { draft = clone(saved); renderAll(); toast("Сохранено"); })
+  function saveAll(done, only) {
+    var keys = (only || ["banners", "strings", "stickers", "folders", "season", "news", "flags"]).filter(dirty);
+    return Promise.all(keys.map(function (k) { return api("PUT", "/admin/config/" + k, { value: draft[k] }).then(function (r) { saved[k] = r.value; }); }))
+      .then(function () { draft = clone(saved); renderAll(); toast(done || "Сохранено"); })
       .catch(function (e) { toast("Ошибка: " + e.message); });
-  };
+  }
+  $("save").onclick = function () { saveAll(); };
   window.addEventListener("beforeunload", function (e) { if (draft && ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)) { e.preventDefault(); e.returnValue = ""; } });
 
   function renderAll() { renderFlags(); renderBanners(); renderNews(); renderSeason(); renderStrings(); renderStickers(); renderFolders(); updateBar(); }
@@ -374,10 +375,8 @@
         '<span style="margin-left:auto" class="row"><button class="btn2 ghost sm" data-bup="' + i + ":" + k + '">↑</button><button class="btn2 ghost sm" data-bdown="' + i + ":" + k + '">↓</button><button class="btn2 danger sm" data-bdel="' + i + ":" + k + '">Убрать</button></span></div>' +
         l3(i, "blocks." + k + ".text", b.text, b.type === "list" ? "Пункты" : "Текст", true, 1500) + "</div>";
     }).join("");
-    return '<div class="item' + (n.id === focusNews ? " focus" : "") + '" data-nid="' + esc(n.id) + '">' +
-      '<div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" data-n="' + i + '" data-k="active"' + (n.active ? " checked" : "") + "> Опубликовано</label>" + schedChip(n.active, n.date, n.until) +
-      '<button class="btn2 danger sm" data-ndel="' + i + '" style="margin-left:auto">Удалить</button></div>' +
-      '<div class="row" style="gap:16px;margin-top:8px;flex-wrap:wrap">' +
+    return '<div class="item">' +
+      '<div class="row" style="gap:16px;flex-wrap:wrap">' +
       '<label class="hint">Кому <select data-n="' + i + '" data-k="audience">' + opts([["all", "Всем"], ["signedIn", "Только вошедшим"], ["guest", "Только гостям"]], n.audience) + "</select></label>" +
       '<label class="hint" title="В этот день уведомление появится у людей; до него ждёт">Дата выхода <input type="date" data-n="' + i + '" data-k="date" value="' + esc(n.date) + '"></label>' +
       '<label class="hint" title="Пусто = остаётся в списке всегда">Убрать после <input type="date" data-n="' + i + '" data-k="until" value="' + esc(n.until || "") + '"></label>' +
@@ -421,15 +420,54 @@
     })();
   };
 
+  // The tab is a list of short rows; one of them opens on its own, with every field
+  // and the button that publishes it. A new notification starts as a draft.
+  var newsOpen = null;
+  function firstL(v) { v = v || {}; return v.ru || v.uk || v.en || ""; }
+  function newsChip(n) { return n.active ? schedChip(true, n.date, n.until) : '<span class="sch draft">Черновик</span>'; }
+  function newsRowHtml(n) {
+    return '<button class="nrow" data-nopen="' + esc(n.id) + '">' +
+      '<span class="circ" style="background:' + esc(n.color) + '"></span>' +
+      '<span class="tx"><span class="tt">' + esc(firstL(n.title) || "Без заголовка") + "</span>" +
+      '<span class="ss">' + esc(firstL(n.sub) || "Строка в списке не заполнена") + "</span></span>" +
+      newsChip(n) + "</button>";
+  }
+  function newsDetailHtml(n, i) {
+    return '<div class="nhead"><button class="btn2 ghost sm" id="newsBack">← Все уведомления</button>' +
+      '<b style="font-size:16px">' + esc(firstL(n.title) || "Без заголовка") + "</b>" + newsChip(n) +
+      '<button class="btn2 danger sm" data-ndel="' + i + '" style="margin-left:auto">Удалить</button></div>' +
+      newsHtml(n, i) +
+      '<div class="item">' + (n.active
+        ? '<button class="btn2 ghost full" data-npub="0">Снять с публикации</button>' +
+          '<p class="hint" style="margin-top:8px">Уведомление пропадёт из колокольчика у всех.</p>'
+        : '<button class="btn2 full" data-npub="1">Опубликовать</button>' +
+          '<p class="hint" style="margin-top:8px">Появится в колокольчике у тех, кому оно адресовано, начиная с даты выхода. Пуш при этом не уходит.</p>') +
+      "</div>";
+  }
+  function newsIndex() {
+    for (var k = 0; k < draft.news.length; k++) if (draft.news[k].id === newsOpen) return k;
+    return -1;
+  }
   function renderNews() {
-    $("newsList").innerHTML = draft.news.length ? draft.news.map(newsHtml).join("") : '<p class="hint" style="margin-top:12px">Уведомлений пока нет.</p>';
+    var i = newsOpen ? newsIndex() : -1;
+    if (i < 0) {
+      newsOpen = null;
+      $("newsList").innerHTML = draft.news.length ? draft.news.map(newsRowHtml).join("") : '<p class="hint" style="margin-top:12px">Уведомлений пока нет.</p>';
+    } else {
+      $("newsList").innerHTML = newsDetailHtml(draft.news[i], i);
+    }
+    $("addNews").parentNode.style.display = i < 0 ? "" : "none";
+  }
+  function openNews(id) {
+    newsOpen = focusNews = id;
+    renderNews();
+    pv.go("/news/" + id); pv.push();
   }
   function emptyL() { return { uk: "", ru: "", en: "" }; }
   $("addNews").onclick = function () {
     var id = "n" + Date.now().toString(36);
-    focusNews = id;
     draft.news.unshift({ id: id, active: false, audience: "all", date: new Date().toISOString().slice(0, 10), icon: "bell", color: "#0A82F9", until: "", title: emptyL(), sub: emptyL(), image: "", blocks: [{ type: "text", text: emptyL() }], button: { label: emptyL(), action: "none", url: "" } });
-    renderNews(); updateBar(); pv.go("/news/" + id);
+    openNews(id); updateBar();
   };
   function setPath(o, path, v) { var ks = path.split("."); for (var j = 0; j < ks.length - 1; j++) o = o[ks[j]]; o[ks[ks.length - 1]] = v; }
   function onNewsEdit(e) {
@@ -446,13 +484,18 @@
     onNewsEdit(e);
   });
   $("newsList").addEventListener("click", function (e) {
-    var item = e.target.closest(".item[data-nid]");
-    if (item && item.dataset.nid !== focusNews) {
-      focusNews = item.dataset.nid;
-      document.querySelectorAll("#newsList > .item").forEach(function (x) { x.classList.toggle("focus", x === item); });
-      pv.go("/news/" + focusNews); pv.push();
-    }
+    var row = e.target.closest("[data-nopen]");
+    if (row) return openNews(row.dataset.nopen);
+    if (e.target.closest("#newsBack")) { newsOpen = null; renderNews(); pv.go("/news"); pv.push(); return; }
     var d = e.target.dataset || {};
+    if (d.npub != null) {
+      var j = newsIndex();
+      if (j < 0) return;
+      draft.news[j].active = d.npub === "1";
+      renderNews(); updateBar();
+      saveAll(d.npub === "1" ? "Опубликовано" : "Снято с публикации", ["news"]);
+      return;
+    }
     if (d.ndel != null) { if (confirm("Удалить это уведомление?")) { draft.news.splice(+d.ndel, 1); renderNews(); updateBar(); } return; }
     if (d.nimgdel != null) { draft.news[+d.nimgdel].image = ""; renderNews(); updateBar(); return; }
     if (d.badd) { var p = d.badd.split(":"); draft.news[+p[0]].blocks.push({ type: p[1], text: emptyL() }); renderNews(); updateBar(); return; }
