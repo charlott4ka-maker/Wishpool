@@ -156,14 +156,14 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
           <button data-tab="banners">Баннеры</button>
           <button data-tab="strings">Тексты</button>
           <button data-tab="stickers">Стикеры</button>
-          <button data-tab="folders">Папки <span class="dot" title="Выйдет в 1.0.2"></span></button>
-          <button data-tab="news">Уведомления <span class="dot" title="Выйдет в 1.0.2"></span></button>
-          <button data-tab="premium">Premium <span class="dot" title="Выйдет в 1.0.2"></span></button>
-          <button data-tab="flags">Флаги <span class="dot" title="Выйдет в 1.0.2"></span></button>
-          <button data-tab="support">Поддержка <span class="dot" title="Выйдет в 1.0.2"></span><span class="cnt hidden" id="supCnt"></span></button>
+          <button data-tab="folders">Папки</button>
+          <button data-tab="news">Уведомления</button>
+          <button data-tab="premium">Premium</button>
+          <button data-tab="flags">Флаги</button>
+          <button data-tab="support">Поддержка <span class="cnt hidden" id="supCnt"></span></button>
           <button data-tab="reports">Жалобы</button>
         </div>
-        <p class="hint" style="margin-top:12px">Справа живой предпросмотр: изменения видны в нём сразу, а в приложение попадают после «Сохранить», примерно за минуту. <span class="soon">Выйдет в 1.0.2</span> и жёлтая точка у вкладки: это пока видно только в тестовой сборке, пользователи увидят с новой версии приложения.</p>
+        <p class="hint" style="margin-top:12px">Справа живой предпросмотр: изменения видны в нём сразу, а в приложение попадают после «Сохранить», примерно за минуту.</p>
       </div>
 
       <div class="block" data-pane="stats">
@@ -177,9 +177,9 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
         <p class="hint">Полоска под заголовком на вкладке «Желания», «Комнаты» или на обеих (выбирается у каждого баннера). Показывается первый включённый баннер, подходящий пользователю. Если пользователь закрыл баннер крестиком, он больше его не увидит. Нажми на баннер, чтобы увидеть его в телефоне справа.</p>
         <div id="bannerList"></div>
         <div class="btns"><button class="btn2 ghost" id="addBanner">+ Добавить баннер</button></div>
-        <h2>Сезон <span class="soon" title="Пользователи увидят это с версии 1.0.2 приложения">Выйдет в 1.0.2</span></h2>
+        <h2>Сезон</h2>
         <label class="row" style="gap:8px;font-weight:700"><input type="checkbox" id="seasonNY"> Новый год</label>
-        <label class="f">Плашка про Тайного Санту <span class="soon">Выйдет в 1.0.2</span></label><select id="seasonSantaScreens"></select>
+        <label class="f">Плашка про Тайного Санту</label><select id="seasonSantaScreens"></select>
         <p class="hint">Плашка про Тайного Санту (там, где выбрано выше, если нет своего баннера), отсчёт до Нового года на «Комнатах» и снег в декабре. Выключи, и всё это сразу пропадёт у всех (приложение подтягивает настройки раз в несколько минут).</p>
       </div>
 
@@ -193,7 +193,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
 
       <div class="block hidden" data-pane="stickers">
         <h2 style="margin-top:0">Стикеры</h2>
-        <p class="hint"><span class="soon">Порядок: с 1.0.2</span> Стикеры по разделам. Перетаскивай раздел за заголовок, чтобы поменять порядок разделов, а стикер внутри раздела, чтобы поменять порядок стикеров. Нажми на стикер, чтобы скрыть его из выбора или вернуть; старые желания со скрытым стикером продолжат его показывать.</p>
+        <p class="hint">Стикеры по разделам. Перетаскивай раздел за заголовок, чтобы поменять порядок разделов, а стикер внутри раздела, чтобы поменять порядок стикеров. Нажми на стикер, чтобы скрыть его из выбора или вернуть; старые желания со скрытым стикером продолжат его показывать.</p>
         <div id="stickerGrid" style="margin-top:12px"></div>
         <h2>Новый стикер</h2>
         <p class="hint">PNG или WebP с белой обводкой и прозрачным фоном, как у остальных. Квадрат, лучше 512×512. Имя латиницей, например <b>teddy</b>. Перезалить под тем же именем нельзя: удали и загрузи с новым.</p>
@@ -206,13 +206,13 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
       </div>
 
       <div class="block hidden" data-pane="folders">
-        <h2 style="margin-top:0">Кастомные папки <span class="soon" title="Пользователи увидят это с версии 1.0.2 приложения">Выйдет в 1.0.2</span></h2>
+        <h2 style="margin-top:0">Кастомные папки</h2>
         <p class="hint">Перетащи папку, чтобы поменять порядок в приложении (первые девять видны в превью без премиума). Нажми на папку, чтобы скрыть её из выбора или вернуть. Комнаты со скрытой папкой продолжат её показывать.</p>
         <div class="fld" id="folderGrid" style="margin-top:12px"></div>
       </div>
 
       <div class="block hidden" data-pane="news">
-        <h2 style="margin-top:0">Уведомления <span class="soon" title="Пользователи увидят это с версии 1.0.2 приложения">Выйдет в 1.0.2</span></h2>
+        <h2 style="margin-top:0">Уведомления</h2>
         <p class="hint">Колокольчик в профиле справа сверху: список как в банковском приложении и страница уведомления. Пустой язык не показывается в этом языке. В тексте <b>**так**</b> пишется жирным, <b>{name}</b> заменится на имя человека; в списке каждый пункт с новой строки; абзацы разделяй пустой строкой. Новое уведомление создаётся черновиком: его никто не видит, пока не нажмёшь «Опубликовать». Нажми на строку в списке, чтобы открыть уведомление целиком и увидеть его в телефоне справа.</p>
         <div id="newsList"></div>
         <div class="btns"><button class="btn2 ghost" id="addNews">+ Новое уведомление</button></div>
@@ -232,9 +232,9 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
       </div>
 
       <div class="block hidden" data-pane="premium">
-        <div class="row"><h2 style="margin:0">Подписки <span class="soon" title="Покупки появятся с версии 1.0.2 приложения">Выйдет в 1.0.2</span></h2><button class="btn2 ghost sm" id="premReload" style="margin-left:auto">Обновить</button></div>
+        <div class="row"><h2 style="margin:0">Подписки</h2><button class="btn2 ghost sm" id="premReload" style="margin-left:auto">Обновить</button></div>
         <div id="premStats"></div>
-        <h2>Подарить Premium <span class="soon" title="Подарок увидят с версии 1.0.2 приложения">Выйдет в 1.0.2</span></h2>
+        <h2>Подарить Premium</h2>
         <p class="hint">Найди человека по имени или почте и выдай Premium на срок или навсегда, без покупки (блогеру, другу, тестеру). Если подарок ещё идёт, новый срок прибавится к нему. В приложении на странице Premium будет написано «Premium в подарок до …».</p>
         <div class="row" style="margin-top:12px">
           <input type="search" id="premQ" placeholder="Имя, почта или id" style="flex:1;min-width:200px" />
@@ -252,13 +252,13 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
       </div>
 
       <div class="block hidden" data-pane="flags">
-        <h2 style="margin-top:0">Флаги <span class="soon" title="Пользователи увидят это с версии 1.0.2 приложения">Выйдет в 1.0.2</span></h2>
+        <h2 style="margin-top:0">Флаги</h2>
         <p class="hint">Включай и выключай части приложения без обновления: у всех или у доли людей (например, 10%, чтобы проверить на части). Один и тот же человек всегда попадает в одну и ту же долю. Приложение подтягивает изменения за несколько минут.</p>
         <div id="flagList"></div>
       </div>
 
       <div class="block hidden" data-pane="support">
-        <div class="row"><h2 style="margin:0">Поддержка <span class="soon" title="Чат в приложении появится с версии 1.0.2">Выйдет в 1.0.2</span></h2><button class="btn2 ghost sm" id="supReload" style="margin-left:auto">Обновить</button></div>
+        <div class="row"><h2 style="margin:0">Поддержка</h2><button class="btn2 ghost sm" id="supReload" style="margin-left:auto">Обновить</button></div>
         <p class="hint" style="margin-top:8px">Сообщения из приложения: Настройки › Поддержка (они же приходят на support@). Ответ появится у человека в приложении с красным счётчиком, а если он вошёл по почте, придёт и письмом.</p>
         <div id="supList"></div>
       </div>
