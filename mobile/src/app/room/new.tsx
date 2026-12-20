@@ -171,6 +171,21 @@ export default function CreateRoomScreen() {
   };
   // premium decorations: two more stickers
   const [charms, setCharms] = useState<{ e: string; pos: string }[]>(editing?.charms || []);
+  // No Premium (it ran out, or never was): the form starts from the free look, so a save
+  // can't keep what isn't theirs any more: a premium sticker, the extra two, a custom
+  // folder or photo, an own colour. Only once the store and the server have answered.
+  const { ready: dataReady } = useWishpool();
+  const { loading: subLoading } = useSubscription();
+  const basicDone = useRef(false);
+  useEffect(() => {
+    if (basicDone.current || subLoading || (online && !dataReady)) return;
+    basicDone.current = true;
+    if (isPremium || admin || __DEV__) return;
+    if (isStickerLocked(emoji)) setEmoji(defaultSticker(stickerCfg));
+    if (charms.length) setCharms([]);
+    if (skin) setSkin("");
+    if (!ROOM_COLORS.includes(tint)) setTint(ROOM_COLORS[0]);
+  }, [subLoading, dataReady, online, isPremium, admin]); // eslint-disable-line react-hooks/exhaustive-deps
   const [stickerSlot, setStickerSlot] = useState<"main" | "c0" | "c1">("main");
   // the Sticker tab: one list of packs (Recent first) with chips above it, like Telegram:
   // a chip scrolls to its pack, and the chip of the pack in view lights up as you scroll

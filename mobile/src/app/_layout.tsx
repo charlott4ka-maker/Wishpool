@@ -8,7 +8,7 @@ import { StatusBar } from "expo-status-bar";
 import Constants, { ExecutionEnvironment } from "expo-constants";
 import { ShareIntentProvider } from "expo-share-intent";
 import { useEffect, useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 import { vars } from "nativewind";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -60,6 +60,13 @@ const accentLoaded = loadAccent();
 function Gate() {
   const { status, user } = useAuth();
   const acc = useAccent();
+  // web (Telegram): sheets in an RN Modal are drawn outside the root view, so they
+  // didn't get its colour variables: icons took the app colour, labels stayed blue
+  // (2026-12-20); the page root carries them too
+  useEffect(() => {
+    if (Platform.OS !== "web" || typeof document === "undefined") return;
+    for (const [k, v] of Object.entries(accentVars(acc))) document.documentElement.style.setProperty(k, v);
+  }, [acc]);
   const [accReady, setAccReady] = useState(false);
   useEffect(() => {
     accentLoaded.finally(() => setAccReady(true));

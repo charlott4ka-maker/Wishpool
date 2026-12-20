@@ -61,9 +61,9 @@ export default function AddWishScreen() {
   // link: shared into Wishpool from another app (ShareIntentHandler)
   // room: "New wish" from inside a room puts it in that room right away
   const { id, link: sharedLink, room: presetRoom } = useLocalSearchParams<{ id?: string; link?: string; room?: string }>();
-  const { wishes, rooms, addWish, updateWish } = useWishpool();
+  const { wishes, rooms, addWish, updateWish, ready: dataReady, online, admin } = useWishpool();
   const demo = usePrefs().demo;
-  const { photoLimit, isPremium } = useSubscription();
+  const { photoLimit, isPremium, isStickerLocked, loading: subLoading } = useSubscription();
   const initial = id ? wishes.find((w) => w.id === id) : undefined;
 
   const [title, setTitle] = useState(initial?.title || "");
@@ -84,6 +84,13 @@ export default function AddWishScreen() {
   const [cover, setCover] = useState<"photo" | "emoji">(initial && !wishImages(initial).length ? "emoji" : "photo");
   const [inRooms, setInRooms] = useState<string[]>(presetRoom ? [presetRoom] : []);
   const [busy, setBusy] = useState(false);
+  // No Premium (any more): a premium sticker on this wish goes back to the free default
+  const basicDone = useRef(false);
+  useEffect(() => {
+    if (basicDone.current || subLoading || (online && !dataReady)) return;
+    basicDone.current = true;
+    if (!isPremium && !admin && !__DEV__ && isStickerLocked(emoji)) setEmoji(defaultSticker(stickerCfg));
+  }, [subLoading, dataReady, online, isPremium, admin]); // eslint-disable-line react-hooks/exhaustive-deps
   const [linkState, setLinkState] = useState<LinkState>(null);
   const [gridW, setGridW] = useState(0);
   // photo being dragged (scroll is off meanwhile) and the one just dropped
