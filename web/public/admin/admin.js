@@ -76,10 +76,13 @@
   function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)); pv.push(); }
   $("discard").onclick = function () { draft = clone(saved); renderAll(); };
   function saveAll(done, only) {
-    var keys = (only || ["banners", "strings", "stickers", "folders", "season", "news", "flags"]).filter(dirty);
-    return Promise.all(keys.map(function (k) { return api("PUT", "/admin/config/" + k, { value: draft[k] }).then(function (r) { saved[k] = r.value; }); }))
-      .then(function () { draft = clone(saved); renderAll(); toast(done || "Сохранено"); })
-      .catch(function (e) { toast("Ошибка: " + e.message); });
+    // a picture still on its way must land first, or it is saved without it
+    return imgWait.then(function () {
+      var keys = (only || ["banners", "strings", "stickers", "folders", "season", "news", "flags"]).filter(dirty);
+      return Promise.all(keys.map(function (k) { return api("PUT", "/admin/config/" + k, { value: draft[k] }).then(function (r) { saved[k] = r.value; }); }))
+        .then(function () { draft = clone(saved); renderAll(); toast(done || "Сохранено"); })
+        .catch(function (e) { toast("Ошибка: " + e.message); });
+    });
   }
   $("save").onclick = function () { saveAll(); };
   window.addEventListener("beforeunload", function (e) { if (draft && ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)) { e.preventDefault(); e.returnValue = ""; } });
@@ -389,7 +392,9 @@
       l3(i, "sub", n.sub, "Строка в списке", false, 140) +
       '<label class="f">Картинка-баннер сверху (необязательно)</label>' +
       (n.image ? '<div class="row" style="gap:10px"><img src="' + esc(n.image) + '" style="width:160px;border-radius:10px"><button class="btn2 danger sm" data-nimgdel="' + i + '">Убрать картинку</button></div>' :
+        imgBusy[n.id] ? '<div class="row" style="gap:10px"><img src="' + esc(imgBusy[n.id]) + '" style="width:160px;border-radius:10px;opacity:.5"><span class="hint">Загружаю картинку, подожди секунду…</span></div>' :
         '<div class="row" style="gap:8px"><input type="file" accept="image/*" data-nimg="' + i + '"><span class="hint">широкая, примерно 3:2</span></div>') +
+      (imgErr[n.id] ? '<p class="hint" style="color:#ff6b6b;margin-top:6px">' + esc(imgErr[n.id]) + '</p>' : "") +
       '<label class="f" style="margin-top:14px">Содержимое</label>' + blocks +
       '<div class="row" style="gap:8px;margin-top:10px"><button class="btn2 ghost sm" data-badd="' + i + ':text">+ Текст</button><button class="btn2 ghost sm" data-badd="' + i + ':list">+ Список</button><button class="btn2 ghost sm" data-badd="' + i + ':info">+ Инфо-плашка</button></div>' +
       '<label class="f" style="margin-top:14px">Кнопка снизу</label><select data-n="' + i + '" data-k="button.action">' + opts(NEWS_ACTIONS, n.button.action) + "</select>" +
@@ -510,22 +515,36 @@
       renderNews(); updateBar();
     }
   });
-  // the picture becomes a WebP of at most 1200px wide in the browser, then goes up
+  // The picture becomes a WebP of at most 1200px wide in the browser, then goes
+  // up to R2. While it flies the field shows it dimmed, and «Сохранить» and
+  // «Опубликовать» wait for it: pressing them straight away used to save the
+  // notification without the picture. An error stays under the field.
+  var imgBusy = {}, imgErr = {}, imgWait = Promise.resolve();
+  function newsById(id) { for (var k = 0; k < draft.news.length; k++) if (draft.news[k].id === id) return k; return -1; }
   function uploadNewsImage(i, file) {
     if (!file) return;
-    var img = new Image();
+    var id = draft.news[i].id, img = new Image();
     img.onload = function () {
       var w = Math.min(1200, img.width), h = Math.round(img.height * (w / img.width));
       var c = document.createElement("canvas"); c.width = w; c.height = h;
       c.getContext("2d").drawImage(img, 0, 0, w, h);
       var url = c.toDataURL("image/webp", 0.85);
-      if (url.indexOf("data:image/webp") !== 0) return toast("Этот браузер не умеет WebP, загрузи из Chrome");
-      toast("Загружаю…");
-      api("POST", "/admin/news-image", { image: url }).then(function (r) {
-        draft.news[i].image = r.url; renderNews(); updateBar(); toast("Картинка загружена");
-      }).catch(function (e2) { toast(e2.message === "too_big" ? "Картинка слишком большая" : e2.message === "storage_off" ? "Хранилище не настроено" : "Ошибка: " + e2.message); });
+      if (url.indexOf("data:image/webp") !== 0) { imgErr[id] = "Этот браузер не умеет WebP, открой админку в Chrome"; renderNews(); return; }
+      imgBusy[id] = img.src; imgErr[id] = ""; renderNews();
+      var p = api("POST", "/admin/news-image", { image: url }).then(function (r) {
+        var j = newsById(id);
+        if (j >= 0) draft.news[j].image = r.url;
+        imgBusy[id] = ""; renderNews(); updateBar(); toast("Картинка загружена");
+      }).catch(function (e2) {
+        imgBusy[id] = "";
+        imgErr[id] = e2.message === "too_big" ? "Картинка слишком тяжёлая, возьми поменьше" :
+          e2.message === "storage_off" ? "Хранилище картинок (R2) не настроено на сервере" :
+          "Картинка не загрузилась: " + e2.message + ". Попробуй ещё раз";
+        renderNews(); toast(imgErr[id]);
+      });
+      imgWait = imgWait.then(function () { return p.catch(function () {}); });
     };
-    img.onerror = function () { toast("Не получилось открыть картинку"); };
+    img.onerror = function () { imgErr[id] = "Не получилось открыть эту картинку"; renderNews(); };
     img.src = URL.createObjectURL(file);
   }
 
@@ -821,6 +840,20 @@
     ["/settings", "Настройки"], ["/faq", "Вопросы и ответы"], ["/wish/new", "Новое желание"], ["/room/new", "Новая комната"], ["/room/pick", "Выбор желаний"],
     ["/birthday", "День рождения"], ["/profile-edit", "Редактирование профиля"], ["/sign-in-options", "Вход"], ["/onboarding", "Онбординг"]];
   var SCREEN_NAME = {}; SCREENS.forEach(function (x) { SCREEN_NAME[x[0]] = x[1]; });
+  SCREEN_NAME["/news"] = "Уведомления";
+  // screens the picker has no entry for (one notification) get a temporary one,
+  // so the field never looks empty
+  function pickScreen(p) {
+    var sel = $("pvScreen"), tmp = sel.querySelector("option[data-tmp]");
+    if (tmp) tmp.remove();
+    var has = Array.prototype.some.call(sel.options, function (o) { return o.value === p; });
+    if (!has) {
+      var o = document.createElement("option");
+      o.value = p; o.textContent = SCREEN_NAME[p] || (p.indexOf("/news/") === 0 ? "Уведомление" : p);
+      o.setAttribute("data-tmp", "1"); sel.appendChild(o);
+    }
+    sel.value = p;
+  }
   var pv = (function () {
     var frame = $("pv"), cur = "/", markText = "", pushT;
     function api() { try { return frame.contentWindow && frame.contentWindow.__wpPreview; } catch (e) { return null; } }
@@ -830,12 +863,15 @@
     function cfg() {
       var banners = draft ? draft.banners : [];
       var forced = tab === "banners" ? (banners.some(function (b) { return b.id === focusBanner; }) ? focusBanner : banners[0] && banners[0].id) : null;
-      return draft ? { strings: draft.strings, banners: banners, stickers: draft.stickers, folders: draft.folders, season: draft.season, news: draft.news, flags: draft.flags, previewBanner: forced || null } : null;
+      // the preview app is a guest, so an "only for signed-in people"
+      // notification would vanish there: in the preview everyone sees everything
+      var news = (draft ? draft.news : []).map(function (n) { return Object.assign({}, n, { audience: "all" }); });
+      return draft ? { strings: draft.strings, banners: banners, stickers: draft.stickers, folders: draft.folders, season: draft.season, news: news, flags: draft.flags, previewBanner: forced || null } : null;
     }
     function push() { clearTimeout(pushT); pushT = setTimeout(function () { var a = api(), c = cfg(); if (a && c) a.setConfig(c); }, 120); }
     function go(path) {
       markText = ""; clearMark();
-      cur = path; $("pvScreen").value = path.split("?")[0];
+      cur = path; pickScreen(path.split("?")[0]);
       var a = api();
       if (a && a.ready) a.go(path); else load();
     }
