@@ -11,6 +11,14 @@
       "destination": "/:lang/:slug/index.html"
     },
     {
+      "source": "/:lang(uk|ru|en)/gifts",
+      "destination": "/:lang/gifts/index.html"
+    },
+    {
+      "source": "/:lang(uk|ru|en)/gifts/:facet",
+      "destination": "/:lang/gifts/:facet/index.html"
+    },
+    {
       "source": "/about",
       "destination": "/about/index.html"
     },

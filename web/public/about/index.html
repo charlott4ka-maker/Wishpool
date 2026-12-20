@@ -300,6 +300,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
       <a href="#rooms" data-t="nRooms"></a>
       <a href="#feats" data-t="nFeats"></a>
       <a href="#premium">Premium</a>
+      <a href="/ru/gifts" data-gifts data-t="nGifts"></a>
     </nav>
     <div class="lang" id="lang">
       <button type="button" id="langBtn" aria-haspopup="listbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span id="langCur"></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
@@ -405,6 +406,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     </div>
     <div class="fcol" data-glang="uk">
       <h4 data-t="fGuides">Українською</h4>
+      <a href="/uk/gifts">Підбір подарунка</a>
       <a href="/uk/wishlist">Як зробити вішлист</a>
       <a href="/uk/secret-santa">Таємний Санта онлайн</a>
       <a href="/uk/birthday-wishlist">Вішлист на день народження</a>
@@ -413,6 +415,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     </div>
     <div class="fcol" data-glang="ru">
       <h4 data-t="fGuides">Русский</h4>
+      <a href="/ru/gifts">Подбор подарка</a>
       <a href="/ru/wishlist">Как сделать вишлист</a>
       <a href="/ru/secret-santa">Тайный Санта онлайн</a>
       <a href="/ru/birthday-wishlist">Вишлист на день рождения</a>
@@ -421,6 +424,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     </div>
     <div class="fcol" data-glang="en">
       <h4 data-t="fGuides">English</h4>
+      <a href="/en/gifts">Gift finder</a>
       <a href="/en/wishlist">How to make a wishlist</a>
       <a href="/en/secret-santa">Secret Santa online</a>
       <a href="/en/birthday-wishlist">Birthday wishlist</a>
@@ -442,7 +446,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
 <script>
 const T = {
   uk: {
-    nHow: "Як працює", nLook: "Екрани", nRooms: "Кімнати", nFeats: "Можливості",
+    nHow: "Як працює", nLook: "Екрани", nRooms: "Кімнати", nFeats: "Можливості", nGifts: "Подарунки",
     get: "Завантажити", getIos: "Завантажити в App Store", orTg: "або відкрити в Telegram", openTg: "Відкрити в Telegram",
     fGuides: "Гайди",
     title: "Місце для бажань, подарунків і сюрпризів", titleA: "Місце для бажань, подарунків і", titleB: "сюрпризів", tag: "Безкоштовно для iPhone і Telegram",
@@ -484,7 +488,7 @@ const T = {
     channel: "Telegram-канал авторки", short: "Укр",
   },
   ru: {
-    nHow: "Как работает", nLook: "Экраны", nRooms: "Комнаты", nFeats: "Возможности",
+    nHow: "Как работает", nLook: "Экраны", nRooms: "Комнаты", nFeats: "Возможности", nGifts: "Подарки",
     get: "Скачать", getIos: "Скачать в App Store", orTg: "или открыть в Telegram", openTg: "Открыть в Telegram",
     fGuides: "Гайды",
     title: "Место для желаний, подарков и сюрпризов", titleA: "Место для желаний, подарков и", titleB: "сюрпризов", tag: "Бесплатно для iPhone и Telegram",
@@ -526,7 +530,7 @@ const T = {
     channel: "Telegram-канал автора", short: "Рус",
   },
   en: {
-    nHow: "How it works", nLook: "Screens", nRooms: "Rooms", nFeats: "Features",
+    nHow: "How it works", nLook: "Screens", nRooms: "Rooms", nFeats: "Features", nGifts: "Gift ideas",
     get: "Download", getIos: "Download on the App Store", orTg: "or open in Telegram", openTg: "Open in Telegram",
     fGuides: "Guides",
     title: "A place for wishes, gifts and surprises", titleA: "A place for wishes, gifts and", titleB: "surprises", tag: "Free on iPhone and Telegram",
@@ -597,6 +601,7 @@ function apply() {
   });
   document.getElementById("langCur").textContent = L.short;
   document.querySelectorAll("[data-glang]").forEach(c => { c.hidden = c.dataset.glang !== lang; });
+  document.querySelectorAll("[data-gifts]").forEach(a => { a.href = `/${lang}/gifts`; });
   document.querySelectorAll("[data-shot]").forEach(im => { im.src = `/about/phones/${im.dataset.shot}_${lang}.webp`; });
   document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
 }
