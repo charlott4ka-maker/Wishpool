@@ -55,19 +55,20 @@ img{display:block;-webkit-user-drag:none;user-select:none}
   background:radial-gradient(ellipse closest-side,rgba(140,197,255,.62) 0%,rgba(23,133,246,.46) 26%,rgba(10,130,249,.22) 48%,rgba(10,130,249,.07) 66%,rgba(10,130,249,0) 80%)}
 
 /* header: a frosted capsule in the middle */
-header{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;width:min(960px,calc(100% - 32px));border-radius:999px;
-  background:rgba(30,34,40,.72);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
-  box-shadow:var(--hi),0 8px 32px rgba(0,0,0,.45)}
-.bar{display:flex;align-items:center;gap:8px;height:60px;padding:0 10px 0 14px}
+header{position:fixed;left:0;right:0;top:0;z-index:30;
+  background:rgba(21,24,29,.78);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:inset 0 -1px 0 var(--line)}
+.bar{display:flex;align-items:center;gap:8px;height:64px;max-width:1120px;margin:0 auto;padding:0 16px}
+.bar .lang{margin-left:auto}
 .logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.3px;flex-shrink:0}
 .logo .st{width:32px;height:32px;object-fit:contain}
 .logo .wm{height:16px;width:auto}
 .fcol .logo .st{width:36px;height:36px}
 .fcol .logo .wm{height:18px}
-nav.main{display:flex;gap:4px;margin:0 auto}
+nav.main{display:flex;gap:4px;margin-left:24px}
 nav.main a{height:var(--sm);padding:0 12px;white-space:nowrap;display:flex;align-items:center;border-radius:999px;font-size:14px;font-weight:600;color:var(--t2);transition:background .2s,color .2s}
 nav.main a:hover{background:rgba(255,255,255,.08);color:var(--t1)}
-.prog{position:absolute;left:24px;right:24px;bottom:0;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
+.prog{position:absolute;left:0;right:0;bottom:0;height:2px;overflow:hidden}
 .prog i{position:absolute;inset:0;background:var(--blue);transform-origin:0 50%;transform:scaleX(0)}
 
 /* language: a small dropdown */
@@ -149,7 +150,7 @@ section{max-width:1120px;margin:0 auto;padding:80px 16px}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
 
 /* section headings */
-.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blueT)}
+.kicker{display:inline-flex;align-items:center;height:24px;padding:0 10px;border-radius:999px;background:rgba(10,130,249,.16);font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--blueT)}
 h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-height:1.06;margin-top:12px;max-width:760px}
 .lead{font-size:18px;line-height:1.5;margin-top:16px;max-width:620px;color:var(--t2)}
 
@@ -196,14 +197,17 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 .feat p{color:var(--t2);font-size:15px;line-height:1.5;margin-top:8px}
 
 /* premium: the Profile card's look, a glow rising from the bottom */
-.prem{overflow:hidden;padding:48px 40px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
-.prem>*{position:relative;z-index:1}
-.prem h2{font-size:clamp(28px,3.6vw,40px);margin-top:12px}
-.prem .lead{font-size:17px}
-.prem .note{color:var(--t2);font-size:14px;line-height:1.5;margin-top:16px}
-.prem .cta{align-items:flex-start;margin-top:24px}
-.plist{display:flex;flex-direction:column;gap:12px}
-.plist div{display:flex;align-items:center;gap:12px;background:var(--tile);border-radius:20px;padding:16px;font-size:15px;font-weight:600;line-height:1.35}
+#premium{position:relative;text-align:center;overflow-x:clip}
+#premium>.glow{position:absolute;inset:0;overflow:visible;border-radius:0}
+#premium>.glow::after{bottom:auto;top:-40px;width:min(1200px,170%);height:760px}
+#premium>*:not(.glow){position:relative;z-index:1}
+.picon{display:block;width:112px;height:112px;border-radius:26px;margin:0 auto 24px;filter:drop-shadow(0 18px 30px rgba(10,130,249,.35))}
+#premium h2{font-size:clamp(32px,4.6vw,52px);max-width:720px;margin:16px auto 0}
+#premium .lead{max-width:640px;margin:16px auto 0;font-size:18px}
+#premium .cta{margin-top:32px}
+#premium .note{color:var(--t2);font-size:14px;line-height:1.5;max-width:520px;margin:24px auto 0}
+.plist{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:880px;margin:40px auto 0;text-align:left}
+.plist div{display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:var(--hi);border-radius:20px;padding:16px;font-size:15px;font-weight:600;line-height:1.35}
 .plist svg{width:20px;height:20px;flex-shrink:0;color:var(--blueT)}
 
 /* the end: two ways in, like the app and Telegram */
@@ -260,8 +264,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
   .folder{transform:scale(.72)}
   .stk{width:76px}
   .steps,.look,.feats,.ends{grid-template-columns:1fr}
-  .prem{grid-template-columns:1fr;padding:40px 24px;gap:28px}
-  .prem .cta{margin-top:20px}
+  .plist{grid-template-columns:1fr}
   .shot{padding:28px 20px 0}
   .fin{grid-template-columns:1fr 1fr;gap:28px}
   .badge{display:none}
@@ -368,22 +371,19 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
   </section>
 
   <section id="premium">
-    <div class="card prem rv">
-      <div class="glow"></div>
-      <div>
-        <p class="kicker">Premium</p>
-        <h2 data-t="premT"></h2>
-        <p class="lead" data-t="premP"></p>
-        <div class="cta"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468" data-t="premBtn"></a></div>
-        <p class="note" data-t="premNote"></p>
-      </div>
-      <div class="plist">
+    <div class="glow"></div>
+    <img class="picon rv" src="/about/icon-glow.png" alt="" />
+    <p class="kicker rv">Premium</p>
+    <h2 class="rv" data-t="premT"></h2>
+    <p class="lead rv" data-t="premP"></p>
+    <div class="cta rv"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468" data-t="premBtn"></a></div>
+    <p class="note rv" data-t="premNote"></p>
+    <div class="plist rv">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p1"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p3"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p4"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div>
-      </div>
     </div>
   </section>
 
