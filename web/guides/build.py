@@ -5,6 +5,8 @@ refreshes sitemap.xml. Run: python3 web/guides/build.py"""
 import html, json, os, datetime, sys
 sys.path.insert(0, os.path.dirname(__file__))
 from content import PAGES, UI, APP, TG, SITE
+import finder
+from finder import T as FT
 
 OUT = os.path.join(os.path.dirname(__file__), "..", "public")
 TODAY = datetime.date.today().isoformat()
@@ -55,7 +57,7 @@ def page(slug, lang):
         body.append(f"<h2>{e(h)}</h2><div class=card><{tag}>" + "".join(f"<li>{e(x)}</li>" for x in items) + f"</{tag}></div>")
     body.append(f"<h2>{e(ui['faq'])}</h2>" + "".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in p["faq"]))
     body.append(f'<div class="cta"><a class="btn" href="{APP}">{e(ui["get"])}</a></div>')
-    body.append(f"<h2>{e(ui['more'])}</h2><div class=more>" + "".join(f'<a href="/{lang}/{s}">{e(ui["names"][s])}</a>' for s in PAGES if s != slug) + "</div>")
+    body.append(f"<h2>{e(ui['more'])}</h2><div class=more>" + f'<a href="/{lang}/gifts">{e(FT[lang]["finder"])}</a>' + "".join(f'<a href="/{lang}/{s}">{e(ui["names"][s])}</a>' for s in PAGES if s != slug) + "</div>")
     body.append('<div class="lang">' + "".join(f'<a href="/{l}/{slug}" hreflang="{l}">{l.upper()}</a>' for l in LANGS) + "</div>")
     return f"""<!doctype html>
 <html lang="{lang}">
@@ -97,6 +99,10 @@ sm.append(f'  <url><loc>{SITE}/about</loc><lastmod>{TODAY}</lastmod></url>')
 for slug, lang in urls:
     alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}/{l}/{slug}"/>' for l in LANGS)
     sm.append(f'  <url><loc>{SITE}/{lang}/{slug}</loc><lastmod>{TODAY}</lastmod>{alts}</url>')
+for u in finder.build(OUT):
+    for lang in LANGS:
+        alts = "".join(f'<xhtml:link rel="alternate" hreflang="{l}" href="{SITE}/{l}/{u}"/>' for l in LANGS)
+        sm.append(f'  <url><loc>{SITE}/{lang}/{u}</loc><lastmod>{TODAY}</lastmod>{alts}</url>')
 for p in ["support", "privacy", "terms"]:
     sm.append(f'  <url><loc>{SITE}/{p}</loc></url>')
 sm.append("</urlset>")
