@@ -44,7 +44,7 @@
       data = res[1];
       show("noStorage", !res[0].storage);
       show("app", true); show("logout", true);
-      renderAll(); loadStats(); startPreview(); supportCount();
+      renderAll(); phoneFor(tab); loadStats(); startPreview(); supportCount();
     }).catch(function () {
       localStorage.removeItem("wp_admin_token"); token = ""; show("login", true);
     });
@@ -56,7 +56,7 @@
       tab = b.dataset.tab;
       document.querySelectorAll(".tabs button").forEach(function (x) { x.classList.toggle("on", x === b); });
       document.querySelectorAll("[data-pane]").forEach(function (p) { p.classList.toggle("hidden", p.dataset.pane !== tab); });
-      updateBar();
+      updateBar(); phoneFor(tab);
       pv.clearMark(); pv.note("");
       if (tab === "reports") loadReports();
       if (tab === "stats") loadStats();
@@ -69,15 +69,22 @@
       if (tab === "news") { pv.go(focusNews ? "/news/" + focusNews : "/news"); pv.push(); }
     };
   });
+  // the phone preview is only useful where the tab changes what people see;
+  // the rest (numbers, chats) get the whole width instead
+  function phoneFor(t) { document.querySelector(".layout").classList.toggle("nophone", ["stats", "insights", "premium", "support", "reports"].indexOf(t) >= 0); }
   function dirty(key) { return JSON.stringify(saved[key]) !== JSON.stringify(draft[key]); }
   function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)); pv.push(); }
   $("discard").onclick = function () { draft = clone(saved); renderAll(); };
-  $("save").onclick = function () {
-    var keys = ["banners", "strings", "stickers", "folders", "season", "news", "flags"].filter(dirty);
-    Promise.all(keys.map(function (k) { return api("PUT", "/admin/config/" + k, { value: draft[k] }).then(function (r) { saved[k] = r.value; }); }))
-      .then(function () { draft = clone(saved); renderAll(); toast("Сохранено"); })
-      .catch(function (e) { toast("Ошибка: " + e.message); });
-  };
+  function saveAll(done, only) {
+    // a picture still on its way must land first, or it is saved without it
+    return imgWait.then(function () {
+      var keys = (only || ["banners", "strings", "stickers", "folders", "season", "news", "flags"]).filter(dirty);
+      return Promise.all(keys.map(function (k) { return api("PUT", "/admin/config/" + k, { value: draft[k] }).then(function (r) { saved[k] = r.value; }); }))
+        .then(function () { draft = clone(saved); renderAll(); toast(done || "Сохранено"); })
+        .catch(function (e) { toast("Ошибка: " + e.message); });
+    });
+  }
+  $("save").onclick = function () { saveAll(); };
   window.addEventListener("beforeunload", function (e) { if (draft && ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)) { e.preventDefault(); e.returnValue = ""; } });
 
   function renderAll() { renderFlags(); renderBanners(); renderNews(); renderSeason(); renderStrings(); renderStickers(); renderFolders(); updateBar(); }
@@ -374,10 +381,8 @@
         '<span style="margin-left:auto" class="row"><button class="btn2 ghost sm" data-bup="' + i + ":" + k + '">↑</button><button class="btn2 ghost sm" data-bdown="' + i + ":" + k + '">↓</button><button class="btn2 danger sm" data-bdel="' + i + ":" + k + '">Убрать</button></span></div>' +
         l3(i, "blocks." + k + ".text", b.text, b.type === "list" ? "Пункты" : "Текст", true, 1500) + "</div>";
     }).join("");
-    return '<div class="item' + (n.id === focusNews ? " focus" : "") + '" data-nid="' + esc(n.id) + '">' +
-      '<div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" data-n="' + i + '" data-k="active"' + (n.active ? " checked" : "") + "> Опубликовано</label>" + schedChip(n.active, n.date, n.until) +
-      '<button class="btn2 danger sm" data-ndel="' + i + '" style="margin-left:auto">Удалить</button></div>' +
-      '<div class="row" style="gap:16px;margin-top:8px;flex-wrap:wrap">' +
+    return '<div class="item">' +
+      '<div class="row" style="gap:16px;flex-wrap:wrap">' +
       '<label class="hint">Кому <select data-n="' + i + '" data-k="audience">' + opts([["all", "Всем"], ["signedIn", "Только вошедшим"], ["guest", "Только гостям"]], n.audience) + "</select></label>" +
       '<label class="hint" title="В этот день уведомление появится у людей; до него ждёт">Дата выхода <input type="date" data-n="' + i + '" data-k="date" value="' + esc(n.date) + '"></label>' +
       '<label class="hint" title="Пусто = остаётся в списке всегда">Убрать после <input type="date" data-n="' + i + '" data-k="until" value="' + esc(n.until || "") + '"></label>' +
@@ -387,7 +392,9 @@
       l3(i, "sub", n.sub, "Строка в списке", false, 140) +
       '<label class="f">Картинка-баннер сверху (необязательно)</label>' +
       (n.image ? '<div class="row" style="gap:10px"><img src="' + esc(n.image) + '" style="width:160px;border-radius:10px"><button class="btn2 danger sm" data-nimgdel="' + i + '">Убрать картинку</button></div>' :
+        imgBusy[n.id] ? '<div class="row" style="gap:10px"><img src="' + esc(imgBusy[n.id]) + '" style="width:160px;border-radius:10px;opacity:.5"><span class="hint">Загружаю картинку, подожди секунду…</span></div>' :
         '<div class="row" style="gap:8px"><input type="file" accept="image/*" data-nimg="' + i + '"><span class="hint">широкая, примерно 3:2</span></div>') +
+      (imgErr[n.id] ? '<p class="hint" style="color:#ff6b6b;margin-top:6px">' + esc(imgErr[n.id]) + '</p>' : "") +
       '<label class="f" style="margin-top:14px">Содержимое</label>' + blocks +
       '<div class="row" style="gap:8px;margin-top:10px"><button class="btn2 ghost sm" data-badd="' + i + ':text">+ Текст</button><button class="btn2 ghost sm" data-badd="' + i + ':list">+ Список</button><button class="btn2 ghost sm" data-badd="' + i + ':info">+ Инфо-плашка</button></div>' +
       '<label class="f" style="margin-top:14px">Кнопка снизу</label><select data-n="' + i + '" data-k="button.action">' + opts(NEWS_ACTIONS, n.button.action) + "</select>" +
@@ -421,15 +428,54 @@
     })();
   };
 
+  // The tab is a list of short rows; one of them opens on its own, with every field
+  // and the button that publishes it. A new notification starts as a draft.
+  var newsOpen = null;
+  function firstL(v) { v = v || {}; return v.ru || v.uk || v.en || ""; }
+  function newsChip(n) { return n.active ? schedChip(true, n.date, n.until) : '<span class="sch draft">Черновик</span>'; }
+  function newsRowHtml(n) {
+    return '<button class="nrow" data-nopen="' + esc(n.id) + '">' +
+      '<span class="circ" style="background:' + esc(n.color) + '"></span>' +
+      '<span class="tx"><span class="tt">' + esc(firstL(n.title) || "Без заголовка") + "</span>" +
+      '<span class="ss">' + esc(firstL(n.sub) || "Строка в списке не заполнена") + "</span></span>" +
+      newsChip(n) + "</button>";
+  }
+  function newsDetailHtml(n, i) {
+    return '<div class="nhead"><button class="btn2 ghost sm" id="newsBack">← Все уведомления</button>' +
+      '<b style="font-size:16px">' + esc(firstL(n.title) || "Без заголовка") + "</b>" + newsChip(n) +
+      '<button class="btn2 danger sm" data-ndel="' + i + '" style="margin-left:auto">Удалить</button></div>' +
+      newsHtml(n, i) +
+      '<div class="item">' + (n.active
+        ? '<button class="btn2 ghost full" data-npub="0">Снять с публикации</button>' +
+          '<p class="hint" style="margin-top:8px">Уведомление пропадёт из колокольчика у всех.</p>'
+        : '<button class="btn2 full" data-npub="1">Опубликовать</button>' +
+          '<p class="hint" style="margin-top:8px">Появится в колокольчике у тех, кому оно адресовано, начиная с даты выхода. Пуш при этом не уходит.</p>') +
+      "</div>";
+  }
+  function newsIndex() {
+    for (var k = 0; k < draft.news.length; k++) if (draft.news[k].id === newsOpen) return k;
+    return -1;
+  }
   function renderNews() {
-    $("newsList").innerHTML = draft.news.length ? draft.news.map(newsHtml).join("") : '<p class="hint" style="margin-top:12px">Уведомлений пока нет.</p>';
+    var i = newsOpen ? newsIndex() : -1;
+    if (i < 0) {
+      newsOpen = null;
+      $("newsList").innerHTML = draft.news.length ? draft.news.map(newsRowHtml).join("") : '<p class="hint" style="margin-top:12px">Уведомлений пока нет.</p>';
+    } else {
+      $("newsList").innerHTML = newsDetailHtml(draft.news[i], i);
+    }
+    $("addNews").parentNode.style.display = i < 0 ? "" : "none";
+  }
+  function openNews(id) {
+    newsOpen = focusNews = id;
+    renderNews();
+    pv.go("/news/" + id); pv.push();
   }
   function emptyL() { return { uk: "", ru: "", en: "" }; }
   $("addNews").onclick = function () {
     var id = "n" + Date.now().toString(36);
-    focusNews = id;
     draft.news.unshift({ id: id, active: false, audience: "all", date: new Date().toISOString().slice(0, 10), icon: "bell", color: "#0A82F9", until: "", title: emptyL(), sub: emptyL(), image: "", blocks: [{ type: "text", text: emptyL() }], button: { label: emptyL(), action: "none", url: "" } });
-    renderNews(); updateBar(); pv.go("/news/" + id);
+    openNews(id); updateBar();
   };
   function setPath(o, path, v) { var ks = path.split("."); for (var j = 0; j < ks.length - 1; j++) o = o[ks[j]]; o[ks[ks.length - 1]] = v; }
   function onNewsEdit(e) {
@@ -446,13 +492,18 @@
     onNewsEdit(e);
   });
   $("newsList").addEventListener("click", function (e) {
-    var item = e.target.closest(".item[data-nid]");
-    if (item && item.dataset.nid !== focusNews) {
-      focusNews = item.dataset.nid;
-      document.querySelectorAll("#newsList > .item").forEach(function (x) { x.classList.toggle("focus", x === item); });
-      pv.go("/news/" + focusNews); pv.push();
-    }
+    var row = e.target.closest("[data-nopen]");
+    if (row) return openNews(row.dataset.nopen);
+    if (e.target.closest("#newsBack")) { newsOpen = null; renderNews(); pv.go("/news"); pv.push(); return; }
     var d = e.target.dataset || {};
+    if (d.npub != null) {
+      var j = newsIndex();
+      if (j < 0) return;
+      draft.news[j].active = d.npub === "1";
+      renderNews(); updateBar();
+      saveAll(d.npub === "1" ? "Опубликовано" : "Снято с публикации", ["news"]);
+      return;
+    }
     if (d.ndel != null) { if (confirm("Удалить это уведомление?")) { draft.news.splice(+d.ndel, 1); renderNews(); updateBar(); } return; }
     if (d.nimgdel != null) { draft.news[+d.nimgdel].image = ""; renderNews(); updateBar(); return; }
     if (d.badd) { var p = d.badd.split(":"); draft.news[+p[0]].blocks.push({ type: p[1], text: emptyL() }); renderNews(); updateBar(); return; }
@@ -464,22 +515,36 @@
       renderNews(); updateBar();
     }
   });
-  // the picture becomes a WebP of at most 1200px wide in the browser, then goes up
+  // The picture becomes a WebP of at most 1200px wide in the browser, then goes
+  // up to R2. While it flies the field shows it dimmed, and «Сохранить» and
+  // «Опубликовать» wait for it: pressing them straight away used to save the
+  // notification without the picture. An error stays under the field.
+  var imgBusy = {}, imgErr = {}, imgWait = Promise.resolve();
+  function newsById(id) { for (var k = 0; k < draft.news.length; k++) if (draft.news[k].id === id) return k; return -1; }
   function uploadNewsImage(i, file) {
     if (!file) return;
-    var img = new Image();
+    var id = draft.news[i].id, img = new Image();
     img.onload = function () {
       var w = Math.min(1200, img.width), h = Math.round(img.height * (w / img.width));
       var c = document.createElement("canvas"); c.width = w; c.height = h;
       c.getContext("2d").drawImage(img, 0, 0, w, h);
       var url = c.toDataURL("image/webp", 0.85);
-      if (url.indexOf("data:image/webp") !== 0) return toast("Этот браузер не умеет WebP, загрузи из Chrome");
-      toast("Загружаю…");
-      api("POST", "/admin/news-image", { image: url }).then(function (r) {
-        draft.news[i].image = r.url; renderNews(); updateBar(); toast("Картинка загружена");
-      }).catch(function (e2) { toast(e2.message === "too_big" ? "Картинка слишком большая" : e2.message === "storage_off" ? "Хранилище не настроено" : "Ошибка: " + e2.message); });
+      if (url.indexOf("data:image/webp") !== 0) { imgErr[id] = "Этот браузер не умеет WebP, открой админку в Chrome"; renderNews(); return; }
+      imgBusy[id] = img.src; imgErr[id] = ""; renderNews();
+      var p = api("POST", "/admin/news-image", { image: url }).then(function (r) {
+        var j = newsById(id);
+        if (j >= 0) draft.news[j].image = r.url;
+        imgBusy[id] = ""; renderNews(); updateBar(); toast("Картинка загружена");
+      }).catch(function (e2) {
+        imgBusy[id] = "";
+        imgErr[id] = e2.message === "too_big" ? "Картинка слишком тяжёлая, возьми поменьше" :
+          e2.message === "storage_off" ? "Хранилище картинок (R2) не настроено на сервере" :
+          "Картинка не загрузилась: " + e2.message + ". Попробуй ещё раз";
+        renderNews(); toast(imgErr[id]);
+      });
+      imgWait = imgWait.then(function () { return p.catch(function () {}); });
     };
-    img.onerror = function () { toast("Не получилось открыть картинку"); };
+    img.onerror = function () { imgErr[id] = "Не получилось открыть эту картинку"; renderNews(); };
     img.src = URL.createObjectURL(file);
   }
 
@@ -540,7 +605,7 @@
         '<h3 style="margin:24px 0 0">Последние 14 дней</h3><div class="chart">' + bars + "</div>" +
         '<div class="legend"><span><i style="background:var(--blue)"></i>Активные</span><span><i style="background:#34C759"></i>Новые</span></div>' +
         (s.clicks && s.clicks.length ? '<h3 style="margin:24px 0 0">Что делают за 7 дней</h3><table class="ev">' + s.clicks.slice(0, 15).map(function (c) {
-          return "<tr><td>" + esc(EVENT[c.name] || c.name) + ' <span class="key">' + esc(c.name) + '</span></td><td class="n">' + c.n + " раз · " + c.users + " чел.</td></tr>";
+          return "<tr><td>" + esc(EVENT[c.name] || c.name) + ' <span class="key">' + esc(c.name) + '</span></td><td class="n">' + c.n + " раз, " + c.users + " чел.</td></tr>";
         }).join("") + "</table>" : "");
     }).catch(function (e) { $("stats").innerHTML = '<p class="hint" style="margin-top:12px">Ошибка: ' + esc(e.message) + "</p>"; });
   }
@@ -551,21 +616,43 @@
   function usd(n) { return "$" + (Math.round(n * 100) / 100).toLocaleString("ru", { minimumFractionDigits: 0, maximumFractionDigits: 2 }); }
   function dmy(ms) { return new Date(ms).toLocaleDateString("ru"); }
   function plan(p) { return /annual|year/i.test(p || "") ? "год" : /month/i.test(p || "") ? "месяц" : (p || ""); }
+  // Apple keeps 30% until the Small Business Program, 15% from the month it starts
+  function cutLine(s) {
+    var from = new Date(s.smallBusinessFrom).toLocaleDateString("ru", { day: "numeric", month: "long", year: "numeric" });
+    return (s.rateFromApple ? "Для покупок, по которым Apple прислала свою ставку, беру её. Для остальных: " : "Для App Store: ")
+      + "30% до программы для малого бизнеса и 15% с " + from + ", сейчас " + s.appleRateNow + "%.";
+  }
+  // the date Apple's lower rate starts, as the server computed it
+  var premSB = Date.UTC(2027, 0, 1);
+  // what one purchase really brings in: the same maths as server/premium.js
+  function netOf(e) {
+    if (!e.price || /^tg_stars_/.test(e.product || "")) return e.price || 0;
+    var tax = typeof e.tax === "number" ? e.tax : 0;
+    var cut = typeof e.commission === "number" ? e.commission : (e.at >= premSB ? 0.15 : 0.3);
+    return e.price * (1 - tax) * (1 - cut);
+  }
   function loadPremium() {
     if (!$("premStats").innerHTML) $("premStats").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
     api("GET", "/admin/premium").then(function (r) {
       var s = r.stats, conv = s.trialsEnded30 ? Math.round(s.converted30 / s.trialsEnded30 * 100) + "%" : "–";
+      if (s.smallBusinessFrom) premSB = s.smallBusinessFrom;
       var rc = r.revenuecat;
       $("premStats").innerHTML =
         (r.webhook ? "" : '<p class="hint" style="margin-top:12px;color:#FFC94D">Данные о покупках ещё не подключены. В RevenueCat › Integrations › Webhooks добавь адрес <b>https://wishpool.clickbrickk.com/api/revenuecat</b> и заголовок Authorization с любым длинным паролем, и этот же пароль положи в Vercel как <b>REVENUECAT_WEBHOOK_AUTH</b>.</p>') +
         '<div class="kpis">' +
-        kpi(s.subs, "Платных подписчиков", "месяц: " + s.monthly + " · год: " + s.annual) +
+        kpi(s.subs, "Платных подписчиков", "месяц " + s.monthly + ", год " + s.annual) +
         kpi(s.trials, "На пробном периоде", "начали за 30 дней: " + s.trialsStarted30) +
         kpi(conv, "Пробный → платный", "за 30 дней: " + s.converted30 + " из " + s.trialsEnded30) +
         kpi(s.cancelling, "Отключили продление", "ещё с Premium до конца срока") +
-        kpi(usd(s.revenue30), "Выручка за 30 дней", "за 7 дней: " + usd(s.revenue7)) +
-        kpi(usd(s.revenueAll), "Выручка всего", "до комиссии Apple") +
         kpi(r.grants.filter(function (g) { return g.active; }).length, "Подарено сейчас", "Premium без покупки") +
+        "</div>" +
+        '<h3 style="margin:24px 0 0">Деньги</h3>' +
+        '<p class="hint" style="margin-top:4px">«На счёт» это то, что реально придёт: без комиссии магазина и без НДС, который он берёт с покупателя. ' + cutLine(s) + " Telegram Stars сразу считаются по выплате, 0,013 $ за звезду.</p>" +
+        '<div class="kpis">' +
+        kpi(usd(s.net30), "На счёт за 30 дней", "заплатили " + usd(s.revenue30) + ", за 7 дней " + usd(s.net7)) +
+        kpi(usd(s.netAll), "На счёт всего", "заплатили " + usd(s.revenueAll)) +
+        kpi(usd(s.appleNetAll), "Из App Store", "заплатили " + usd(s.appleAll)) +
+        kpi(usd(s.starsAll), "Из Telegram Stars", "уже за вычетом комиссии") +
         "</div>" +
         (s.sandbox ? '<p class="hint" style="margin-top:8px">Тестовых покупок (песочница, не считаются): ' + s.sandbox + "</p>" : "") +
         (rc && rc.metrics ? '<h3 style="margin:24px 0 0">RevenueCat</h3><div class="kpis">' + rc.metrics.map(function (m) {
@@ -574,8 +661,8 @@
         }).join("") + "</div>" : rc && rc.error ? '<p class="hint" style="margin-top:12px">RevenueCat: ' + esc(rc.error) + "</p>" :
           '<p class="hint" style="margin-top:12px">Цифры прямо из RevenueCat (MRR, активные подписки) появятся, если положить в Vercel <b>REVENUECAT_API_KEY</b> (секретный ключ v2, только чтение) и <b>REVENUECAT_PROJECT_ID</b>.</p>') +
         (r.recent.length ? '<h3 style="margin:24px 0 0">Последние события</h3><table class="ev">' + r.recent.map(function (e) {
-          return "<tr><td>" + esc(EV_NAME[e.type] || e.type) + (e.period === "TRIAL" ? " (пробный)" : "") + ' · <b>' + esc(e.name || e.userId) + "</b>" + (e.product ? ' <span class="key">' + esc(plan(e.product)) + "</span>" : "") +
-            '</td><td class="n">' + (e.price ? usd(e.price) + " · " : "") + new Date(e.at).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + "</td></tr>";
+          return "<tr><td>" + esc(EV_NAME[e.type] || e.type) + (e.period === "TRIAL" ? " (пробный)" : "") + ', <b>' + esc(e.name || e.userId) + "</b>" + (e.product ? ' <span class="key">' + esc(plan(e.product)) + "</span>" : "") +
+            '</td><td class="n">' + (e.price ? '<b title="заплатили ' + usd(e.price) + '">' + usd(netOf(e)) + "</b>, " : "") + new Date(e.at).toLocaleString("ru", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }) + "</td></tr>";
         }).join("") + "</table>" : "");
       $("premGrants").innerHTML = r.grants.length ? r.grants.map(function (g) {
         return '<div class="urow"><div class="who"><b>' + esc(g.name || "без имени") + '</b><span class="hint">' + (g.forever ? "навсегда" : (g.active ? "до " : "закончился ") + dmy(g.until)) + (g.note ? " · " + esc(g.note) : "") + ' · <span class="key">' + esc(g.userId) + "</span></span></div>" +
@@ -592,7 +679,7 @@
     premT = setTimeout(function () {
       api("GET", "/admin/premium/users?q=" + encodeURIComponent(q)).then(function (r) {
         $("premFound").innerHTML = r.users.length ? r.users.map(function (u) {
-          return '<div class="urow"><div class="who"><b>' + esc(u.name || "без имени") + '</b><span class="hint">' + esc(u.email || "Telegram") + (u.lastSeen ? " · был " + dmy(u.lastSeen) : "") + ' · <span class="key">' + esc(u.id) + "</span></span></div>" +
+          return '<div class="urow"><div class="who"><b>' + esc(u.name || "без имени") + '</b><span class="hint">' + esc(u.email || "Telegram") + (u.lastSeen ? ", был " + dmy(u.lastSeen) : "") + ' · <span class="key">' + esc(u.id) + "</span></span></div>" +
             [[30, "Месяц"], [90, "3 месяца"], [365, "Год"], [0, "Навсегда"]].map(function (d) { return '<button class="btn2 sm" data-grant="' + esc(u.id) + '" data-days="' + d[0] + '" data-name="' + esc(u.name || "") + '">' + d[1] + "</button>"; }).join("") + "</div>";
         }).join("") : '<p class="hint" style="margin-top:8px">Никого не нашёл.</p>';
       }).catch(function (e) { toast("Ошибка: " + e.message); });
@@ -628,6 +715,32 @@
   function stkTiles(list) {
     return list.length ? '<div class="pop">' + list.map(function (x) { var n = x.id.replace(/^stk:/, ""); return '<div class="p"><img src="/stickers/' + esc(n) + '.webp" alt=""><b>' + x.n + "</b>" + esc(n) + "</div>"; }).join("") + "</div>" : '<p class="hint">Пока пусто.</p>';
   }
+  // who comes back, where they come from, how far they get towards paying
+  function growthHtml(g) {
+    if (!g) return "";
+    var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
+    var bar = function (val, of, label, showOf) {
+      return '<div class="st"><div class="top"><span>' + label + '</span><span><b>' + val + "</b>" + (showOf ? " из " + of : "") + ", " + pct(val, of) + '</span></div>' +
+        '<div class="tr"><div class="fl" style="width:' + (of ? Math.max(2, val / of * 100) : 0) + '%"></div></div></div>';
+    };
+    var R = { 1: "Вернулись на следующий день", 7: "Вернулись через неделю", 30: "Вернулись через месяц" };
+    var rows = g.retention.filter(function (x) { return x.of; });
+    var pw = g.paywall, plat = g.platform, people = plat.ios + plat.tg;
+    return '<h3 style="margin:28px 0 0">Кто возвращается</h3>' +
+      '<p class="hint" style="margin-top:4px">Из тех, кто пришёл за этот период и уже успел дожить до этого дня: открывали приложение спустя столько дней после первого захода.</p>' +
+      (rows.length ? '<div class="funnel">' + rows.map(function (x) { return bar(x.back, x.of, R[x.day], true); }).join("") + "</div>"
+        : '<p class="hint">Пока не из кого считать: нужны люди, пришедшие хотя бы день назад.</p>') +
+      '<h3 style="margin:28px 0 0">Откуда приходят</h3>' +
+      '<p class="hint" style="margin-top:4px">iPhone это те, кто вошёл в приложении (Apple ID или почта). Остальные пришли через Telegram.</p>' +
+      '<div class="funnel">' + bar(plat.ios, people, "iPhone", true) + bar(plat.tg, people, "Telegram", true) + "</div>" +
+      '<h3 style="margin:28px 0 0">Путь к оплате</h3>' +
+      '<p class="hint" style="margin-top:4px">Разные люди за период. Экран оплаты считается с версии 1.0.2, покупки идут из RevenueCat и Telegram Stars.</p>' +
+      '<div class="funnel">' +
+      bar(pw.open, pw.open, "Видели экран оплаты") +
+      bar(pw.tap, pw.open, "Нажали кнопку покупки") +
+      bar(pw.bought, pw.open, "Оплатили") +
+      "</div>";
+  }
   function loadInsights() {
     if (!$("insights").innerHTML) $("insights").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
     api("GET", "/admin/insights?days=" + insDays).then(function (r) {
@@ -635,11 +748,11 @@
       var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
       var P = r.popular;
       $("insights").innerHTML =
-        '<h3 style="margin:20px 0 0">Активность новых пользователей</h3><p class="hint" style="margin-top:4px">' + (r.days ? "Пользователи, впервые пришедшие за последние " + r.days + " дней" : "Все пользователи") + ". Для каждого действия показана доля этой группы. Действия могут перекрываться и учитываются за всё время — это не последовательная воронка.</p>" +
+        '<h3 style="margin:20px 0 0">Активность новых пользователей</h3><p class="hint" style="margin-top:4px">' + (r.days ? "Пользователи, впервые пришедшие за последние " + r.days + " дней" : "Все пользователи") + ". Для каждого действия показана доля этой группы. Действия могут перекрываться и учитываются за всё время, это не последовательная воронка.</p>" +
         '<div class="funnel">' + steps.map(function (s, i) {
-          return '<div class="st"><div class="top"><span>' + s[1] + '</span><span><b>' + s[0] + "</b> · " + pct(s[0], f.n) + '</span></div><div class="tr"><div class="fl" style="width:' + (f.n ? Math.max(2, s[0] / f.n * 100) : 0) + '%"></div></div></div>';
+          return '<div class="st"><div class="top"><span>' + s[1] + '</span><span><b>' + s[0] + "</b>, " + pct(s[0], f.n) + '</span></div><div class="tr"><div class="fl" style="width:' + (f.n ? Math.max(2, s[0] / f.n * 100) : 0) + '%"></div></div></div>';
         }).join("") + "</div>" +
-        '<div class="kpis">' + kpi(pct(f.week, f.n), "Открывали спустя 7+ дней", f.week + " из " + f.n + " открывали приложение не раньше чем через 7 дней после первого визита") + "</div>" +
+        growthHtml(r.growth) +
         '<h3 style="margin:28px 0 0">Стикеры на желаниях</h3>' + stkTiles(P.wishStickers) +
         '<h3 style="margin:24px 0 0">Стикеры на комнатах</h3>' + stkTiles(P.roomStickers) +
         '<h3 style="margin:24px 0 0">Кастомные папки</h3>' + (P.folders.length ? '<div class="pop">' + P.folders.map(function (x) {
@@ -727,6 +840,20 @@
     ["/settings", "Настройки"], ["/faq", "Вопросы и ответы"], ["/wish/new", "Новое желание"], ["/room/new", "Новая комната"], ["/room/pick", "Выбор желаний"],
     ["/birthday", "День рождения"], ["/profile-edit", "Редактирование профиля"], ["/sign-in-options", "Вход"], ["/onboarding", "Онбординг"]];
   var SCREEN_NAME = {}; SCREENS.forEach(function (x) { SCREEN_NAME[x[0]] = x[1]; });
+  SCREEN_NAME["/news"] = "Уведомления";
+  // screens the picker has no entry for (one notification) get a temporary one,
+  // so the field never looks empty
+  function pickScreen(p) {
+    var sel = $("pvScreen"), tmp = sel.querySelector("option[data-tmp]");
+    if (tmp) tmp.remove();
+    var has = Array.prototype.some.call(sel.options, function (o) { return o.value === p; });
+    if (!has) {
+      var o = document.createElement("option");
+      o.value = p; o.textContent = SCREEN_NAME[p] || (p.indexOf("/news/") === 0 ? "Уведомление" : p);
+      o.setAttribute("data-tmp", "1"); sel.appendChild(o);
+    }
+    sel.value = p;
+  }
   var pv = (function () {
     var frame = $("pv"), cur = "/", markText = "", pushT;
     function api() { try { return frame.contentWindow && frame.contentWindow.__wpPreview; } catch (e) { return null; } }
@@ -736,12 +863,15 @@
     function cfg() {
       var banners = draft ? draft.banners : [];
       var forced = tab === "banners" ? (banners.some(function (b) { return b.id === focusBanner; }) ? focusBanner : banners[0] && banners[0].id) : null;
-      return draft ? { strings: draft.strings, banners: banners, stickers: draft.stickers, folders: draft.folders, season: draft.season, news: draft.news, flags: draft.flags, previewBanner: forced || null } : null;
+      // the preview app is a guest, so an "only for signed-in people"
+      // notification would vanish there: in the preview everyone sees everything
+      var news = (draft ? draft.news : []).map(function (n) { return Object.assign({}, n, { audience: "all" }); });
+      return draft ? { strings: draft.strings, banners: banners, stickers: draft.stickers, folders: draft.folders, season: draft.season, news: news, flags: draft.flags, previewBanner: forced || null } : null;
     }
     function push() { clearTimeout(pushT); pushT = setTimeout(function () { var a = api(), c = cfg(); if (a && c) a.setConfig(c); }, 120); }
     function go(path) {
       markText = ""; clearMark();
-      cur = path; $("pvScreen").value = path.split("?")[0];
+      cur = path; pickScreen(path.split("?")[0]);
       var a = api();
       if (a && a.ready) a.go(path); else load();
     }

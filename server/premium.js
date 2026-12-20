@@ -38,7 +38,12 @@ export function revenueCatWebhook(store) {
         type: e.type.slice(0, 40),
         product: String(e.product_id || "").slice(0, 120),
         period: String(e.period_type || "").slice(0, 20),
-        price: num(e.price) || 0, // USD; negative for refunds
+        price: num(e.price) || 0, // USD, what the person paid; negative for refunds
+        // what the store keeps: Apple's cut and the VAT it collects, 0..1 each.
+        // RevenueCat sends them per purchase, so an old event and a new one are
+        // each counted at its own rate; null where it did not send them.
+        commission: num(e.commission_percentage),
+        tax: num(e.tax_percentage),
         env: e.environment === "SANDBOX" ? "sandbox" : "prod",
         conversion: !!e.is_trial_conversion,
         expires: num(e.expiration_at_ms),
@@ -46,6 +51,29 @@ export function revenueCatWebhook(store) {
       res.json({ ok: true });
     } catch (err) { next(err); }
   };
+}
+
+// ---------- what actually reaches the bank ----------
+// Apple keeps a cut of every subscription and pays out the rest. Until the App
+// Store Small Business Program applies the cut is 30%; inside the programme it
+// is 15%, and Apple starts charging the lower rate on the FIRST DAY OF THE
+// MONTH AFTER it approves you. Hers was approved in December 2026, so January
+// is the first month at 15%. Check the exact date in App Store Connect ›
+// Business › Small Business Program and move this if it differs.
+export const SMALL_BUSINESS_FROM = Date.UTC(2027, 0, 1);
+const APPLE_RATE = (at) => (at >= SMALL_BUSINESS_FROM ? 0.15 : 0.3);
+
+/** Telegram Stars are logged at Telegram's payout rate, so they are net already */
+const isStars = (e) => String(e.product || "").startsWith("tg_stars_");
+
+/** what one event brings in after the store's cut and VAT, in USD */
+export function netOf(e, now = Date.now()) {
+  const price = e.price || 0;
+  if (!price || isStars(e)) return price;
+  // RevenueCat sends both per purchase; fall back to Apple's rate for the date
+  const tax = typeof e.tax === "number" ? e.tax : 0;
+  const cut = typeof e.commission === "number" ? e.commission : APPLE_RATE(e.at || now);
+  return price * (1 - tax) * (1 - cut);
 }
 
 // numbers for the admin page, from our own copy of RevenueCat's events
@@ -71,15 +99,29 @@ export function subStats(events, now = Date.now()) {
   // conversions: of the trials that ended in the last 30 days, how many paid
   const allTrials = prod.filter((e) => e.type === "INITIAL_PURCHASE" && e.period === "TRIAL" && e.expires && e.expires <= now && e.expires >= now - 30 * DAY);
   const converted = allTrials.filter((t) => prod.some((e) => e.userId === t.userId && e.at >= t.at && (e.conversion || (PAID.includes(e.type) && e.period === "NORMAL")))).length;
-  const money = (list) => Math.round(list.reduce((s, e) => s + (e.price || 0), 0) * 100) / 100;
+  const round = (n) => Math.round(n * 100) / 100;
+  const paid = (list) => round(list.reduce((s, e) => s + (e.price || 0), 0));
+  const net = (list) => round(list.reduce((s, e) => s + netOf(e, now), 0));
+  const apple = prod.filter((e) => !isStars(e) && e.price);
   return {
     subs, trials, monthly, annual, cancelling,
     trialsStarted30: trialsStarted,
     trialsEnded30: allTrials.length,
     converted30: converted,
-    revenue30: money(m30),
-    revenue7: money(since(7)),
-    revenueAll: money(prod),
+    // what people paid (gross) and what reaches the bank (after the cut and VAT)
+    revenue30: paid(m30),
+    revenue7: paid(since(7)),
+    revenueAll: paid(prod),
+    net30: net(m30),
+    net7: net(since(7)),
+    netAll: net(prod),
+    starsAll: round(prod.filter(isStars).reduce((s, e) => s + (e.price || 0), 0)),
+    appleAll: paid(apple),
+    appleNetAll: net(apple),
+    // the rate the admin page explains: the real one where RevenueCat sent it
+    appleRateNow: Math.round(APPLE_RATE(now) * 100),
+    smallBusinessFrom: SMALL_BUSINESS_FROM,
+    rateFromApple: apple.some((e) => typeof e.commission === "number"),
     sandbox: events.length - prod.length,
   };
 }

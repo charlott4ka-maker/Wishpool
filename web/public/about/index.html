@@ -22,119 +22,116 @@
 {"@context":"https://schema.org","@type":"MobileApplication","name":"Wishpool: Wishlist & Gifts","alternateName":["Wishpool","Вішлист Wishpool","Вишлист Wishpool"],"operatingSystem":"iOS","applicationCategory":"LifestyleApplication","url":"https://wishpool.clickbrickk.com/about","downloadUrl":"https://apps.apple.com/app/id6825104468","installUrl":"https://apps.apple.com/app/id6825104468","sameAs":["https://apps.apple.com/app/id6825104468","https://t.me/wishpool_bot"],"image":"https://wishpool.clickbrickk.com/about/logo.png","inLanguage":["uk","ru","en"],"description":"Wishpool is a free wishlist app for iPhone. Save wishes from any shop with a link, photo and price, share them in rooms for friends, a couple or a birthday, quietly reserve gifts or chip in together so nobody buys the same present twice, and run a Secret Santa draw in one tap. Optional Premium adds folder looks, app colours and an icon.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Wishlist from any shop link","Shared rooms for friends, couples and birthdays","Secret gift reservations, no duplicate gifts","Chip in together for a bigger gift","Secret Santa draw with exclusions","Birthday reminders"]}
 </script>
 <meta name="twitter:card" content="summary_large_image" />
-<meta name="theme-color" content="#1A5FD0" />
+<meta name="theme-color" content="#15181D" />
 <link rel="icon" href="/about/logo.png" />
 <link rel="apple-touch-icon" href="/about/apple-touch-icon.png" />
-<link rel="preload" as="image" href="/about/pool.webp" />
-<link rel="preload" as="font" type="font/woff2" href="/about/fonts/gochi-hand-latin-400.woff2" crossorigin />
 <style>
 @font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(/about/fonts/montserrat-cyrillic-500-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 @font-face{font-family:Montserrat;font-weight:600;font-display:swap;src:url(/about/fonts/montserrat-cyrillic-600-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 @font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(/about/fonts/montserrat-cyrillic-700-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 @font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(/about/fonts/montserrat-cyrillic-800-normal.woff2) format("woff2");unicode-range:U+0400-04FF}
 @font-face{font-family:Montserrat;font-weight:500;font-display:swap;src:url(/about/fonts/montserrat-latin-500-normal.woff2) format("woff2")}
-@font-face{font-family:"Gochi Hand";font-weight:400;font-display:swap;src:url(/about/fonts/gochi-hand-latin-400.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:600;font-display:swap;src:url(/about/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:700;font-display:swap;src:url(/about/fonts/montserrat-latin-700-normal.woff2) format("woff2")}
 @font-face{font-family:Montserrat;font-weight:800;font-display:swap;src:url(/about/fonts/montserrat-latin-800-normal.woff2) format("woff2")}
 
 :root{
-  /* the app's dark theme (C in App.jsx) */
-  --ink:#FFFFFF; --ink2:#8A8A8E; --blue:#2E7DF6; --deep:#1663C7;
-  --card:rgba(22,22,24,0.84); --card2:#232326; --line:rgba(255,255,255,0.08);
-  --blueSoft:rgba(46,125,246,0.16); --green:#34C759; --greenSoft:rgba(52,199,89,0.16);
-  --hi:inset 0 1px 0 rgba(255,255,255,0.06);
+  /* the app's dark theme: page, blocks, raised tiles, the logo blue */
+  --bg:#15181D; --card:#1E2228; --tile:#252B36; --line:rgba(255,255,255,.07);
+  --t1:#FFFFFF; --t2:#AEB7C4; --blue:#0A82F9; --blueT:#6FB6FC;
+  --hi:inset 0 1px 0 rgba(255,255,255,.05);
   --lg:52px; --sm:40px;
 }
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html{scroll-behavior:smooth;background:#1A5FD0}
-body{font-family:Montserrat,system-ui,sans-serif;font-weight:500;color:#fff;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth;background:var(--bg)}
+body{font-family:Montserrat,system-ui,sans-serif;font-weight:500;color:var(--t1);background:var(--bg);overflow-x:hidden;-webkit-font-smoothing:antialiased}
 a{color:inherit;text-decoration:none}
 img{display:block;-webkit-user-drag:none;user-select:none}
 
-/* pool water: the photo plus a second, slower copy drifting over it so the light ripples */
-.water{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:#1A5FD0}
-.water i{position:absolute;inset:-12%;background:url(/about/pool.webp) center/cover}
-.water i:nth-child(1){animation:sway 26s ease-in-out infinite alternate}
-.water i:nth-child(2){opacity:.22;mix-blend-mode:screen;transform:scale(1.25) rotate(180deg);animation:sway2 19s ease-in-out infinite alternate}
-.water u{position:absolute;inset:0;background:linear-gradient(180deg,#0B3C9A,#061F5C);opacity:0;will-change:opacity}
-.water b{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,90,210,.32) 0%,rgba(20,90,210,.18) 45%,rgba(10,60,170,.5) 100%);mix-blend-mode:multiply}
-@keyframes sway{to{transform:translate(3%,2%) scale(1.04)}}
-@keyframes sway2{to{transform:scale(1.25) rotate(180deg) translate(4%,3%)}}
+/* the Premium card's light: a blue glow rising from an edge (components/EdgeGlow.tsx) */
+.glow{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0}
+/* a wide ellipse in pixels, so the light rises from the edge whatever the card's height */
+.glow::after{content:"";position:absolute;left:50%;bottom:-170px;width:170%;height:560px;transform:translateX(-50%);
+  background:radial-gradient(ellipse closest-side,rgba(140,197,255,.62) 0%,rgba(23,133,246,.46) 26%,rgba(10,130,249,.22) 48%,rgba(10,130,249,.07) 66%,rgba(10,130,249,0) 80%)}
 
 /* header: a frosted capsule in the middle */
-header{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;width:min(560px,calc(100% - 32px));border-radius:999px;
-  background:rgba(22,22,24,0.62);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
-  box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 8px 32px rgba(0,10,40,.3)}
+header{position:fixed;left:50%;top:14px;transform:translateX(-50%);z-index:30;width:min(880px,calc(100% - 32px));border-radius:999px;
+  background:rgba(30,34,40,.72);-webkit-backdrop-filter:blur(40px) saturate(180%);backdrop-filter:blur(40px) saturate(180%);
+  box-shadow:var(--hi),0 8px 32px rgba(0,0,0,.45)}
 .bar{display:flex;align-items:center;gap:8px;height:60px;padding:0 10px 0 14px}
-.bar .sp{flex:1}
-.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:17px;letter-spacing:-.3px;flex-shrink:0}
-.logo img{width:34px;height:34px;object-fit:contain;transform:rotate(-6deg)}
-/* the wordmark is hand-lettered, the rest of the page stays Montserrat */
-.logo span{font-family:"Gochi Hand",Montserrat,cursive;font-weight:400;font-size:24px;letter-spacing:.2px;line-height:1}
-nav{display:flex;gap:4px;margin:0 auto}
-nav a{height:var(--sm);padding:0 12px;display:flex;align-items:center;border-radius:999px;font-size:14px;font-weight:600;color:rgba(255,255,255,.88);transition:background .2s}
-nav a:hover{background:rgba(255,255,255,.08)}
-.prog{position:absolute;left:24px;right:24px;bottom:0;height:2px;border-radius:2px;background:rgba(255,255,255,.1);overflow:hidden}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:17px;letter-spacing:-.3px;flex-shrink:0}
+.logo .st{width:32px;height:32px;object-fit:contain}
+.logo .wm{height:16px;width:auto}
+.fcol .logo .st{width:36px;height:36px}
+.fcol .logo .wm{height:18px}
+nav.main{display:flex;gap:4px;margin:0 auto}
+nav.main a{height:var(--sm);padding:0 12px;white-space:nowrap;display:flex;align-items:center;border-radius:999px;font-size:14px;font-weight:600;color:var(--t2);transition:background .2s,color .2s}
+nav.main a:hover{background:rgba(255,255,255,.08);color:var(--t1)}
+.prog{position:absolute;left:24px;right:24px;bottom:0;height:2px;border-radius:2px;background:rgba(255,255,255,.08);overflow:hidden}
 .prog i{position:absolute;inset:0;background:var(--blue);transform-origin:0 50%;transform:scaleX(0)}
 
 /* language: a small dropdown */
 .lang{position:relative}
-.lang>button{height:var(--sm);padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:#fff;font:600 14px Montserrat,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
-.lang>button svg{width:16px;height:16px;transition:transform .2s}
+.lang>button{height:var(--sm);padding:0 12px;border:0;border-radius:999px;background:rgba(255,255,255,.08);color:var(--t1);font:600 14px Montserrat,sans-serif;display:flex;align-items:center;gap:6px;cursor:pointer}
+.lang>button svg{width:16px;height:16px}
+.lang>button svg.ch{transition:transform .2s}
 .lang.open>button svg.ch{transform:rotate(180deg)}
-.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:160px;padding:6px;border-radius:20px;background:rgba(35,35,38,.92);
-  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 16px 40px rgba(0,0,0,.4);
+.menu{position:absolute;right:0;top:calc(100% + 8px);min-width:160px;padding:6px;border-radius:20px;background:rgba(37,43,54,.96);
+  -webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:0 16px 40px rgba(0,0,0,.5);
   opacity:0;transform:translateY(-6px) scale(.98);pointer-events:none;transition:opacity .18s,transform .18s}
 .lang.open .menu{opacity:1;transform:none;pointer-events:auto}
-.menu button{width:100%;height:var(--sm);border:0;border-radius:14px;background:transparent;color:var(--ink);font:600 14px Montserrat,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 12px;cursor:pointer}
+.menu button{width:100%;height:var(--sm);border:0;border-radius:14px;background:transparent;color:var(--t1);font:600 14px Montserrat,sans-serif;display:flex;align-items:center;justify-content:space-between;padding:0 12px;cursor:pointer}
 .menu button:hover{background:rgba(255,255,255,.06)}
-.menu button svg{width:16px;height:16px;color:var(--blue);opacity:0}
+.menu button svg{width:16px;height:16px;color:var(--blueT);opacity:0}
 .menu button.on svg{opacity:1}
 
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;font:600 16px Montserrat,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;font:600 16px Montserrat,sans-serif;cursor:pointer;white-space:nowrap;transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
 .btn:active{transform:scale(.97)}
 .btn.lg{height:var(--lg);padding:0 28px}
 .btn.sm{height:var(--sm);padding:0 16px;font-size:14px}
-.btn.white{background:var(--blue);color:#fff;box-shadow:0 10px 30px rgba(0,20,80,.3)}
-.btn.white:hover{box-shadow:0 14px 40px rgba(0,20,80,.4)}
-.btn.blue{background:var(--blue);color:#fff;box-shadow:0 10px 30px rgba(46,125,246,.35)}
-.btn.dark{background:var(--blue);color:#fff}
+.btn.blue{background:var(--blue);color:#fff;box-shadow:0 10px 30px rgba(10,130,249,.32)}
+.btn.blue:hover{box-shadow:0 14px 40px rgba(10,130,249,.44)}
+.btn.ghost{background:var(--tile);color:var(--t1)}
+.btn.ghost:hover{background:#2C3444}
 .btn svg{width:18px;height:18px}
+.btn .narrow{display:none}
 
 main{position:relative;z-index:1}
-section{max-width:1120px;margin:0 auto;padding:96px 16px}
+section{max-width:1120px;margin:0 auto;padding:80px 16px}
 
-/* hero, laid out like the reference: big title, cards across it, line, button */
-.hero{padding:132px 16px 72px;text-align:center}
-.hero h1{font-size:clamp(44px,8.4vw,108px);font-weight:700;letter-spacing:-.045em;line-height:.98;max-width:980px;margin:0 auto -.16em;padding-bottom:.16em;
-  -webkit-mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.28) 100%);mask-image:linear-gradient(180deg,#000 50%,rgba(0,0,0,.28) 100%)}
-.stage{-webkit-user-select:none;user-select:none;position:relative;height:420px;max-width:1000px;margin:-56px auto 0;touch-action:pan-y}
-.hcard{position:absolute;background:#161618;color:var(--ink);border-radius:26px;padding:16px;box-shadow:0 20px 50px rgba(0,10,40,.35);text-align:left}
-.hcard .t{font-weight:700;font-size:15px;line-height:1.35}
-.hcard .s{color:var(--ink2);font-size:12.5px;margin-top:4px}
-.hcard .row{display:flex;align-items:center;gap:8px}
-.chip{display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 12px;white-space:nowrap;border-radius:999px;background:var(--blueSoft);color:var(--blue);font-weight:700;font-size:12px}
-.chip.green{background:var(--greenSoft);color:var(--green)}
-.av{width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:12px;box-shadow:0 0 0 2px #161618}
-.av+.av{margin-left:-8px}
+/* hero */
+.hero{padding:164px 16px 64px;text-align:center;position:relative}
+.hero .glow::after{bottom:-28%;width:min(1180px,170%);height:auto;padding-top:min(1180px,170%);
+  background:radial-gradient(closest-side,rgba(140,197,255,.50) 0%,rgba(23,133,246,.36) 26%,rgba(10,130,249,.17) 48%,rgba(10,130,249,.06) 66%,rgba(10,130,249,0) 80%)}
+.hero>*{position:relative;z-index:1}
+.hero h1{font-size:clamp(40px,7.6vw,96px);font-weight:700;letter-spacing:-.045em;line-height:1.02;max-width:980px;margin:0 auto -.16em;padding-bottom:.16em;
+  -webkit-mask-image:linear-gradient(180deg,#000 54%,rgba(0,0,0,.4) 100%);mask-image:linear-gradient(180deg,#000 54%,rgba(0,0,0,.4) 100%)}
+.sub{font-size:clamp(17px,2vw,21px);line-height:1.45;max-width:520px;margin:20px auto 0;color:var(--t2)}
+.stage{-webkit-user-select:none;user-select:none;position:relative;height:420px;max-width:1000px;margin:-32px auto 0;touch-action:pan-y}
+.hint{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;background:rgba(37,43,54,.72);
+  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:13px;font-weight:600;color:var(--t2)}
+.hint svg{width:16px;height:16px}
+.cta{display:flex;flex-direction:column;align-items:center;gap:16px;margin-top:28px}
+.tglink{font:600 15px Montserrat,sans-serif;color:var(--t2);text-decoration:underline;text-underline-offset:3px;transition:color .2s}
+.tglink:hover{color:var(--t1)}
 
+/* the folder, built like the app's room folder */
 .folder{position:absolute;left:50%;top:50%;width:280px;height:250px;margin:-125px 0 0 -140px;z-index:3}
-.folder .back{position:absolute;left:8%;right:8%;top:16%;bottom:10%;border-radius:22px;background:rgba(8,26,74,.92)}
+.folder .back{position:absolute;left:8%;right:8%;top:16%;bottom:10%;border-radius:22px;background:#0C2E63}
 .folder .ph{position:absolute;inset:0}
-.folder .fr{position:absolute;inset:0;background:linear-gradient(180deg,rgba(24,52,124,.84),rgba(12,32,88,.9));-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
+.folder .fr{position:absolute;inset:0;background:linear-gradient(180deg,rgba(23,76,160,.92),rgba(12,46,99,.96));-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
 .folder .layer{position:absolute;inset:0;transform-origin:50% 100%}
 .folder .layer.sq{animation:squish .5s ease}
 .folder .ph svg{position:absolute;inset:0;overflow:visible}
-.folder .gc{position:absolute;width:92px;height:104px;border-radius:12px;background:var(--card2);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
+.folder .gc{position:absolute;width:92px;height:104px;border-radius:12px;background:var(--tile);border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.4);display:flex;align-items:flex-start;justify-content:center;padding-top:10px}
 .folder .gc img{width:72px}
-.folder .on{position:absolute;width:80px;pointer-events:none;transform:rotate(var(--r));filter:drop-shadow(0 6px 10px rgba(10,40,110,.22))}
+.folder .on{position:absolute;width:80px;pointer-events:none;transform:rotate(var(--r));filter:drop-shadow(0 6px 10px rgba(0,0,0,.3))}
 .folder .on.pop{animation:popr .45s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes popr{from{transform:rotate(var(--r)) scale(1.2)}to{transform:rotate(var(--r))}}
-.folder.hot .fr{background:linear-gradient(180deg,rgba(36,70,160,.92),rgba(18,44,112,.95))}
+.folder.hot .fr{background:linear-gradient(180deg,rgba(31,98,198,.94),rgba(16,60,130,.96))}
 @keyframes squish{0%,100%{transform:none}35%{transform:scale(1.08,.86)}65%{transform:scale(.96,1.05)}}
 
-.stk{position:absolute;width:112px;z-index:4;cursor:grab;touch-action:none;animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 18px 14px rgba(0,30,90,.38))}
+.stk{position:absolute;width:112px;z-index:4;cursor:grab;touch-action:none;animation:bob 5s ease-in-out infinite;filter:drop-shadow(0 18px 14px rgba(0,0,0,.45))}
 .stk img{width:100%;pointer-events:none}
 .stk.drag{cursor:grabbing;animation:none;z-index:10;transition:none}
 .stk.back{transition:left .5s cubic-bezier(.2,1.4,.4,1),top .5s cubic-bezier(.2,1.4,.4,1)}
@@ -142,101 +139,155 @@ section{max-width:1120px;margin:0 auto;padding:96px 16px}
 .stk.pop{animation:pop .5s cubic-bezier(.2,.9,.3,1.3)}
 @keyframes bob{50%{transform:translateY(-10px) rotate(4deg)}}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}
-.hint{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px;border-radius:999px;background:rgba(22,22,24,.5);
-  -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:13px;font-weight:600;margin-top:8px}
-.hint svg{width:16px;height:16px}
-.sub{font-size:clamp(17px,2vw,21px);line-height:1.45;max-width:520px;margin:24px auto 0;color:rgba(255,255,255,.92)}
-.hero .cta{margin-top:32px}
-.cta{display:flex;flex-direction:column;align-items:center;gap:16px}
-.tglink{font:500 15px Montserrat,sans-serif;color:inherit;opacity:.7;text-decoration:underline;text-underline-offset:3px}
-.tglink:hover{opacity:1}
 
-/* sections on the water: dark frosted cards like the app */
-.kicker{font-size:14px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;opacity:.85}
-h2{font-size:clamp(32px,4.8vw,56px);font-weight:700;letter-spacing:-.04em;line-height:1.05;margin-top:12px;max-width:780px}
-.lead{font-size:18px;line-height:1.45;margin-top:16px;max-width:620px;color:rgba(255,255,255,.9)}
-.wcard{background:var(--card);color:var(--ink);-webkit-backdrop-filter:blur(30px) saturate(170%);backdrop-filter:blur(30px) saturate(170%);box-shadow:var(--hi),0 20px 50px rgba(0,10,40,.3)}
-.steps,.rooms,.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
-.card{border-radius:32px;padding:32px 24px;position:relative}
-.card .ic{width:88px;height:88px;object-fit:contain;transform:rotate(-8deg);margin:-8px 0 16px -8px;transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
-.card:hover .ic{transform:rotate(4deg) scale(1.08)}
-.num{position:absolute;right:24px;top:24px;width:var(--sm);height:var(--sm);border-radius:50%;background:var(--blueSoft);color:var(--blue);display:flex;align-items:center;justify-content:center;font-weight:800}
-.card h3,.room h3{font-size:22px;font-weight:700;letter-spacing:-.02em}
-.card p,.room p{color:var(--ink2);font-size:15.5px;line-height:1.5;margin-top:8px}
-.room{border-radius:32px;padding:24px;text-align:center}
-.mini{position:relative;width:190px;height:170px;margin:8px auto 16px}
-/* same build as the app's room folder: tinted back, photos cut at the front's edge, frosted front */
+/* section headings */
+.kicker{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blueT)}
+h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-height:1.06;margin-top:12px;max-width:760px}
+.lead{font-size:18px;line-height:1.5;margin-top:16px;max-width:620px;color:var(--t2)}
+
+.card{background:var(--card);border-radius:32px;box-shadow:var(--hi);position:relative}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.step{padding:32px 24px}
+.step .n{width:var(--sm);height:var(--sm);border-radius:50%;background:rgba(10,130,249,.18);color:var(--blueT);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:17px}
+.step h3{font-size:21px;font-weight:700;letter-spacing:-.02em;margin-top:20px}
+.step p{color:var(--t2);font-size:15.5px;line-height:1.5;margin-top:8px}
+
+/* real screens from the app */
+.look{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
+.shot{overflow:hidden;padding:32px 24px 0;text-align:center}
+.shot h3{position:relative;z-index:1;font-size:21px;font-weight:700;letter-spacing:-.02em}
+.shot p{position:relative;z-index:1;color:var(--t2);font-size:15.5px;line-height:1.5;margin-top:8px}
+.shot .ph{position:relative;z-index:1;width:min(264px,78%);margin:32px auto 0;padding:8px 8px 0;border-radius:44px 44px 0 0;background:#0A0C10;box-shadow:0 -2px 0 rgba(255,255,255,.06) inset,0 24px 60px rgba(0,0,0,.55)}
+.shot .ph img{display:block;width:100%;height:auto;border-radius:36px 36px 0 0}
+
+/* rooms: the app's folder, drawn with the same outline */
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
+.room{padding:24px 20px 28px;text-align:center}
+.room h3{font-size:19px;font-weight:700;letter-spacing:-.02em}
+.room p{color:var(--t2);font-size:14.5px;line-height:1.5;margin-top:8px}
+.mini{position:relative;width:180px;height:162px;margin:0 auto 16px}
 .mini .back{position:absolute;left:8%;right:8%;top:16%;bottom:10%;border-radius:16px}
 .mini .ph{position:absolute;inset:0;z-index:2;pointer-events:none}
-.mini .ph i{position:absolute;width:34%;aspect-ratio:.82;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.35);display:flex;align-items:center;justify-content:center}
+.mini .ph i{position:absolute;width:34%;aspect-ratio:.82;border-radius:10px;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.4);display:flex;align-items:center;justify-content:center}
 .mini .ph i img{width:78%}
 .mini .ph svg{position:absolute;inset:0;overflow:visible}
 .mini .fr{position:absolute;inset:0;z-index:3;-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
-.mini .st{position:absolute;left:14%;top:44%;width:58px;z-index:4;transform:rotate(-8deg)}
+.mini .st{position:absolute;left:14%;top:44%;width:56px;z-index:4;transform:rotate(-8deg)}
 .mini .avs{position:absolute;right:11%;bottom:12%;z-index:4;display:flex}
 .mini .avs b{width:24px;height:24px;border-radius:50%;color:#fff;font-size:10.5px;font-weight:700;display:flex;align-items:center;justify-content:center}
 .mini .avs b+b{margin-left:-8px}
 /* each avatar except the last has a bite where the next one overlaps, like in the app */
 .mini .avs b:not(:last-child){-webkit-mask-image:radial-gradient(circle at 28px 50%,transparent 14px,#000 14.5px);mask-image:radial-gradient(circle at 28px 50%,transparent 14px,#000 14.5px)}
-.feat{border-radius:26px;padding:16px 24px 16px 16px;display:flex;gap:12px;align-items:center}
-.feat img{width:52px;height:52px;object-fit:contain;flex-shrink:0;transform:rotate(-6deg);transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
-.feat:hover img{transform:rotate(6deg) scale(1.1)}
-.feat h3{font-size:17px;font-weight:700}
-/* recorded straight from the app's onboarding: the phone fades into the card, so the card is solid */
-.demos{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:48px}
-.demo{background:#161618;border-radius:32px;padding:32px 24px 28px;text-align:center;box-shadow:0 20px 50px rgba(0,10,40,.3)}
-.demo video{display:block;width:278px;max-width:100%;aspect-ratio:416/666;margin:0 auto -12px;background:#161618;clip-path:inset(0 0 3% 0)}
-.demo h3{font-size:22px;font-weight:700;letter-spacing:-.02em}
-.demo p{color:var(--ink2);font-size:15.5px;margin-top:6px}
-.final{border-radius:40px;padding:72px 32px;text-align:center;position:relative;overflow:hidden}
-.final h2{margin:0 auto;color:var(--ink);max-width:620px}
-.final .lead{margin:16px auto 0;color:var(--ink2)}
-.final .cta{margin-top:32px}
-.final .float{position:absolute;width:100px;animation:bob 6s ease-in-out infinite;filter:drop-shadow(0 14px 14px rgba(0,0,0,.35))}
 
-footer{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:16px 16px 48px;display:flex;justify-content:space-between;gap:16px;font-size:13px;color:rgba(255,255,255,.8);flex-wrap:wrap}
+/* features */
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.feat{padding:28px 24px}
+.feat img{width:56px;height:56px;object-fit:contain;transform:rotate(-6deg);transition:transform .5s cubic-bezier(.2,.9,.3,1.3)}
+.feat:hover img{transform:rotate(6deg) scale(1.08)}
+.feat h3{font-size:18px;font-weight:700;letter-spacing:-.02em;margin-top:16px}
+.feat p{color:var(--t2);font-size:15px;line-height:1.5;margin-top:8px}
+
+/* premium: the Profile card's look, a glow rising from the bottom */
+.prem{overflow:hidden;padding:48px 40px;display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.prem>*{position:relative;z-index:1}
+.prem h2{font-size:clamp(28px,3.6vw,40px);margin-top:12px}
+.prem .lead{font-size:17px}
+.prem .note{color:var(--t2);font-size:14px;line-height:1.5;margin-top:16px}
+.prem .cta{align-items:flex-start;margin-top:24px}
+.plist{display:flex;flex-direction:column;gap:12px}
+.plist div{display:flex;align-items:center;gap:12px;background:var(--tile);border-radius:20px;padding:16px;font-size:15px;font-weight:600;line-height:1.35}
+.plist svg{width:20px;height:20px;flex-shrink:0;color:var(--blueT)}
+
+/* the end: two ways in, like the app and Telegram */
+.ends{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.end{overflow:hidden;padding:40px 32px 36px;text-align:center;display:flex;flex-direction:column;align-items:center}
+.end .glow::after{bottom:-130px;height:420px;background:radial-gradient(ellipse closest-side,rgba(140,197,255,.34) 0%,rgba(23,133,246,.22) 28%,rgba(10,130,249,.09) 50%,rgba(10,130,249,0) 72%)}
+.end>*{position:relative;z-index:1}
+.end h3{font-size:24px;font-weight:700;letter-spacing:-.02em}
+.end p{color:var(--t2);font-size:15.5px;line-height:1.5;margin:8px auto 0;max-width:320px}
+.end .btn{margin-top:24px;align-self:center}
+/* both buttons sit on the same line even when one card's text is longer */
+.end p{flex:1}
+.end .obj{width:88px;height:88px;object-fit:contain;margin:0 auto 20px;filter:drop-shadow(0 14px 18px rgba(0,0,0,.45))}
+.end .obj.icon{border-radius:22px}
+
+/* footer */
+footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:32px}
+.fin{max-width:1120px;margin:0 auto;padding:48px 16px 40px;display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:32px}
+.fcol h4{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--t2)}
+.fcol a,.fcol p{display:block;font-size:14.5px;line-height:1.5;color:var(--t2);margin-top:12px;transition:color .2s}
+.fcol a:hover{color:var(--t1)}
+.fcol .logo{display:inline-flex;color:var(--t1);margin:0}
+.fcol .logo+p{margin-top:16px}
+.fbot{max-width:1120px;margin:0 auto;padding:0 16px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--t2)}
 
 /* our star riding down the side, turning as you scroll */
-.badge{position:fixed;right:28px;top:50%;width:132px;height:132px;margin-top:-66px;z-index:20}
-.badge img{width:100%;height:100%;object-fit:contain;will-change:transform;filter:drop-shadow(0 18px 24px rgba(0,25,80,.35))}
-@media (max-width:860px){.badge{width:60px;height:60px;right:10px;top:auto;bottom:16px;margin:0}}
+.badge{position:fixed;right:28px;top:50%;width:120px;height:120px;margin-top:-60px;z-index:20}
+.badge img{width:100%;height:100%;object-fit:contain;will-change:transform;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+
+.hero>.glow,.card>.glow{position:absolute}
 
 .rv{opacity:0;transform:translateY(24px);transition:opacity .8s ease,transform .8s cubic-bezier(.2,.8,.2,1)}
 .rv.in{opacity:1;transform:none}
 .rv.d1{transition-delay:.08s}.rv.d2{transition-delay:.16s}
 
-@media (max-width:860px){
-  nav{display:none}
-  .bar .sp{flex:1}
-  .hero{padding-top:96px}
-  .stage{height:330px;margin-top:-8px}
-  .hero .hint{margin-top:0}
-  .hero .sub{margin-top:16px}
-  .hero .cta{margin-top:20px}
-  .folder{transform:scale(.72)}
-  .hide-m{display:none}
-  .stk{width:76px}
-  .steps,.rooms,.feats,.demos{grid-template-columns:1fr}
-  .feats{grid-template-columns:1fr 1fr;gap:12px}
-  .feat{padding:12px;gap:8px;border-radius:20px}
-  .feat img{width:40px;height:40px}
-  .feat h3{font-size:14px}
-  section{padding:64px 16px}
-  .final{padding:120px 24px 48px}
-  .final .float{width:58px}
-  .final .float:nth-of-type(n+3){display:none}
+/* the capsule holds the links only while every language fits in one line */
+@media (max-width:940px){
+  nav.main{display:none}
+  .logo+.lang{margin-left:auto}
 }
-
+@media (max-width:1100px){
+  .rooms{grid-template-columns:repeat(2,1fr)}
+  .feats{grid-template-columns:repeat(2,1fr)}
+  .badge{width:84px;height:84px;margin-top:-42px;right:16px}
+}
+@media (max-width:860px){
+  header{width:calc(100% - 24px)}
+  section{padding:64px 16px}
+  .hero{padding:104px 16px 40px}
+  /* on a narrow screen the glow has to fade out above the hero's edge, or it is cut off in a line */
+  .hero .glow::after{bottom:-4%;width:150%;height:auto;padding-top:150%}
+  .stage{height:330px;margin-top:-8px}
+  .folder{transform:scale(.72)}
+  .stk{width:76px}
+  .steps,.look,.feats,.ends{grid-template-columns:1fr}
+  .prem{grid-template-columns:1fr;padding:40px 24px;gap:28px}
+  .prem .cta{margin-top:20px}
+  .shot{padding:28px 20px 0}
+  .fin{grid-template-columns:1fr 1fr;gap:28px}
+  .badge{display:none}
+}
+@media (max-width:520px){
+  .rooms{grid-template-columns:1fr}
+  .fin{grid-template-columns:1fr}
+  /* the capsule has room for the logo, the language and «Скачать», nothing more */
+  .bar{padding:0 8px 0 12px;gap:6px}
+  .logo .st{width:28px;height:28px}
+  .logo .wm{height:14px}
+  .lang>button{padding:0 10px;gap:4px}
+  .btn.sm{padding:0 14px}
+  .btn .wide{display:none}
+  .btn .narrow{display:inline}
+}
+@media (max-width:400px){
+  /* the narrowest phones: the language keeps only the globe */
+  #langCur,.lang>button svg.ch{display:none}
+  .lang>button{padding:0 10px}
+}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
 </head>
 <body>
-<div class="water"><i></i><i></i><b></b><u id="dim"></u></div>
 
 <header>
   <div class="bar">
-    <a class="logo" href="#top"><img src="/about/star.png" alt="" /><span>Wishpool</span></a>
-    <div class="sp"></div>
+    <a class="logo" href="#top"><img class="st" src="/about/star.png" alt="" /><img class="wm" src="/about/wordmark.svg" alt="Wishpool" /></a>
+    <nav class="main">
+      <a href="#how" data-t="nHow"></a>
+      <a href="#rooms" data-t="nRooms"></a>
+      <a href="#feats" data-t="nFeats"></a>
+      <a href="#premium">Premium</a>
+    </nav>
     <div class="lang" id="lang">
       <button type="button" id="langBtn" aria-haspopup="listbox"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span id="langCur"></span><svg class="ch" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="menu" role="listbox">
@@ -245,7 +296,7 @@ footer{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:16px 1
         <button data-l="en">English<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></button>
       </div>
     </div>
-    <a class="btn sm white" href="https://apps.apple.com/app/id6825104468" data-t="get"></a>
+    <a class="btn sm blue" href="https://apps.apple.com/app/id6825104468"><span class="wide" data-t="get"></span><span class="narrow">App Store</span></a>
   </div>
   <div class="prog"><i id="prog"></i></div>
 </header>
@@ -254,62 +305,156 @@ footer{position:relative;z-index:1;max-width:1120px;margin:0 auto;padding:16px 1
 
 <main id="top">
   <section class="hero">
+    <div class="glow"></div>
     <h1 class="rv" data-t="title">Місце для бажань, подарунків і сюрпризів</h1>
-    <div class="stage rv d1" id="stage">
+    <p class="sub rv d1" data-t="sub">Вішлисти для друзів, пари та днів народження</p>
+    <div class="cta rv d1"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13zM13.78 4.95c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-3 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.02-1.44z"/></svg><span data-t="getIos"></span></a><a class="tglink" href="https://t.me/wishpool_bot/app" data-t="orTg"></a></div>
+    <div class="stage rv d2" id="stage">
       <div class="folder" id="folder">
-        <div class="layer" id="lb"><div class="back"></div><div class="ph" id="fph"><div class="gc" style="left:22%;top:6%;transform:rotate(-9deg)"><img src="/stickers/headphones.webp" alt="" /></div><div class="gc" style="left:47%;top:3%;transform:rotate(7deg)"><img src="/stickers/candle.webp" alt="" /></div><div class="gc" style="left:62%;top:10%;transform:rotate(15deg)"><img src="/stickers/sneakers.webp" alt="" /></div></div></div>
+        <div class="layer" id="lb"><div class="back"></div><div class="ph" id="fph"><div class="gc" style="left:22%;top:6%;transform:rotate(-9deg)"><img src="/stickers/headphones.webp" alt="" /></div><div class="gc" style="left:47%;top:3%;transform:rotate(7deg)"><img src="/stickers/candle.webp" alt="" /></div><div class="gc" style="left:62%;top:10%;transform:rotate(15deg)"><img src="/stickers/flower.webp" alt="" /></div></div></div>
         <div class="layer" id="lf"><div class="fr" id="ffr"></div></div>
       </div>
     </div>
-    <div class="hint rv d1"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span data-t="hint"></span></div>
-    <p class="sub rv d2" data-t="sub">Вішлисти для друзів, пари та днів народження</p>
-    <div class="cta rv d2"><a class="btn lg white" href="https://apps.apple.com/app/id6825104468"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13zM13.78 4.95c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-3 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.02-1.44z"/></svg><span data-t="getIos"></span></a><a class="tglink" href="https://t.me/wishpool_bot/app" data-t="orTg"></a></div>
+    <div class="hint rv d2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 11V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2"/><path d="M14 10V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v2"/><path d="M10 10.5V6a2 2 0 0 0-2-2a2 2 0 0 0-2 2v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/></svg><span data-t="hint"></span></div>
+  </section>
+
+  <section id="how">
+    <p class="kicker rv" data-t="howK"></p>
+    <h2 class="rv" data-t="howT"></h2>
+    <div class="steps">
+      <div class="card step rv"><div class="n">1</div><h3 data-t="s1T"></h3><p data-t="s1P"></p></div>
+      <div class="card step rv d1"><div class="n">2</div><h3 data-t="s2T"></h3><p data-t="s2P"></p></div>
+      <div class="card step rv d2"><div class="n">3</div><h3 data-t="s3T"></h3><p data-t="s3P"></p></div>
+    </div>
+  </section>
+
+  <section id="look">
+    <p class="kicker rv" data-t="lookK"></p>
+    <h2 class="rv" data-t="lookT"></h2>
+    <p class="lead rv" data-t="lookP"></p>
+    <div class="look">
+      <div class="card shot rv"><div class="glow"></div><h3 data-t="l1T"></h3><p data-t="l1P"></p><div class="ph"><img src="/about/shots/wishes.webp" alt="" width="760" height="1219" loading="lazy" /></div></div>
+      <div class="card shot rv d1"><div class="glow"></div><h3 data-t="l2T"></h3><p data-t="l2P"></p><div class="ph"><img src="/about/shots/room.webp" alt="" width="760" height="1219" loading="lazy" /></div></div>
+    </div>
   </section>
 
   <section id="rooms">
     <p class="kicker rv" data-t="roomsK"></p>
-    <h2 class="rv d1" data-t="roomsT">Одні бажання, різні люди</h2>
+    <h2 class="rv" data-t="roomsT">Одні бажання, різні люди</h2>
     <div class="rooms">
-      <div class="room wcard rv" data-tint="#38BDF8" data-stk="gamepad" data-photos="headphones sneakers uno" data-people="3"><div class="mini"></div><h3 data-t="r1T"></h3></div>
-      <div class="room wcard rv d1" data-tint="#FF4D8D" data-stk="ring" data-photos="flower lipstick plane" data-people="2"><div class="mini"></div><h3 data-t="r2T"></h3></div>
-      <div class="room wcard rv d2" data-tint="#AF52DE" data-stk="cake" data-photos="gift kitty candle" data-people="3"><div class="mini"></div><h3 data-t="r3T"></h3></div>
+      <div class="card room rv" data-tint="#38BDF8" data-stk="gamepad" data-photos="headphones book coconut" data-people="3"><div class="mini"></div><h3 data-t="r1T"></h3><p data-t="r1P"></p></div>
+      <div class="card room rv d1" data-tint="#FF4D8D" data-stk="ring" data-photos="flower lipstick plane" data-people="2"><div class="mini"></div><h3 data-t="r2T"></h3><p data-t="r2P"></p></div>
+      <div class="card room rv d1" data-tint="#AF52DE" data-stk="cake" data-photos="gift matcha candle" data-people="3"><div class="mini"></div><h3 data-t="r3T"></h3><p data-t="r3P"></p></div>
+      <div class="card room rv d2" data-tint="#C2413F" data-stk="santa" data-photos="gift matcha book" data-people="3"><div class="mini"></div><h3 data-t="r4T"></h3><p data-t="r4P"></p></div>
     </div>
   </section>
 
-  <section>
-    <div class="final wcard rv">
-      <img class="float" src="/about/obj/lipstick-v2.webp" alt="" style="left:4%;top:10%" />
-      <img class="float" src="/about/obj/plane-v2.webp" alt="" style="right:4%;top:12%;animation-delay:-2s" />
-      <img class="float" src="/about/obj/ring-v2.webp" alt="" style="left:6%;bottom:10%;animation-delay:-4s" />
-      <img class="float" src="/about/obj/matcha-v2.webp" alt="" style="right:6%;bottom:8%;animation-delay:-3s" />
-      <h2 data-t="finT">Наступний подарунок буде влучним</h2>
-      <div class="cta"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13zM13.78 4.95c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-3 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.02-1.44z"/></svg><span data-t="getIos"></span></a><a class="tglink" href="https://t.me/wishpool_bot/app" data-t="orTg"></a></div>
+  <section id="feats">
+    <p class="kicker rv" data-t="featK"></p>
+    <h2 class="rv" data-t="featT"></h2>
+    <div class="feats">
+      <div class="card feat rv"><img src="/stickers/piggy.webp" alt="" /><h3 data-t="f1T"></h3><p data-t="f1P"></p></div>
+      <div class="card feat rv d1"><img src="/stickers/cake.webp" alt="" /><h3 data-t="f2T"></h3><p data-t="f2P"></p></div>
+      <div class="card feat rv d2"><img src="/stickers/gift.webp" alt="" /><h3 data-t="f3T"></h3><p data-t="f3P"></p></div>
+      <div class="card feat rv"><img src="/stickers/plane.webp" alt="" /><h3 data-t="f4T"></h3><p data-t="f4P"></p></div>
+      <div class="card feat rv d1"><img src="/stickers/book.webp" alt="" /><h3 data-t="f5T"></h3><p data-t="f5P"></p></div>
+      <div class="card feat rv d2"><img src="/stickers/coconut.webp" alt="" /><h3 data-t="f6T"></h3><p data-t="f6P"></p></div>
+    </div>
+  </section>
+
+  <section id="premium">
+    <div class="card prem rv">
+      <div class="glow"></div>
+      <div>
+        <p class="kicker">Premium</p>
+        <h2 data-t="premT"></h2>
+        <p class="lead" data-t="premP"></p>
+        <div class="cta"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468" data-t="premBtn"></a></div>
+        <p class="note" data-t="premNote"></p>
+      </div>
+      <div class="plist">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p1"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p3"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p4"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="get">
+    <p class="kicker rv" data-t="endK"></p>
+    <h2 class="rv" data-t="endT"></h2>
+    <p class="lead rv" data-t="endP"></p>
+    <div class="ends" style="margin-top:48px">
+      <div class="card end rv"><div class="glow"></div><img class="obj icon" src="/about/icon-classic.png" alt="" /><h3 data-t="e1T"></h3><p data-t="e1P"></p><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13zM13.78 4.95c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-3 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.02-1.44z"/></svg><span data-t="getIos"></span></a></div>
+      <div class="card end rv d1"><img class="obj" src="/about/obj/plane-v2.webp" alt="" /><h3 data-t="e2T"></h3><p data-t="e2P"></p><a class="btn lg ghost" href="https://t.me/wishpool_bot/app"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.8 19c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 12.9 1.5 11.4c-1-.3-1-1 .2-1.5l19-7.3c.9-.3 1.6.2 1.2 1.7z"/></svg><span data-t="openTg"></span></a></div>
     </div>
   </section>
 </main>
 
-<nav class="guides" style="position:relative;z-index:2;text-align:center;font-size:13px;padding:0 16px 16px;opacity:.85"><a href="/uk/wishlist">Вішлист</a> · <a href="/uk/secret-santa">Таємний Санта</a> · <a href="/ru/wishlist">Вишлист</a> · <a href="/ru/secret-santa">Тайный Санта</a> · <a href="/en/wishlist">Wishlist app</a> · <a href="/en/secret-santa">Secret Santa</a> · <a href="/en/best-wishlist-apps">Best wishlist apps</a></nav>
-<footer><span>© Wishpool</span><a href="https://t.me/charlot4k_ui" data-t="channel"></a></footer>
-
+<footer>
+  <div class="fin">
+    <div class="fcol">
+      <a class="logo" href="#top"><img class="st" src="/about/star.png" alt="" /><img class="wm" src="/about/wordmark.svg" alt="Wishpool" /></a>
+      <p data-t="fAbout"></p>
+    </div>
+    <div class="fcol">
+      <h4>Українською</h4>
+      <a href="/uk/wishlist">Як зробити вішлист</a>
+      <a href="/uk/secret-santa">Таємний Санта онлайн</a>
+      <a href="/uk/birthday-wishlist">Вішлист на день народження</a>
+      <a href="/uk/wedding-wishlist">Вішлист на весілля</a>
+      <a href="/uk/kids-wishlist">Вішлист для дитини</a>
+    </div>
+    <div class="fcol">
+      <h4>Русский</h4>
+      <a href="/ru/wishlist">Как сделать вишлист</a>
+      <a href="/ru/secret-santa">Тайный Санта онлайн</a>
+      <a href="/ru/birthday-wishlist">Вишлист на день рождения</a>
+      <a href="/ru/wedding-wishlist">Вишлист на свадьбу</a>
+      <a href="/ru/kids-wishlist">Вишлист для ребёнка</a>
+    </div>
+    <div class="fcol">
+      <h4>English</h4>
+      <a href="/en/wishlist">How to make a wishlist</a>
+      <a href="/en/secret-santa">Secret Santa online</a>
+      <a href="/en/birthday-wishlist">Birthday wishlist</a>
+      <a href="/en/wedding-wishlist">Wedding wishlist</a>
+      <a href="/en/kids-wishlist">Kids wishlist</a>
+      <a href="/en/best-wishlist-apps">Best wishlist apps</a>
+    </div>
+  </div>
+  <div class="fbot">
+    <span>&copy; Wishpool</span>
+    <span class="row" style="display:flex;gap:16px;flex-wrap:wrap">
+      <a href="/privacy" data-t="fPriv"></a>
+      <a href="/terms" data-t="fTerms"></a>
+      <a href="/support" data-t="fSupport"></a>
+      <a href="https://t.me/charlot4k_ui" data-t="channel"></a>
+    </span>
+  </div>
+</footer>
 <script>
 const T = {
   uk: {
-    nHow: "Як це працює", nRooms: "Кімнати", nFeats: "Можливості", open: "Відкрити", openTg: "Відкрити в Telegram", get: "Завантажити", getIos: "Завантажити в App Store", orTg: "або відкрити в Telegram",
+    nHow: "Як працює", nLook: "Екрани", nRooms: "Кімнати", nFeats: "Можливості",
+    get: "Завантажити", getIos: "Завантажити в App Store", orTg: "або відкрити в Telegram", openTg: "Відкрити в Telegram",
     title: "Місце для бажань, подарунків і сюрпризів",
-    c1: "Додавай бажання за посиланням або просто надішли його боту", c1b: "Додати бажання",
-    c2: "Навушники", c3: "Аромасвічка", c3b: "Хтось уже дарує", c4: "Друзі", c4s: "3 учасники", c4c: "через 12 днів",
-    hint: "Перетягни в папку", sub: "Вішлисти для друзів, пари та днів народження",
-    count: n => `У папці: ${n}`, badge: "WISHPOOL • ВІШЛИСТИ • ПОДАРУНКИ • СЮРПРИЗИ • ",
+    sub: "Вішлисти для друзів, пари та днів народження",
+    hint: "Перетягни в папку",
     howK: "Як це працює", howT: "Додай. Поділись. Даруй.",
-    d1T: "Встав посилання", d1P: "Фото і ціна підтягнуться самі",
-    d2T: "Обери подарунок", d2P: "Іменинник не дізнається",
     s1T: "Додай бажання", s1P: "Встав посилання з магазину, і фото з ціною підтягнуться самі. Або просто надішли посилання боту.",
     s2T: "Поділись у кімнаті", s2P: "Обери, які бажання бачить кожна кімната: друзі, пара чи день народження.",
     s3T: "Даруйте потай", s3P: "Друзі позначають, що дарують, і подарунки не повторюються. А власник бажання нічого не бачить.",
+    lookK: "Екрани", lookT: "Ось як це виглядає", lookP: "Темний застосунок, великі картки і стікери замість емодзі. Це справжні екрани, не малюнки.",
+    l1T: "Твої бажання", l1P: "Усі бажання в одному місці: фото, ціна і позначка, хто їх бачить.",
+    l2T: "Кімната з друзями", l2P: "Списки друзів поруч. Позначив «Беру», і решта бачить, що подарунок зайнятий.",
     roomsK: "Кімнати", roomsT: "Одні бажання, різні люди",
     r1T: "Друзі", r1P: "Для компанії. Обирайте подарунки одне одному або скидайтеся разом.",
     r2T: "Пара", r2P: "Тільки для двох. Бачите вішлисти одне одного й обираєте потай.",
     r3T: "День народження", r3P: "Подарунки для одного іменинника. Для себе або сюрпризом для друга.",
+    r4T: "Таємний Санта", r4P: "Жеребкування в один тап. Кожен бачить тільки свою людину.",
     featK: "Можливості", featT: "Все, щоб подарунок був влучним",
     f1T: "Скинутися разом", f1P: "На дорогий подарунок можна зібратися компанією.",
     f2T: "Нагадування", f2P: "Бот нагадає друзям про твій день народження за тиждень і за день.",
@@ -317,26 +462,40 @@ const T = {
     f4T: "Запрошення", f4P: "Одне посилання, і друзі вже у твоїй кімнаті.",
     f5T: "Коментар", f5P: "Розмір, колір чи «будь-який з цих двох». Щоб не гадати.",
     f6T: "Ціна від і до", f6P: "Вкажи точну ціну або діапазон, який тобі ок.",
-    finT: "Наступний подарунок буде влучним", finP: "Збери вішлист за хвилину і поділись із тими, хто тебе знає.",
+    premT: "Якщо хочеться, щоб було красиво",
+    premP: "Кімнати, друзі, бронь подарунків і Таємний Санта безкоштовні й такими лишаться. Premium про вигляд.",
+    premBtn: "Відкрити в App Store",
+    premNote: "Перший тиждень безкоштовно на річній підписці. Ціну для своєї країни видно в застосунку.",
+    p1: "Папки зі шкіри, хутра, вельвету і ще десятка матеріалів",
+    p2: "Своє фото на обкладинці кімнати",
+    p3: "Кольори застосунку",
+    p4: "Іконка «Сяйво» на домашньому екрані",
+    p5: "Преміум-стікери",
+    endK: "З чого почати", endT: "Два способи відкрити Wishpool", endP: "На iPhone це застосунок, у Telegram те саме просто в чаті.",
+    e1T: "iPhone", e1P: "Застосунок з App Store, зі сповіщеннями і нагадуваннями про дні народження.",
+    e2T: "Telegram", e2P: "Відкривається просто в месенджері, встановлювати нічого не треба.",
+    fAbout: "Вішлисти й подарунки для друзів, пари та днів народження.",
+    fPriv: "Приватність", fTerms: "Правила", fSupport: "Підтримка",
     channel: "Telegram-канал авторки", short: "Укр",
   },
   ru: {
-    nHow: "Как это работает", nRooms: "Комнаты", nFeats: "Возможности", open: "Открыть", openTg: "Открыть в Telegram", get: "Скачать", getIos: "Скачать в App Store", orTg: "или открыть в Telegram",
+    nHow: "Как работает", nLook: "Экраны", nRooms: "Комнаты", nFeats: "Возможности",
+    get: "Скачать", getIos: "Скачать в App Store", orTg: "или открыть в Telegram", openTg: "Открыть в Telegram",
     title: "Место для желаний, подарков и сюрпризов",
-    c1: "Добавляй желания по ссылке или просто пришли её боту", c1b: "Добавить желание",
-    c2: "Наушники", c3: "Аромасвеча", c3b: "Кто-то уже дарит", c4: "Друзья", c4s: "3 участника", c4c: "через 12 дней",
-    hint: "Перетащи в папку", sub: "Вишлисты для друзей, пары и дней рождения",
-    count: n => `В папке: ${n}`, badge: "WISHPOOL • ВИШЛИСТЫ • ПОДАРКИ • СЮРПРИЗЫ • ",
+    sub: "Вишлисты для друзей, пары и дней рождения",
+    hint: "Перетащи в папку",
     howK: "Как это работает", howT: "Добавь. Поделись. Дари.",
-    d1T: "Вставь ссылку", d1P: "Фото и цена подтянутся сами",
-    d2T: "Выбери подарок", d2P: "Именинник не узнает",
     s1T: "Добавь желание", s1P: "Вставь ссылку из магазина, и фото с ценой подтянутся сами. Или просто пришли ссылку боту.",
     s2T: "Поделись в комнате", s2P: "Выбери, какие желания видит каждая комната: друзья, пара или день рождения.",
     s3T: "Дарите втайне", s3P: "Друзья отмечают, что дарят, и подарки не повторяются. А владелец желания ничего не видит.",
+    lookK: "Экраны", lookT: "Вот как это выглядит", lookP: "Тёмное приложение, крупные карточки и стикеры вместо эмодзи. Это настоящие экраны, не рисунки.",
+    l1T: "Твои желания", l1P: "Все желания в одном месте: фото, цена и пометка, кто их видит.",
+    l2T: "Комната с друзьями", l2P: "Списки друзей рядом. Отметил «Беру», и остальные видят, что подарок занят.",
     roomsK: "Комнаты", roomsT: "Одни желания, разные люди",
     r1T: "Друзья", r1P: "Для компании. Выбирайте подарки друг другу или скидывайтесь вместе.",
     r2T: "Пара", r2P: "Только для двоих. Видите вишлисты друг друга и выбираете втайне.",
     r3T: "День рождения", r3P: "Подарки для одного именинника. Для себя или сюрпризом для друга.",
+    r4T: "Тайный Санта", r4P: "Жеребьёвка в один тап. Каждый видит только своего человека.",
     featK: "Возможности", featT: "Всё, чтобы подарок попал в точку",
     f1T: "Скинуться вместе", f1P: "На дорогой подарок можно собраться компанией.",
     f2T: "Напоминания", f2P: "Бот напомнит друзьям о твоём дне рождения за неделю и за день.",
@@ -344,35 +503,62 @@ const T = {
     f4T: "Приглашения", f4P: "Одна ссылка, и друзья уже в твоей комнате.",
     f5T: "Комментарий", f5P: "Размер, цвет или «любой из этих двух». Чтобы не гадать.",
     f6T: "Цена от и до", f6P: "Укажи точную цену или диапазон, который тебе ок.",
-    finT: "Следующий подарок попадёт в точку", finP: "Собери вишлист за минуту и поделись с теми, кто тебя знает.",
+    premT: "Если хочется, чтобы было красиво",
+    premP: "Комнаты, друзья, бронь подарков и Тайный Санта бесплатны и останутся такими. Premium про внешний вид.",
+    premBtn: "Открыть в App Store",
+    premNote: "Первая неделя бесплатно на годовой подписке. Цену для своей страны видно в приложении.",
+    p1: "Папки из кожи, меха, вельвета и ещё десятка материалов",
+    p2: "Своё фото на обложке комнаты",
+    p3: "Цвета приложения",
+    p4: "Иконка «Сияние» на домашнем экране",
+    p5: "Премиум-стикеры",
+    endK: "С чего начать", endT: "Два способа открыть Wishpool", endP: "На iPhone это приложение, в Telegram то же самое прямо в чате.",
+    e1T: "iPhone", e1P: "Приложение из App Store, с уведомлениями и напоминаниями о днях рождения.",
+    e2T: "Telegram", e2P: "Открывается прямо в мессенджере, ставить ничего не нужно.",
+    fAbout: "Вишлисты и подарки для друзей, пары и дней рождения.",
+    fPriv: "Приватность", fTerms: "Правила", fSupport: "Поддержка",
     channel: "Telegram-канал автора", short: "Рус",
   },
   en: {
-    nHow: "How it works", nRooms: "Rooms", nFeats: "Features", open: "Open", openTg: "Open in Telegram", get: "Download", getIos: "Download on the App Store", orTg: "or open in Telegram",
+    nHow: "How it works", nLook: "Screens", nRooms: "Rooms", nFeats: "Features",
+    get: "Download", getIos: "Download on the App Store", orTg: "or open in Telegram", openTg: "Open in Telegram",
     title: "A place for wishes, gifts and surprises",
-    c1: "Add wishes with a link, or just send it to the bot", c1b: "Add a wish",
-    c2: "Headphones", c3: "Scented candle", c3b: "Someone's on it", c4: "Friends", c4s: "3 members", c4c: "in 12 days",
-    hint: "Drag into the folder", sub: "Wishlists for friends, couples and birthdays",
-    count: n => `In the folder: ${n}`, badge: "WISHPOOL • WISHLISTS • GIFTS • SURPRISES • ",
+    sub: "Wishlists for friends, couples and birthdays",
+    hint: "Drag into the folder",
     howK: "How it works", howT: "Add. Share. Gift.",
-    d1T: "Paste a link", d1P: "Photo and price fill in",
-    d2T: "Pick a gift", d2P: "They will never know",
     s1T: "Add a wish", s1P: "Paste a shop link and the photo and price fill in. Or just send the link to the bot.",
     s2T: "Share it in a room", s2P: "Pick which wishes each room sees: friends, your partner or a birthday.",
     s3T: "Gift in secret", s3P: "Friends mark what they give, so nothing doubles up. The wish owner sees none of it.",
+    lookK: "Screens", lookT: "Here is how it looks", lookP: "A dark app, big cards and stickers instead of emoji. These are real screens, not drawings.",
+    l1T: "Your wishes", l1P: "Every wish in one place: photo, price and who gets to see it.",
+    l2T: "A room with friends", l2P: "Your friends' lists side by side. Tap \u00abI'll get it\u00bb and the others see the gift is taken.",
     roomsK: "Rooms", roomsT: "One wishlist, different people",
     r1T: "Friends", r1P: "For a group. Pick gifts for each other or chip in together.",
     r2T: "Couple", r2P: "Just the two of you. See each other's wishlists and pick in secret.",
     r3T: "Birthday", r3P: "Gifts for one birthday person. For yourself or as a surprise.",
+    r4T: "Secret Santa", r4P: "A draw in one tap. Everyone sees only their own person.",
     featK: "Features", featT: "Everything for the right gift",
     f1T: "Chip in together", f1P: "Team up with friends for a bigger present.",
     f2T: "Reminders", f2P: "The bot reminds your friends about your birthday a week and a day before.",
     f3T: "I got it", f3P: "Got the gift? The wish leaves your rooms and moves to the Gifted archive.",
     f4T: "Invites", f4P: "One link and your friends are in your room.",
-    f5T: "Notes", f5P: "Size, colour or \"either of these two\". No guessing.",
+    f5T: "Notes", f5P: "Size, colour or \u00abeither of these two\u00bb. No guessing.",
     f6T: "Price range", f6P: "Set an exact price or a range you're happy with.",
-    finT: "Your next gift will be spot on", finP: "Make a wishlist in a minute and share it with the people who know you.",
-    channel: "Author's Telegram channel", short: "Eng",
+    premT: "If you want it to look special",
+    premP: "Rooms, friends, gift reservations and Secret Santa are free and will stay free. Premium is about the looks.",
+    premBtn: "Open in the App Store",
+    premNote: "The first week is free on the yearly plan. Your country's price is shown in the app.",
+    p1: "Folders in leather, fur, corduroy and a dozen more materials",
+    p2: "Your own photo on a room cover",
+    p3: "App colours",
+    p4: "The Glow icon on your home screen",
+    p5: "Premium stickers",
+    endK: "Where to start", endT: "Two ways into Wishpool", endP: "On iPhone it is an app, in Telegram it is the same thing right in the chat.",
+    e1T: "iPhone", e1P: "The App Store app, with notifications and birthday reminders.",
+    e2T: "Telegram", e2P: "Opens right in the messenger, nothing to install.",
+    fAbout: "Wishlists and gifts for friends, couples and birthdays.",
+    fPriv: "Privacy", fTerms: "Terms", fSupport: "Support",
+    channel: "The author's Telegram channel", short: "Eng",
   },
 };
 
@@ -404,13 +590,6 @@ function apply() {
   });
   document.getElementById("langCur").textContent = L.short;
   document.querySelectorAll(".menu button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
-  // demo videos in the page's language
-  document.querySelectorAll("video[data-v]").forEach(v => {
-    const src = `/about/demo/${v.dataset.v}_${lang}.mp4`;
-    if (v.getAttribute("src") === src) return;
-    v.poster = `/about/demo/${v.dataset.v}_${lang}.jpg`; v.src = src;
-    v.play && v.play().catch(() => {});
-  });
 }
 const langBox = document.getElementById("lang");
 document.getElementById("langBtn").onclick = e => { e.stopPropagation(); langBox.classList.toggle("open"); };
@@ -420,14 +599,11 @@ document.querySelectorAll(".menu button").forEach(b => b.onclick = () => {
 });
 
 // scroll: progress line in the header, the badge spins as the page moves
-const dim = document.getElementById("dim"), prog = document.getElementById("prog"), spin = document.getElementById("badgeSpin");
+const prog = document.getElementById("prog"), spin = document.getElementById("badgeSpin");
 const onScroll = () => {
   const h = document.documentElement.scrollHeight - innerHeight;
   prog.style.transform = `scaleX(${h > 0 ? Math.min(1, scrollY / h) : 0})`;
   spin.style.transform = `rotate(${scrollY * 0.25}deg)`;
-  // light only on the first screen, then the pool gets deeper towards the bottom
-  const d = h > innerHeight * .3 ? (scrollY - innerHeight * .3) / (h - innerHeight * .3) : 0;
-  dim.style.opacity = (Math.max(0, Math.min(1, d)) * .72).toFixed(3);
 };
 addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
@@ -447,30 +623,29 @@ function folderPath(w, h, onlyTop) {
   const ph = document.getElementById("fph"), fr = document.getElementById("ffr");
   ph.style.clipPath = ph.style.webkitClipPath = cut;
   fr.style.clipPath = fr.style.webkitClipPath = `path('${full}')`;
-  ph.insertAdjacentHTML("beforeend", `<svg width="280" height="250"><defs><filter id="hfs" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="hfc"><rect x="18" y="0" width="244" height="250"/></clipPath></defs><g clip-path="url(#hfc)"><path d="${folderPath(280, 250, true)}" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="12" filter="url(#hfs)"/></g></svg>`);
+  ph.insertAdjacentHTML("beforeend", `<svg width="280" height="250"><defs><filter id="hfs" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="5"/></filter><clipPath id="hfc"><rect x="18" y="0" width="244" height="250"/></clipPath></defs><g clip-path="url(#hfc)"><path d="${folderPath(280, 250, true)}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="12" filter="url(#hfs)"/></g></svg>`);
 }
 const rgba = (hex, a) => { const n = parseInt(hex.slice(1), 16); return `rgba(${n >> 16},${(n >> 8) & 255},${n & 255},${a})`; };
 const SPOTS = [{ l: 33, t: 2, r: 0, z: 2 }, { l: 9, t: 16, r: -10, z: 1 }, { l: 57, t: 12, r: 9, z: 1 }];
 const AVS = [["#7B61FF", "Я"], ["#FF9F0A", "А"], ["#34C759", "Б"]];
 document.querySelectorAll(".room").forEach((r, i) => {
-  const t = r.dataset.tint, W = 190, H = 170, full = folderPath(W, H);
+  const t = r.dataset.tint, W = 180, H = 162, full = folderPath(W, H);
   const cut = `path(evenodd, 'M -60 -60 H ${W + 60} V ${H + 60} H -60 Z ${full}')`;
   const photos = r.dataset.photos.split(" ").map((s, k) => { const p = SPOTS[k];
-    return `<i style="left:${p.l}%;top:${p.t}%;z-index:${p.z};transform:rotate(${p.r}deg);background:#232326"><img src="/stickers/${s}.webp" alt="" /></i>`; }).join("");
+    return `<i style="left:${p.l}%;top:${p.t}%;z-index:${p.z};transform:rotate(${p.r}deg);background:#252B36"><img src="/stickers/${s}.webp" alt="" /></i>`; }).join("");
   const avs = AVS.slice(0, +r.dataset.people).map(([c, l]) => `<b style="background:${c}">${l}</b>`).join("");
-  r.querySelector(".mini").innerHTML = `<div class="back" style="background:${rgba(t, .32)}"></div>
+  r.querySelector(".mini").innerHTML = `<div class="back" style="background:${rgba(t, .34)}"></div>
     <div class="ph" style="clip-path:${cut};-webkit-clip-path:${cut}">${photos}
-      <svg width="${W}" height="${H}"><defs><filter id="fs${i}" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="fc${i}"><rect x="${Math.round(W * .04) + 6}" y="0" width="${Math.round(W * .92) - 12}" height="${H}"/></clipPath></defs><g clip-path="url(#fc${i})"><path d="${folderPath(W, H, true)}" fill="none" stroke="rgba(0,0,0,.4)" stroke-width="10" filter="url(#fs${i})"/></g></svg></div>
-    <div class="fr" style="clip-path:path('${full}');-webkit-clip-path:path('${full}');background:linear-gradient(180deg,${rgba(t, .42)} 0%,${rgba(t, .26)} 100%)"></div>
+      <svg width="${W}" height="${H}"><defs><filter id="fs${i}" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4"/></filter><clipPath id="fc${i}"><rect x="${Math.round(W * .04) + 6}" y="0" width="${Math.round(W * .92) - 12}" height="${H}"/></clipPath></defs><g clip-path="url(#fc${i})"><path d="${folderPath(W, H, true)}" fill="none" stroke="rgba(0,0,0,.45)" stroke-width="10" filter="url(#fs${i})"/></g></svg></div>
+    <div class="fr" style="clip-path:path('${full}');-webkit-clip-path:path('${full}');background:linear-gradient(180deg,${rgba(t, .46)} 0%,${rgba(t, .28)} 100%)"></div>
     <img class="st" src="/stickers/${r.dataset.stk}.webp" alt="" /><div class="avs">${avs}</div>`;
 });
-
 
 // drag stickers into the folder (mouse or finger)
 const stage = document.getElementById("stage"), folder = document.getElementById("folder"), lb = document.getElementById("lb"), lf = document.getElementById("lf");
 const STK = [
-  { s: "kitty", x: 14, y: 8, d: 0 }, { s: "cake", x: 74, y: 4, d: -1.2 },
-  { s: "gift", x: 8, y: 66, d: -2.4 }, { s: "uno", x: 80, y: 66, d: -3.1 },
+  { s: "lipstick", x: 14, y: 8, d: 0 }, { s: "cake", x: 74, y: 4, d: -1.2 },
+  { s: "gift", x: 8, y: 66, d: -2.4 }, { s: "matcha", x: 80, y: 66, d: -3.1 },
 ];
 // where dropped stickers land on the folder front (folder px, 280x250)
 const SLOT = [{ x: 92, y: 150, r: -10 }, { x: 190, y: 148, r: 9 }, { x: 140, y: 196, r: 4 }, { x: 222, y: 200, r: -7 }];

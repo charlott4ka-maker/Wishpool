@@ -62,6 +62,9 @@ export function createPgStore(q) {
       await q(`CREATE TABLE IF NOT EXISTS premium_grants(user_id text primary key, until bigint, note text, created_at bigint)`);
       await q(`CREATE TABLE IF NOT EXISTS sub_events(id text primary key, at bigint, user_id text, type text, product text, period text, price double precision, env text, conversion boolean, expires bigint)`);
       await q(`CREATE INDEX IF NOT EXISTS sub_events_at ON sub_events(at)`);
+      // what the store kept on that purchase (0..1 each), as RevenueCat sent it
+      await q(`ALTER TABLE sub_events ADD COLUMN IF NOT EXISTS commission double precision`);
+      await q(`ALTER TABLE sub_events ADD COLUMN IF NOT EXISTS tax double precision`);
       await q(`CREATE TABLE IF NOT EXISTS broadcast_sent(campaign text, user_id text, at bigint, PRIMARY KEY(campaign, user_id))`);
       // support: a chat per person (server/support.js)
       await q(`CREATE TABLE IF NOT EXISTS support_msgs(id text primary key, user_id text, author text, text text, at bigint)`);
@@ -79,10 +82,10 @@ export function createPgStore(q) {
     async tgUsersAfter(after, limit) { const { rows } = await q(`SELECT id, lang FROM users WHERE id ~ '^[0-9]+$' AND id > $1 ORDER BY id LIMIT $2`, [after, limit]); return rows; },
     async tgUserCount() { const { rows } = await q(`SELECT count(*)::int AS n FROM users WHERE id ~ '^[0-9]+$'`); return rows[0].n; },
     async broadcastMark(campaign, userId) { const { rows } = await q(`INSERT INTO broadcast_sent(campaign,user_id,at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING user_id`, [campaign, userId, Date.now()]); return rows.length > 0; },
-    async addSubEvent(e) { const { rows } = await q(`INSERT INTO sub_events(id,at,user_id,type,product,period,price,env,conversion,expires) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10) ON CONFLICT(id) DO NOTHING RETURNING id`, [e.id, e.at, e.userId, e.type, e.product, e.period, e.price, e.env, e.conversion, e.expires]); return rows.length > 0; },
+    async addSubEvent(e) { const { rows } = await q(`INSERT INTO sub_events(id,at,user_id,type,product,period,price,env,conversion,expires,commission,tax) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT(id) DO NOTHING RETURNING id`, [e.id, e.at, e.userId, e.type, e.product, e.period, e.price, e.env, e.conversion, e.expires, e.commission == null ? null : e.commission, e.tax == null ? null : e.tax]); return rows.length > 0; },
     async subEvents(since) {
       const { rows } = await q(`SELECT * FROM sub_events WHERE at>=$1 ORDER BY at`, [since]);
-      return rows.map(r => ({ id: r.id, at: Number(r.at), userId: r.user_id, type: r.type, product: r.product, period: r.period, price: Number(r.price) || 0, env: r.env, conversion: !!r.conversion, expires: r.expires == null ? null : Number(r.expires) }));
+      return rows.map(r => ({ id: r.id, at: Number(r.at), userId: r.user_id, type: r.type, product: r.product, period: r.period, price: Number(r.price) || 0, env: r.env, conversion: !!r.conversion, expires: r.expires == null ? null : Number(r.expires), commission: r.commission == null ? null : Number(r.commission), tax: r.tax == null ? null : Number(r.tax) }));
     },
     // the admin page's funnel: of the people who came since `since`, how many got how far
     async funnel(since) {
@@ -95,6 +98,31 @@ export function createPgStore(q) {
         FROM users u WHERE u.id <> 'admin-panel' AND COALESCE(u.first_seen,0) >= $1`, [since]);
       const r = rows[0];
       return Object.fromEntries(["n", "wish", "room", "friends", "gift", "week"].map(k => [k, Number(r[k]) || 0]));
+    },
+    // how many of the people who came in the period came back on day 1 / 7 / 30,
+    // which platform they came from, and how far they get towards paying
+    async growth(since, now) {
+      const D = 86400000;
+      const one = async (sql, p = []) => Number((await q(sql, p)).rows[0].n) || 0;
+      // a cohort can only be measured once it is old enough: someone who arrived
+      // yesterday cannot have come back on day 7 yet
+      const back = async (d) => {
+        const cut = now - d * D;
+        const base = await one(`SELECT count(*) n FROM users u WHERE u.id <> 'admin-panel' AND COALESCE(u.first_seen,0) >= $1 AND u.first_seen <= $2`, [since, cut]);
+        const came = await one(`SELECT count(*) n FROM users u WHERE u.id <> 'admin-panel' AND COALESCE(u.first_seen,0) >= $1 AND u.first_seen <= $2
+          AND EXISTS(SELECT 1 FROM events e WHERE e.user_id = u.id AND e.at >= u.first_seen + ${d * D})`, [since, cut]);
+        return { day: d, of: base, back: came };
+      };
+      const [d1, d7, d30, ios, tg, pwOpen, pwTap, bought] = await Promise.all([
+        back(1), back(7), back(30),
+        // the iPhone app signs in (Apple ID or e-mail); everyone else is Telegram
+        one(`SELECT count(*) n FROM users u WHERE u.id <> 'admin-panel' AND COALESCE(u.first_seen,0) >= $1 AND EXISTS(SELECT 1 FROM identities i WHERE i.user_id = u.id)`, [since]),
+        one(`SELECT count(*) n FROM users u WHERE u.id <> 'admin-panel' AND COALESCE(u.first_seen,0) >= $1 AND NOT EXISTS(SELECT 1 FROM identities i WHERE i.user_id = u.id)`, [since]),
+        one(`SELECT count(DISTINCT user_id) n FROM events WHERE (name LIKE 'paywall\\_open%' OR name = 'paywall_onboarding') AND at >= $1`, [since]),
+        one(`SELECT count(DISTINCT user_id) n FROM events WHERE name LIKE 'paywall\\_buy\\_%' AND at >= $1`, [since]),
+        one(`SELECT count(DISTINCT user_id) n FROM sub_events WHERE env = 'prod' AND type = 'INITIAL_PURCHASE' AND at >= $1`, [since]),
+      ]);
+      return { retention: [d1, d7, d30], platform: { ios, tg }, paywall: { open: pwOpen, tap: pwTap, bought } };
     },
     // what people pick: stickers, folders, colours (made since `since`), app colour and icon (events)
     async popular(since) {
