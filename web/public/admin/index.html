@@ -170,6 +170,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
           <button data-tab="strings">Тексты</button>
           <button data-tab="stickers">Стикеры</button>
           <button data-tab="folders">Папки</button>
+          <button data-tab="brands">Добірки</button>
           <button data-tab="news">Уведомления</button>
           <button data-tab="premium">Premium</button>
           <button data-tab="flags">Флаги</button>
@@ -222,6 +223,13 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
         <h2 style="margin-top:0">Кастомные папки</h2>
         <p class="hint">Перетащи папку, чтобы поменять порядок в приложении (первые девять видны в превью без премиума). Нажми на папку, чтобы скрыть её из выбора или вернуть. Комнаты со скрытой папкой продолжат её показывать.</p>
         <div class="fld" id="folderGrid" style="margin-top:12px"></div>
+      </div>
+
+      <div class="block hidden" data-pane="brands">
+        <h2 style="margin-top:0">Добірки</h2>
+        <p class="hint">Бренды на вкладке «Добірки»: лента подборок, товары, плашка на «Желаниях», бесплатный пак стикеров и папки бренда. Бренд-черновик видят только админы и телефон справа, так его можно показать бренду до договора. Вкладка появляется в приложении, когда есть хотя бы один включённый бренд с подборками и товарами.</p>
+        <div class="row" id="brandTools" style="margin-top:12px"><button class="btn2 sm" id="addBrand">+ Бренд</button><button class="btn2 ghost sm" id="seedBrands">Загрузить демо-бренды</button></div>
+        <div id="brandList"></div>
       </div>
 
       <div class="block hidden" data-pane="news">

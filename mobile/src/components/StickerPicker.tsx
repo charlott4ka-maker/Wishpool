@@ -11,6 +11,7 @@ import { View } from "react-native";
 
 import { useT } from "../i18n";
 import { useRemoteConfig } from "../lib/remoteConfig";
+import { useBrands } from "../lib/brands";
 import { haptic } from "../lib/haptics";
 import { orderedNames, orderedPacks, PREMIUM_ENABLED, stickerId } from "../subscription/featureFlags";
 import type { StickerName } from "./stickerAssets";
@@ -30,6 +31,7 @@ export function useStickerSections(only?: string): { sections: StickerSection[] 
   const { isPremium } = useSubscription();
   // the admin page can hide stickers from the picker and add new ones to the first pack
   const { stickers } = useRemoteConfig();
+  const brands = useBrands();
   const [recent, setRecent] = useState<string[]>([]);
   useEffect(() => {
     AsyncStorage.getItem(RECENT_KEY)
@@ -48,6 +50,10 @@ export function useStickerSections(only?: string): { sections: StickerSection[] 
       locked: !!p.isPremiumOnly && !isPremium,
       names: orderedNames([...(p.stickers as string[]), ...(p.id === "classic" ? extra : [])].filter((n, k, a) => !hidden.has(n) && a.indexOf(n) === k), stickers.order?.[p.id]),
     }));
+  // brands' free packs («Добірки») after the free packs, before the Premium ones
+  const bp: StickerSection[] = brands.filter((b) => b.stickers?.length).map((b) => ({ id: "brand_" + b.id, title: b.name, premium: false, locked: false, names: b.stickers }));
+  const fp = packs.findIndex((p) => p.premium);
+  packs.splice(fp < 0 ? packs.length : fp, 0, ...bp);
   // only stickers you can still put on (a hidden or locked one drops out of Recent)
   const shown = recent.map((e) => e.slice(4)).filter((n) => packs.some((p) => p.names.includes(n) && !p.locked));
   const sections = shown.length ? [{ id: "recent", title: t("stickersRecent"), premium: false, locked: false, names: shown }, ...packs] : packs;

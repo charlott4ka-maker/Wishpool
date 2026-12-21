@@ -1,5 +1,6 @@
 import { putObject, storageOn } from "./storage.js";
 import { FOLDER_SKINS } from "./util.js";
+import { cleanBrands, activeBrands } from "./brands.js";
 
 // What the admin page (web/public/admin) changes without a new app build:
 //   strings   text overrides by string key: { key: { uk, ru, en } }
@@ -124,8 +125,8 @@ export function cleanFlags(v) {
   return out;
 }
 
-const CLEAN = { flags: cleanFlags, strings: cleanStrings, banners: cleanBanners, stickers: cleanStickers, folders: cleanFolders, season: cleanSeason, news: cleanNews };
-const EMPTY = { flags: {}, strings: {}, banners: [], stickers: { hidden: [], extra: [] }, folders: { order: [], hidden: [] }, season: { newYear: true, santaScreens: "both" }, news: [] };
+const CLEAN = { flags: cleanFlags, strings: cleanStrings, banners: cleanBanners, stickers: cleanStickers, folders: cleanFolders, season: cleanSeason, news: cleanNews, brands: cleanBrands };
+const EMPTY = { flags: {}, strings: {}, banners: [], stickers: { hidden: [], extra: [] }, folders: { order: [], hidden: [] }, season: { newYear: true, santaScreens: "both" }, news: [], brands: [] };
 
 /** GET /api/config: what the app reads on start (only active banners). */
 export function publicConfigRoute(store) {
@@ -133,7 +134,7 @@ export function publicConfigRoute(store) {
     try {
       const c = { ...EMPTY, ...(await store.getConfig()) };
       res.set("Cache-Control", "public, max-age=60, s-maxage=60, stale-while-revalidate=300");
-      res.json({ strings: c.strings, banners: c.banners.filter(b => b.active && inWindow(b)), stickers: c.stickers, folders: c.folders, season: cleanSeason(c.season), flags: c.flags || {}, news: (c.news || []).filter(n => n.active && inWindow({ from: n.date, until: n.until })) });
+      res.json({ strings: c.strings, banners: c.banners.filter(b => b.active && inWindow(b)), stickers: c.stickers, folders: c.folders, season: cleanSeason(c.season), flags: c.flags || {}, news: (c.news || []).filter(n => n.active && inWindow({ from: n.date, until: n.until })), brands: activeBrands(c.brands) });
     } catch (e) { next(e); }
   };
 }

@@ -1,0 +1,1027 @@
+[
+ {
+  "id": "orner",
+  "active": false,
+  "name": "ORNER",
+  "logo": "/brands/orner/logo.svg",
+  "accent": "#5A4FCF",
+  "accentLight": "#A79FFF",
+  "site": "https://orner.com.ua/ua/",
+  "currency": "₴",
+  "banner": {
+   "on": true,
+   "text": {
+    "uk": "Добірка від ORNER! Подивись ідеї подарунків з котиками",
+    "ru": "Подборка от ORNER! Посмотри идеи подарков с котиками",
+    "en": "A collection from ORNER! See gift ideas with cats"
+   },
+   "sticker": "orner_mug"
+  },
+  "categories": [
+   {
+    "id": "cats",
+    "kicker": {
+     "uk": "Котики",
+     "ru": "Котики",
+     "en": "Cats"
+    },
+    "title": {
+     "uk": "Котяча добірка",
+     "ru": "Кошачья подборка",
+     "en": "Cat picks"
+    },
+    "color": "#2D2649",
+    "pics": [
+     "/brands/orner/cat_mugs.webp",
+     "/brands/orner/cat_mug2.webp"
+    ],
+    "tags": []
+   },
+   {
+    "id": "games",
+    "kicker": {
+     "uk": "Для компанії",
+     "ru": "Для компании",
+     "en": "For a group"
+    },
+    "title": {
+     "uk": "Настільні ігри",
+     "ru": "Настольные игры",
+     "en": "Board games"
+    },
+    "color": "#1A2E4A",
+    "pics": [
+     "/brands/orner/memobattle.webp"
+    ],
+    "tags": [
+     "friends"
+    ]
+   },
+   {
+    "id": "home",
+    "kicker": {
+     "uk": "Затишок",
+     "ru": "Уют",
+     "en": "Cosy"
+    },
+    "title": {
+     "uk": "Пледи і дім",
+     "ru": "Пледы и дом",
+     "en": "Blankets and home"
+    },
+    "color": "#442C23",
+    "pics": [
+     "/brands/orner/plaid.webp"
+    ],
+    "tags": [
+     "love"
+    ]
+   },
+   {
+    "id": "socks",
+    "kicker": {
+     "uk": "Одяг",
+     "ru": "Одежда",
+     "en": "Clothes"
+    },
+    "title": {
+     "uk": "Яскраві шкарпетки",
+     "ru": "Яркие носки",
+     "en": "Bright socks"
+    },
+    "color": "#193A2D",
+    "pics": [
+     "/brands/orner/socks.webp"
+    ],
+    "tags": [
+     "friends"
+    ]
+   },
+   {
+    "id": "budget",
+    "kicker": {
+     "uk": "Бюджетні",
+     "ru": "Бюджетные",
+     "en": "On a budget"
+    },
+    "title": {
+     "uk": "До 500 ₴",
+     "ru": "До 500 ₴",
+     "en": "Under 500 ₴"
+    },
+    "color": "#442338",
+    "pics": [
+     "/brands/orner/budget.webp"
+    ],
+    "tags": [
+     "friends"
+    ]
+   },
+   {
+    "id": "couple",
+    "kicker": {
+     "uk": "Для пари",
+     "ru": "Для пары",
+     "en": "For couples"
+    },
+    "title": {
+     "uk": "Чекові книжки бажань",
+     "ru": "Чековые книжки желаний",
+     "en": "Wish cheque books"
+    },
+    "color": "#153838",
+    "pics": [
+     "/brands/orner/checkbook.webp"
+    ],
+    "tags": [
+     "love"
+    ]
+   },
+   {
+    "id": "calendar",
+    "kicker": {
+     "uk": "2027",
+     "ru": "2027",
+     "en": "2027"
+    },
+    "title": {
+     "uk": "Календарі на рік",
+     "ru": "Календари на год",
+     "en": "Calendars for the year"
+    },
+    "color": "#1A2E4A",
+    "pics": [
+     "/brands/orner/calendar.webp"
+    ],
+    "tags": []
+   },
+   {
+    "id": "mugs",
+    "kicker": {
+     "uk": "Колегам",
+     "ru": "Коллегам",
+     "en": "For colleagues"
+    },
+    "title": {
+     "uk": "Чашки з характером",
+     "ru": "Чашки с характером",
+     "en": "Mugs with character"
+    },
+    "color": "#2D2649",
+    "pics": [
+     "/brands/orner/mugs_office.webp"
+    ],
+    "tags": [
+     "friends"
+    ]
+   },
+   {
+    "id": "office",
+    "kicker": {
+     "uk": "Колегам",
+     "ru": "Коллегам",
+     "en": "For colleagues"
+    },
+    "title": {
+     "uk": "Офісні котобудні",
+     "ru": "Офисные котобудни",
+     "en": "Office cat days"
+    },
+    "color": "#2D2649",
+    "pics": [
+     "/brands/orner/office_cats.webp"
+    ],
+    "tags": [
+     "friends"
+    ]
+   },
+   {
+    "id": "coffee",
+    "kicker": {
+     "uk": "Кухня",
+     "ru": "Кухня",
+     "en": "Kitchen"
+    },
+    "title": {
+     "uk": "Ранкова кава",
+     "ru": "Утренний кофе",
+     "en": "Morning coffee"
+    },
+    "color": "#1A2E4A",
+    "pics": [
+     "/brands/orner/cat_mug2.webp"
+    ],
+    "tags": [
+     "love"
+    ]
+   },
+   {
+    "id": "choice",
+    "kicker": {
+     "uk": "Кіт радить",
+     "ru": "Кот советует",
+     "en": "The cat suggests"
+    },
+    "title": {
+     "uk": "Вибір ORNER",
+     "ru": "Выбор ORNER",
+     "en": "ORNER picks"
+    },
+    "color": "#442C23",
+    "pics": [
+     "/brands/orner/cat_mugs.webp",
+     "/brands/orner/budget.webp"
+    ],
+    "tags": [
+     "love",
+     "friends"
+    ]
+   },
+   {
+    "id": "party",
+    "kicker": {
+     "uk": "Вечірка",
+     "ru": "Вечеринка",
+     "en": "Party"
+    },
+    "title": {
+     "uk": "Ігри на свято",
+     "ru": "Игры на праздник",
+     "en": "Party games"
+    },
+    "color": "#193A2D",
+    "pics": [
+     "/brands/orner/memobattle.webp"
+    ],
+    "tags": [
+     "friends"
+    ]
+   }
+  ],
+  "products": [
+   {
+    "id": "mug_crown",
+    "cats": [
+     "cats",
+     "mugs",
+     "coffee",
+     "choice",
+     "budget"
+    ],
+    "name": {
+     "uk": "Чашка «Киця в короні»",
+     "ru": "Чашка «Кошка в короне»",
+     "en": "“Cat in a crown” mug"
+    },
+    "desc": {
+     "uk": "Керамічна чашка 400 мл з котиком у короні. Зроблено в Україні.",
+     "ru": "Керамическая чашка 400 мл с котиком в короне. Сделано в Украине.",
+     "en": "A 400 ml ceramic mug with a cat in a crown. Made in Ukraine."
+    },
+    "price": 479,
+    "photo": "/brands/orner/p_mug_crown.jpg",
+    "url": "https://orner.com.ua/ua/product/chashka-kytsia-v-koroni",
+    "sticker": "orner_mug"
+   },
+   {
+    "id": "mug_surprised",
+    "cats": [
+     "cats",
+     "mugs",
+     "coffee",
+     "budget"
+    ],
+    "name": {
+     "uk": "Чашка «Здивований кіт»",
+     "ru": "Чашка «Удивлённый кот»",
+     "en": "“Surprised cat” mug"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 479,
+    "photo": "/brands/orner/p_mug_surprised.jpg",
+    "url": "https://orner.com.ua/ua/",
+    "sticker": "orner_mug2"
+   },
+   {
+    "id": "socks_office",
+    "cats": [
+     "cats",
+     "socks",
+     "office",
+     "budget"
+    ],
+    "name": {
+     "uk": "Шкарпетки «Офісні котобудні»",
+     "ru": "Носки «Офисные котобудни»",
+     "en": "“Office cat days” socks"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 499,
+    "photo": "/brands/orner/p_socks_office.jpg",
+    "url": "https://orner.com.ua/ua/",
+    "sticker": "orner_socks"
+   },
+   {
+    "id": "calendar27",
+    "cats": [
+     "cats",
+     "calendar",
+     "office",
+     "budget"
+    ],
+    "name": {
+     "uk": "Котомемокалендар 2027",
+     "ru": "Котомемокалендарь 2027",
+     "en": "Cat meme calendar 2027"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 474,
+    "photo": "/brands/orner/p_calendar.jpg",
+    "url": "https://orner.com.ua/ua/",
+    "sticker": "orner_calendar"
+   },
+   {
+    "id": "cookies",
+    "cats": [
+     "cats",
+     "party",
+     "budget",
+     "couple",
+     "choice"
+    ],
+    "name": {
+     "uk": "Печиво з передбаченнями",
+     "ru": "Печенье с предсказаниями",
+     "en": "Fortune cookies"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 299,
+    "photo": "/brands/orner/p_cookies.jpg",
+    "url": "https://orner.com.ua/ua/",
+    "sticker": "orner_cookies"
+   },
+   {
+    "id": "plaid",
+    "cats": [
+     "cats",
+     "home",
+     "couple",
+     "choice"
+    ],
+    "name": {
+     "uk": "Плед «Котячий сад»",
+     "ru": "Плед «Кошачий сад»",
+     "en": "“Cat garden” blanket"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 2974,
+    "photo": "/brands/orner/p_plaid.jpg",
+    "url": "https://orner.com.ua/ua/",
+    "sticker": "orner_plaid"
+   }
+  ],
+  "stickers": [
+   "orner_mug",
+   "orner_mug2",
+   "orner_mug3",
+   "orner_socks",
+   "orner_game",
+   "orner_plaid",
+   "orner_cookies",
+   "orner_checks",
+   "orner_calendar",
+   "orner_officecats"
+  ],
+  "skins": [
+   {
+    "id": "floral",
+    "back": "/brands/orner/floral_folder_back.webp",
+    "front": "/brands/orner/floral_folder_front.webp",
+    "tex": "/brands/orner/floral_tex.webp"
+   },
+   {
+    "id": "cats",
+    "back": "/brands/orner/cat_folder_back.webp",
+    "front": "/brands/orner/cat_folder_front.webp",
+    "tex": "/brands/orner/cat_tex.webp"
+   }
+  ],
+  "reportKey": ""
+ },
+ {
+  "id": "noskar",
+  "active": false,
+  "name": "NOSKAR",
+  "logo": "",
+  "accent": "#D93A30",
+  "accentLight": "#FF7A70",
+  "site": "",
+  "currency": "₴",
+  "banner": {
+   "on": true,
+   "text": {
+    "uk": "Добірка від NOSKAR! Подивись ідеї подарунків зі шкарпетками",
+    "ru": "Подборка от NOSKAR! Посмотри идеи подарков с носками",
+    "en": "A collection from NOSKAR! See gift ideas with socks"
+   },
+   "sticker": "gift"
+  },
+  "categories": [
+   {
+    "id": "main",
+    "kicker": {
+     "uk": "NOSKAR",
+     "ru": "NOSKAR",
+     "en": "NOSKAR"
+    },
+    "title": {
+     "uk": "Яскраві шкарпетки",
+     "ru": "Яркие носки",
+     "en": "Bright socks"
+    },
+    "color": "#D93A30",
+    "pics": [
+     "/stickers/gift.webp"
+    ],
+    "tags": []
+   }
+  ],
+  "products": [
+   {
+    "id": "p0",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Шкарпетки «Dracaris»",
+     "ru": "Шкарпетки «Dracaris»",
+     "en": "Шкарпетки «Dracaris»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 230,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p1",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Шкарпетки «Kitten Lavander»",
+     "ru": "Шкарпетки «Kitten Lavander»",
+     "en": "Шкарпетки «Kitten Lavander»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 230,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p2",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Шкарпетки «Mouse & Cheese»",
+     "ru": "Шкарпетки «Mouse & Cheese»",
+     "en": "Шкарпетки «Mouse & Cheese»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 230,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p3",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Шкарпетки «Єноти лимонні»",
+     "ru": "Шкарпетки «Єноти лимонні»",
+     "en": "Шкарпетки «Єноти лимонні»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 230,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p4",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Шкарпетки «Качки сині»",
+     "ru": "Шкарпетки «Качки сині»",
+     "en": "Шкарпетки «Качки сині»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 230,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p5",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Шкарпетки «Kyiv»",
+     "ru": "Шкарпетки «Kyiv»",
+     "en": "Шкарпетки «Kyiv»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 230,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   }
+  ],
+  "stickers": [],
+  "skins": [],
+  "reportKey": ""
+ },
+ {
+  "id": "mermade",
+  "active": false,
+  "name": "MERMADE",
+  "logo": "",
+  "accent": "#5A4FCF",
+  "accentLight": "#A79FFF",
+  "site": "",
+  "currency": "₴",
+  "banner": {
+   "on": true,
+   "text": {
+    "uk": "Добірка від MERMADE! Подивись ідеї маленьких подарунків",
+    "ru": "Подборка от MERMADE! Посмотри идеи маленьких подарков",
+    "en": "A collection from MERMADE! See ideas for little gifts"
+   },
+   "sticker": "gift"
+  },
+  "categories": [
+   {
+    "id": "main",
+    "kicker": {
+     "uk": "MERMADE",
+     "ru": "MERMADE",
+     "en": "MERMADE"
+    },
+    "title": {
+     "uk": "Ароматні дрібниці",
+     "ru": "Ароматные мелочи",
+     "en": "Fragrant little things"
+    },
+    "color": "#5A4FCF",
+    "pics": [
+     "/stickers/gift.webp"
+    ],
+    "tags": []
+   }
+  ],
+  "products": [
+   {
+    "id": "p0",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Антисептик Coco Jambo",
+     "ru": "Антисептик Coco Jambo",
+     "en": "Антисептик Coco Jambo"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 149,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p1",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Антисептик Citrus Party",
+     "ru": "Антисептик Citrus Party",
+     "en": "Антисептик Citrus Party"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 149,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p2",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Антисептик Magic Unicorn",
+     "ru": "Антисептик Magic Unicorn",
+     "en": "Антисептик Magic Unicorn"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 149,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p3",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Антисептик Birthday Cake",
+     "ru": "Антисептик Birthday Cake",
+     "en": "Антисептик Birthday Cake"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 149,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p4",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Антисептик Champagne",
+     "ru": "Антисептик Champagne",
+     "en": "Антисептик Champagne"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 149,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   }
+  ],
+  "stickers": [],
+  "skins": [],
+  "reportKey": ""
+ },
+ {
+  "id": "sistersaroma",
+  "active": false,
+  "name": "Sister's Aroma",
+  "logo": "",
+  "accent": "#1F7A4D",
+  "accentLight": "#5FD39A",
+  "site": "",
+  "currency": "₴",
+  "banner": {
+   "on": true,
+   "text": {
+    "uk": "Добірка від Sister's Aroma! Подивись ідеї подарунків з ароматами",
+    "ru": "Подборка от Sister's Aroma! Посмотри идеи подарков с ароматами",
+    "en": "A collection from Sister's Aroma! See gift ideas with scents"
+   },
+   "sticker": "gift"
+  },
+  "categories": [
+   {
+    "id": "main",
+    "kicker": {
+     "uk": "Sister's Aroma",
+     "ru": "Sister's Aroma",
+     "en": "Sister's Aroma"
+    },
+    "title": {
+     "uk": "Аромати і догляд",
+     "ru": "Ароматы и уход",
+     "en": "Scents and care"
+    },
+    "color": "#1F7A4D",
+    "pics": [
+     "/stickers/gift.webp"
+    ],
+    "tags": []
+   }
+  ],
+  "products": [
+   {
+    "id": "p0",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Аромат для дому «Матча»",
+     "ru": "Аромат для дому «Матча»",
+     "en": "Аромат для дому «Матча»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 989,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p1",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Аромат для дому «Груша, мускус, фрезія»",
+     "ru": "Аромат для дому «Груша, мускус, фрезія»",
+     "en": "Аромат для дому «Груша, мускус, фрезія»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 989,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p2",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Крем для рук «Півонія»",
+     "ru": "Крем для рук «Півонія»",
+     "en": "Крем для рук «Півонія»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 375,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p3",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Крем для рук «Cherry Me»",
+     "ru": "Крем для рук «Cherry Me»",
+     "en": "Крем для рук «Cherry Me»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 375,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p4",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Крем для рук «Маракуя»",
+     "ru": "Крем для рук «Маракуя»",
+     "en": "Крем для рук «Маракуя»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 375,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   }
+  ],
+  "stickers": [],
+  "skins": [],
+  "reportKey": ""
+ },
+ {
+  "id": "papadesign",
+  "active": false,
+  "name": "Papadesign",
+  "logo": "",
+  "accent": "#D6609C",
+  "accentLight": "#F59BCB",
+  "site": "",
+  "currency": "₴",
+  "banner": {
+   "on": true,
+   "text": {
+    "uk": "Добірка від Papadesign! Подивись ідеї подарунків з чашками",
+    "ru": "Подборка от Papadesign! Посмотри идеи подарков с чашками",
+    "en": "A collection from Papadesign! See gift ideas with mugs"
+   },
+   "sticker": "gift"
+  },
+  "categories": [
+   {
+    "id": "main",
+    "kicker": {
+     "uk": "Papadesign",
+     "ru": "Papadesign",
+     "en": "Papadesign"
+    },
+    "title": {
+     "uk": "Чашки з характером",
+     "ru": "Чашки с характером",
+     "en": "Mugs with character"
+    },
+    "color": "#D6609C",
+    "pics": [
+     "/stickers/gift.webp"
+    ],
+    "tags": []
+   }
+  ],
+  "products": [
+   {
+    "id": "p0",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Чашка «Шалений котик»",
+     "ru": "Чашка «Шалений котик»",
+     "en": "Чашка «Шалений котик»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 439,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p1",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Чашка «Такса везе»",
+     "ru": "Чашка «Такса везе»",
+     "en": "Чашка «Такса везе»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 439,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p2",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Чашка «Новорічні котики»",
+     "ru": "Чашка «Новорічні котики»",
+     "en": "Чашка «Новорічні котики»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 439,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p3",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Чашка «Новорічні такси»",
+     "ru": "Чашка «Новорічні такси»",
+     "en": "Чашка «Новорічні такси»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 439,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   },
+   {
+    "id": "p4",
+    "cats": [
+     "main"
+    ],
+    "name": {
+     "uk": "Кружка «Різдвяний ярмарок»",
+     "ru": "Кружка «Різдвяний ярмарок»",
+     "en": "Кружка «Різдвяний ярмарок»"
+    },
+    "desc": {
+     "uk": "",
+     "ru": "",
+     "en": ""
+    },
+    "price": 700,
+    "photo": "",
+    "url": "",
+    "sticker": "gift"
+   }
+  ],
+  "stickers": [],
+  "skins": [],
+  "reportKey": ""
+ }
+]

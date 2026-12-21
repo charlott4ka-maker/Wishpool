@@ -25,7 +25,9 @@ export const mapRoom = (r) => r && ({ id: r.id, name: r.name, type: r.type, emoj
 // premium folder looks (mobile/assets/folders); anything else means the plain tinted folder
 export const FOLDER_SKINS = ["suede", "fawn", "pinkleo", "croc", "knit", "puffer", "cow", "airmail", "frog", "chrome", "giftwrap", "gummy", "xmas", "web", "violet", "wishful", "cyano", "stripes", "sky"];
 // "photo": the room's own picture (room.cover) on the folder
-export const cleanSkin = (v) => (FOLDER_SKINS.includes(v) || v === "photo" ? v : "");
+// a brand's free folder (server/brands.js): b_<brand>_<skin>; an app that doesn't know it draws the plain folder
+export const BRAND_SKIN_RE = /^b_[a-z0-9]{1,24}_[a-z0-9]{1,24}$/;
+export const cleanSkin = (v) => (FOLDER_SKINS.includes(v) || v === "photo" || (typeof v === "string" && BRAND_SKIN_RE.test(v)) ? v : "");
 // Where the sticker sits on the room folder: "x,y", the sticker's top-left as
 // fractions of the folder (set by dragging it in the app); "" = the default spot.
 export const cleanStickerPos = (v) => {

@@ -12,6 +12,8 @@ export function createMemStore() {
     async tgUsersAfter(after, limit) { return Object.values(D.users || {}).filter(u => /^[0-9]+$/.test(u.id) && u.id > after).sort((a, b) => (a.id < b.id ? -1 : 1)).slice(0, limit).map(u => ({ id: u.id, lang: u.lang || null })); },
     async tgUserCount() { return Object.values(D.users || {}).filter(u => /^[0-9]+$/.test(u.id)).length; },
     async siteLog(rows) { D.site = (D.site || []).concat(rows); },
+    async brandLog(rows) { D.brandEv = (D.brandEv || []).concat(rows); },
+    async brandRows(brand, since, until) { return (D.brandEv || []).filter((r) => r.brand === brand && r.at >= since && r.at < until); },
     async siteRows(since) { return (D.site || []).filter((r) => r.at >= since); },
     async broadcastMark(campaign, userId) { D.bsent = D.bsent || new Set(); const k = campaign + ":" + userId; if (D.bsent.has(k)) return false; D.bsent.add(k); return true; },
     async addSubEvent(e) { if (D.subEvents.some(x => x.id === e.id)) return false; D.subEvents.push({ ...e }); return true; },

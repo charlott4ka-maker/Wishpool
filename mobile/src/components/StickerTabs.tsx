@@ -5,7 +5,7 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { Crown } from "lucide-react-native";
+import { Coffee, Crown, Droplet, Footprints, Gift, Heart, Leaf, Smile, Star } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { type LayoutChangeEvent, Pressable, ScrollView, View } from "react-native";
 
@@ -20,10 +20,17 @@ import { Press } from "./Press";
 import { Sticker } from "./Sticker";
 import type { StickerName } from "./stickerAssets";
 import { Txt } from "./ui";
+import { BrandLogo } from "./brands/BrandBits";
+import { Brand, useBrands } from "../lib/brands";
 
 import { RECENT_KEY, uniqueStickers } from "../lib/recentStickers";
 const COLS = 7;
 const GAP = 8;
+
+function BrandIcon({ name }: { name?: string }) {
+  const I = ({ sock: Footprints, droplet: Droplet, leaf: Leaf, moustache: Smile, heart: Heart, gift: Gift, coffee: Coffee } as Record<string, typeof Star>)[name || ""] || Star;
+  return <I size={16} color="#fff" fill={I === Star || I === Heart || I === Droplet ? "#fff" : "transparent"} strokeWidth={1.5} absoluteStrokeWidth />;
+}
 
 export function StickerTabs({ value, onChange }: { value: string; onChange: (emoji: string) => void }) {
   const { t } = useT();
@@ -31,6 +38,7 @@ export function StickerTabs({ value, onChange }: { value: string; onChange: (emo
   const router = useRouter();
   const { isPremium } = useSubscription();
   const { stickers } = useRemoteConfig();
+  const brands = useBrands();
   const hidden = new Set(stickers.hidden);
   const extra = stickers.extra.map((s) => s.name);
   const [recent, setRecent] = useState<string[] | null>(null);
@@ -48,9 +56,13 @@ export function StickerTabs({ value, onChange }: { value: string; onChange: (emo
     ...p,
     names: orderedNames([...(p.stickers as string[]), ...(p.id === "classic" ? extra : [])].filter((n, k, a) => !hidden.has(n) && a.indexOf(n) === k), stickers.order?.[p.id]),
   }));
-  const tabs = [...(recent && recent.length ? [{ id: "recent", title: t("stickersRecent"), premium: false }] : []), ...packs.map((p) => ({ id: p.id, title: t(p.titleKey), premium: p.isPremiumOnly }))];
+  // a brand's free pack («Добірки», lib/brands.ts) goes after the free packs, before the Premium ones
+  const brandPacks = brands.filter((b) => b.stickers?.length).map((b) => ({ id: "brand_" + b.id, titleKey: "", isPremiumOnly: false, stickers: [], names: b.stickers, brand: b }));
+  const firstPrem = packs.findIndex((p) => p.isPremiumOnly);
+  const allPacks: (Omit<(typeof packs)[number], "stickers"> & { brand?: Brand })[] = firstPrem < 0 ? [...packs, ...brandPacks] : [...packs.slice(0, firstPrem), ...brandPacks, ...packs.slice(firstPrem)];
+  const tabs = [...(recent && recent.length ? [{ id: "recent", title: t("stickersRecent"), premium: false, brand: undefined as Brand | undefined }] : []), ...allPacks.map((p) => ({ id: p.id, title: p.brand ? p.brand.name : t(p.titleKey), premium: p.isPremiumOnly, brand: p.brand }))];
   const cur = tab && tabs.some((x) => x.id === tab) ? tab : tabs[0]?.id;
-  const pack = packs.find((p) => p.id === cur);
+  const pack = allPacks.find((p) => p.id === cur);
   const names = cur === "recent" ? (recent || []).map((e) => e.slice(4)) : pack?.names || [];
   const locked = !!pack?.isPremiumOnly && !isPremium;
 
@@ -75,6 +87,25 @@ export function StickerTabs({ value, onChange }: { value: string; onChange: (emo
           const on = x.id === cur;
           // the Premium pack, picked: the raised blue pill of the Folders tab in New room
           const lit = on && x.premium;
+          if (x.brand) {
+            const B = x.brand;
+            return (
+              <Pressable
+                key={x.id}
+                onPress={() => {
+                  if (on) return;
+                  haptic("select");
+                  setTab(x.id);
+                  setAtEnd(false);
+                }}
+                className="h-sm flex-row items-center gap-1.5 rounded-full px-4"
+                style={{ backgroundColor: B.accent, borderWidth: on ? 2 : 1, borderColor: on ? B.accentLight : hex(B.accentLight, 0.45) }}
+              >
+                <BrandIcon name={B.icon} />
+                {B.logo ? <BrandLogo b={B} height={13} /> : <Txt className="font-m700 text-sm text-white">{B.name}</Txt>}
+              </Pressable>
+            );
+          }
           return (
             <Pressable
               key={x.id}

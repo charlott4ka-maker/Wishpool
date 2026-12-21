@@ -39,7 +39,7 @@
     if (!token) { show("login", true); return; }
     bcCount();
     Promise.all([api("GET", "/admin/config"), fetch("/admin/app-data.json").then(function (r) { return r.json(); })]).then(function (res) {
-      saved = { strings: res[0].strings || {}, banners: res[0].banners || [], stickers: res[0].stickers || { hidden: [], extra: [], packOrder: [] }, folders: res[0].folders || { order: [], hidden: [] }, season: res[0].season || { newYear: true }, flags: res[0].flags || {}, news: res[0].news || [] };
+      saved = { strings: res[0].strings || {}, banners: res[0].banners || [], stickers: res[0].stickers || { hidden: [], extra: [], packOrder: [] }, folders: res[0].folders || { order: [], hidden: [] }, season: res[0].season || { newYear: true }, flags: res[0].flags || {}, news: res[0].news || [], brands: res[0].brands || [] };
       draft = clone(saved);
       data = res[1];
       show("noStorage", !res[0].storage);
@@ -67,6 +67,7 @@
       if (tab === "banners") { pv.go("/"); pv.push(); }
       if (tab === "stickers") pv.go("/wish/new");
       if (tab === "folders") pv.go("/room/new");
+      if (tab === "brands") { pv.go("/ideas"); pv.push(); }
       if (tab === "news") { pv.go(focusNews ? "/news/" + focusNews : "/news"); pv.push(); }
     };
   });
@@ -74,21 +75,21 @@
   // the rest (numbers, chats) get the whole width instead
   function phoneFor(t) { document.querySelector(".layout").classList.toggle("nophone", ["stats", "insights", "site", "premium", "support", "reports"].indexOf(t) >= 0); }
   function dirty(key) { return JSON.stringify(saved[key]) !== JSON.stringify(draft[key]); }
-  function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)); pv.push(); }
+  function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags", "brands"].some(dirty)); pv.push(); }
   $("discard").onclick = function () { draft = clone(saved); renderAll(); };
   function saveAll(done, only) {
     // a picture still on its way must land first, or it is saved without it
     return imgWait.then(function () {
-      var keys = (only || ["banners", "strings", "stickers", "folders", "season", "news", "flags"]).filter(dirty);
+      var keys = (only || ["banners", "strings", "stickers", "folders", "season", "news", "flags", "brands"]).filter(dirty);
       return Promise.all(keys.map(function (k) { return api("PUT", "/admin/config/" + k, { value: draft[k] }).then(function (r) { saved[k] = r.value; }); }))
         .then(function () { draft = clone(saved); renderAll(); toast(done || "Сохранено"); })
         .catch(function (e) { toast("Ошибка: " + e.message); });
     });
   }
   $("save").onclick = function () { saveAll(); };
-  window.addEventListener("beforeunload", function (e) { if (draft && ["banners", "strings", "stickers", "folders", "season", "news", "flags"].some(dirty)) { e.preventDefault(); e.returnValue = ""; } });
+  window.addEventListener("beforeunload", function (e) { if (draft && ["banners", "strings", "stickers", "folders", "season", "news", "flags", "brands"].some(dirty)) { e.preventDefault(); e.returnValue = ""; } });
 
-  function renderAll() { renderFlags(); renderBanners(); renderNews(); renderSeason(); renderStrings(); renderStickers(); renderFolders(); updateBar(); }
+  function renderAll() { renderFlags(); renderBanners(); renderNews(); renderSeason(); renderStrings(); renderStickers(); renderFolders(); renderBrands(); updateBar(); }
 
   var SCREENS = [["wishes", "На «Желаниях»"], ["rooms", "На «Комнатах»"], ["both", "На обеих вкладках"]];
   // ---------- the season (New Year) ----------
@@ -958,6 +959,202 @@
     }
     sel.value = p;
   }
+  // ---------- «Добірки»: brand collections (server/brands.js) ----------
+  // A brand is a draft until "Показывать всем" is on: then its tab, banner, stickers and
+  // folders reach everyone. Drafts show only to admins and in the preview on the right.
+  var brandOpen = null, brandRep = {};
+  var BRAND_ICONS = [["star", "Звезда"], ["sock", "Носок"], ["droplet", "Капля"], ["leaf", "Лист"], ["moustache", "Усы"], ["heart", "Сердце"], ["gift", "Подарок"], ["coffee", "Кофе"]];
+  function bIndex() { for (var k = 0; k < draft.brands.length; k++) if (draft.brands[k].id === brandOpen) return k; return -1; }
+  function bPic(src) { return src ? (/^https?:/.test(src) ? src : src) : ""; }
+  function bl3(key, val, label, area, max) {
+    return '<div class="grid3">' + LANGS.map(function (l) {
+      var v = esc((val || {})[l]);
+      return "<div><label class=\"f\">" + label + " " + LNAME[l] + "</label>" + (area ? '<textarea data-bk="' + key + "." + l + '" maxlength="' + max + '">' + v + "</textarea>" : '<input type="text" data-bk="' + key + "." + l + '" maxlength="' + max + '" value="' + v + '">') + "</div>";
+    }).join("") + "</div>";
+  }
+  function bInput(key, val, label, type, ph) { return '<div><label class="f">' + label + '</label><input type="' + (type || "text") + '" data-bk="' + key + '" value="' + esc(val) + '" placeholder="' + esc(ph || "") + '"></div>'; }
+  // a picture field: the picture, a file to upload, or a path/https link typed in
+  function bImg(key, val, label, w) {
+    return '<div><label class="f">' + label + '</label><div class="row" style="gap:8px">' +
+      (val ? '<img src="' + esc(bPic(val)) + '" style="width:' + (w || 56) + 'px;height:56px;object-fit:contain;border-radius:10px;background:#0f1216">' : "") +
+      '<input type="file" accept="image/*" data-bimg="' + key + '" style="max-width:200px">' +
+      '<input type="text" data-bk="' + key + '" value="' + esc(val) + '" placeholder="/brands/… или https://" style="flex:1;min-width:160px"></div></div>';
+  }
+  function brandRowHtml(b) {
+    return '<button class="nrow" data-bopen="' + esc(b.id) + '"><span class="circ" style="background:' + esc(b.accent) + '"></span>' +
+      '<span class="tx"><span class="tt">' + esc(b.name) + '</span><span class="ss">' + b.categories.length + " подборок, " + b.products.length + " товаров, " + b.stickers.length + " стикеров, " + b.skins.length + " папок</span></span>" +
+      (b.active ? '<span class="sch live">Показывается</span>' : '<span class="sch draft">Черновик</span>') + "</button>";
+  }
+  function brandHtml(b, i) {
+    var stk = b.stickers.map(function (n) { return [n, n]; });
+    var cats = b.categories.map(function (c, k) {
+      return '<div class="item"><div class="row"><b>' + (k + 1) + ". " + esc(c.title.uk || c.title.ru || c.id) + '</b><span style="margin-left:auto"></span>' +
+        '<button class="btn2 ghost sm" data-bmv="categories:' + k + ':-1">↑</button><button class="btn2 ghost sm" data-bmv="categories:' + k + ':1">↓</button><button class="btn2 danger sm" data-bdel="categories:' + k + '">Удалить</button></div>' +
+        bl3("categories." + k + ".kicker", c.kicker, "Надзаголовок", false, 40) + bl3("categories." + k + ".title", c.title, "Название", false, 60) +
+        '<div class="row" style="gap:16px;margin-top:10px"><label class="row" style="gap:6px">Цвет <input type="color" data-bk="categories.' + k + '.color" value="' + esc(c.color) + '"></label>' +
+        ["love", "friends"].map(function (t) { return '<label class="row" style="gap:6px"><input type="checkbox" data-btag="' + k + ":" + t + '"' + (c.tags.indexOf(t) >= 0 ? " checked" : "") + "> " + (t === "love" ? "Коханим" : "Друзям") + "</label>"; }).join("") + "</div>" +
+        bImg("categories." + k + ".pics.0", c.pics[0] || "", "Картинка 1") + bImg("categories." + k + ".pics.1", c.pics[1] || "", "Картинка 2 (необязательно)") + "</div>";
+    }).join("");
+    var prods = b.products.map(function (p, k) {
+      return '<div class="item"><div class="row"><b>' + esc(p.name.uk || p.name.ru || p.id) + '</b><span class="hint">' + p.price + " " + esc(b.currency) + '</span><span style="margin-left:auto"></span><button class="btn2 danger sm" data-bdel="products:' + k + '">Удалить</button></div>' +
+        bl3("products." + k + ".name", p.name, "Название", false, 120) + bl3("products." + k + ".desc", p.desc, "Описание", true, 600) +
+        '<div class="grid3">' + bInput("products." + k + ".price", p.price, "Цена (" + esc(b.currency) + ")", "number") + bInput("products." + k + ".url", p.url, "Ссылка в магазин", "url", "https://") +
+        '<div><label class="f">Стикер желания</label><select data-bk="products.' + k + '.sticker"><option value="">Без стикера</option>' + opts(stk, p.sticker) + "</select></div></div>" +
+        bImg("products." + k + ".photo", p.photo, "Фото товара") +
+        '<label class="f">В подборках</label><div class="row" style="gap:12px">' + b.categories.map(function (c) { return '<label class="row" style="gap:6px"><input type="checkbox" data-bcat="' + k + ":" + c.id + '"' + (p.cats.indexOf(c.id) >= 0 ? " checked" : "") + "> " + esc(c.title.uk || c.title.ru || c.id) + "</label>"; }).join("") + "</div></div>";
+    }).join("");
+    var skins = b.skins.map(function (s, k) {
+      return '<div class="item"><div class="row"><b>Папка «' + esc(s.id) + '»</b><span class="hint">id в приложении: b_' + esc(b.id) + "_" + esc(s.id) + '</span><span style="margin-left:auto"></span><button class="btn2 danger sm" data-bdel="skins:' + k + '">Удалить</button></div>' +
+        bInput("skins." + k + ".id", s.id, "Короткое имя (латиница)") + bImg("skins." + k + ".back", s.back, "Задняя часть (560×500)", 63) + bImg("skins." + k + ".front", s.front, "Передняя часть (560×500)", 63) + bImg("skins." + k + ".tex", s.tex, "Материал для фона комнаты (398×174)", 128) + "</div>";
+    }).join("");
+    var origin = "https://wishpool.clickbrickk.com";
+    var repLink = b.reportKey ? origin + "/api/brand/report?brand=" + b.id + "&key=" + b.reportKey : "";
+    return '<div class="nhead"><button class="btn2 ghost sm" id="brandBack">← Все бренды</button><b style="font-size:16px">' + esc(b.name) + "</b>" +
+      '<button class="btn2 danger sm" data-bremove="' + i + '" style="margin-left:auto">Удалить бренд</button></div>' +
+      '<div class="item"><label class="row" style="gap:8px"><input type="checkbox" data-bk="active"' + (b.active ? " checked" : "") + '> <b>Показывать всем</b></label>' +
+      '<p class="hint" style="margin-top:6px">Выключено: бренд видят только админы и телефон справа (для демо брендам). Включено: вкладка «Добірки», плашка, стикеры и папки бренда у всех, после «Сохранить».</p>' +
+      '<div class="grid3">' + bInput("name", b.name, "Название") + bInput("site", b.site, "Сайт", "url", "https://") + bInput("currency", b.currency, "Валюта") + "</div>" +
+      '<div class="row" style="gap:16px;margin-top:10px"><label class="row" style="gap:6px">Цвет бренда <input type="color" data-bk="accent" value="' + esc(b.accent) + '"></label><label class="row" style="gap:6px">Светлый <input type="color" data-bk="accentLight" value="' + esc(b.accentLight) + '"></label>' +
+      '<label class="row" style="gap:6px">Значок на чипе стикеров <select data-bk="icon" style="width:auto">' + opts(BRAND_ICONS, b.icon) + "</select></label></div>" +
+      bImg("logo", b.logo, "Логотип (белый, SVG или PNG; пусто = название текстом)", 120) + "</div>" +
+      '<h3 style="margin:20px 0 0">Плашка на «Желаниях»</h3><div class="item"><label class="row" style="gap:8px"><input type="checkbox" data-bk="banner.on"' + (b.banner.on ? " checked" : "") + "> Показывать плашку</label>" +
+      bl3("banner.text", b.banner.text, "Текст", false, 140) + '<label class="f">Стикер</label><select data-bk="banner.sticker"><option value="">Без стикера</option>' + opts(stk, b.banner.sticker) + "</select></div>" +
+      '<h3 style="margin:20px 0 0">Подборки (' + b.categories.length + ")</h3>" + cats + '<button class="btn2 ghost sm" data-badd="categories" style="margin-top:8px">+ Подборка</button>' +
+      '<h3 style="margin:20px 0 0">Товары (' + b.products.length + ")</h3>" + prods + '<button class="btn2 ghost sm" data-badd="products" style="margin-top:8px">+ Товар</button>' +
+      '<h3 style="margin:20px 0 0">Стикеры бренда</h3><div class="item"><p class="hint">Бесплатный пак бренда в выборе стикеров. Нажми на стикер, чтобы убрать его из пака.</p><div class="row" style="gap:8px;margin-top:8px">' +
+      b.stickers.map(function (n, k) { return '<button class="btn2 ghost" data-bstkdel="' + k + '" title="' + esc(n) + '" style="height:72px;padding:4px"><img src="/stickers/' + esc(n) + '.webp" style="height:64px"></button>'; }).join("") + "</div>" +
+      '<div class="row" style="gap:8px;margin-top:10px"><input type="text" id="bStkName" placeholder="имя, например ' + esc(b.id) + '_mug" style="max-width:220px"><input type="file" accept="image/*" id="bStkFile" style="max-width:200px"><button class="btn2 sm" id="bStkUp">Загрузить</button></div></div>' +
+      '<h3 style="margin:20px 0 0">Папки бренда (бесплатные)</h3>' + skins + (b.skins.length < 4 ? '<button class="btn2 ghost sm" data-badd="skins" style="margin-top:8px">+ Папка</button>' : "") +
+      '<h3 style="margin:20px 0 0">Отчёт</h3><div class="item"><div class="row" style="gap:8px"><select id="bRepDays" style="width:auto">' + opts([["7", "7 дней"], ["30", "30 дней"], ["90", "90 дней"], ["365", "Год"]], String(brandRep.days || 30)) + '</select><button class="btn2 sm" id="bRepLoad">Показать</button><button class="btn2 ghost sm" id="bRepCsv">Скачать CSV</button></div><div id="bRep" style="margin-top:10px"></div>' +
+      '<label class="f" style="margin-top:14px">Ссылка для бренда (только чтение)</label>' + (repLink ? '<div class="row" style="gap:8px"><input type="text" readonly value="' + esc(repLink) + '" style="flex:1"><button class="btn2 ghost sm" data-bkey="1">Новая ссылка</button><button class="btn2 danger sm" data-bkey="0">Отключить</button></div><p class="hint">Работает после «Сохранить». Добавь &amp;csv=1, чтобы скачать таблицу.</p>' : '<button class="btn2 ghost sm" data-bkey="1">Сделать ссылку</button>') + "</div>";
+  }
+  var EV_NAME = { banner_view: "Показы плашки", banner_tap: "Нажатия на плашку", banner_close: "Закрыли плашку", open: "Открыли «Добірки»", shuffle: "Перемешали", category_open: "Открыли подборку", product_open: "Открыли товар", add_to_wishlist: "Добавили в вишлист", buy_click: "Нажали «Купить»", sticker_used: "Использовали стикер", folder_skin_applied: "Выбрали папку" };
+  function renderBrandReport(b, r) {
+    var rows = Object.keys(EV_NAME).map(function (k) { return "<tr><td>" + EV_NAME[k] + '</td><td style="text-align:right"><b>' + (r.events[k] || 0) + '</b></td><td style="text-align:right" class="hint">' + (r.people[k] || 0) + " чел.</td></tr>"; }).join("");
+    var prods = Object.keys(r.products).map(function (id) { var p = b.products.filter(function (x) { return x.id === id; })[0], m = r.products[id]; return "<tr><td>" + esc(p ? p.name.uk || p.name.ru : id) + '</td><td style="text-align:right">' + (m.product_open || 0) + '</td><td style="text-align:right">' + (m.add_to_wishlist || 0) + '</td><td style="text-align:right">' + (m.buy_click || 0) + "</td></tr>"; }).join("");
+    $("bRep").innerHTML = '<table style="width:100%;border-collapse:collapse">' + rows + "</table>" +
+      (prods ? '<h4 style="margin:14px 0 6px">По товарам</h4><table style="width:100%;border-collapse:collapse"><tr class="hint"><td></td><td style="text-align:right">открыли</td><td style="text-align:right">в вишлист</td><td style="text-align:right">купить</td></tr>' + prods + "</table>" : '<p class="hint">По товарам пока пусто.</p>');
+  }
+  function renderBrands() {
+    var i = brandOpen ? bIndex() : -1;
+    if (i < 0) { brandOpen = null; $("brandList").innerHTML = draft.brands.length ? draft.brands.map(brandRowHtml).join("") : '<p class="hint" style="margin-top:12px">Брендов пока нет. Загрузи демо (ORNER из Figma и ещё четыре черновика) или добавь свой.</p>'; }
+    else $("brandList").innerHTML = brandHtml(draft.brands[i], i);
+    $("brandTools").style.display = i < 0 ? "" : "none";
+  }
+  function bCur() { return draft.brands[bIndex()]; }
+  function openBrand(id) { brandOpen = id; brandRep = {}; renderBrands(); pv.go("/ideas"); pv.push(); }
+  function emptyL3() { return { uk: "", ru: "", en: "" }; }
+  function rid(p) { return p + Date.now().toString(36).slice(-4) + Math.random().toString(36).slice(2, 4); }
+  $("addBrand").onclick = function () {
+    var id = "brand" + Math.random().toString(36).slice(2, 6);
+    draft.brands.push({ id: id, active: false, name: "Новый бренд", logo: "", accent: "#5A4FCF", accentLight: "#A79FFF", site: "", currency: "₴", icon: "star", banner: { on: true, text: emptyL3(), sticker: "" }, categories: [], products: [], stickers: [], skins: [], reportKey: "" });
+    openBrand(id); updateBar();
+  };
+  $("seedBrands").onclick = function () {
+    fetch("/brands/seed.json").then(function (r) { return r.json(); }).then(function (seed) {
+      var have = draft.brands.map(function (b) { return b.id; }), add = (seed.brands || seed).filter(function (b) { return have.indexOf(b.id) < 0; });
+      if (!add.length) return toast("Демо-бренды уже есть");
+      draft.brands = draft.brands.concat(add); renderBrands(); updateBar(); toast("Добавлено: " + add.length + ". Нажми «Сохранить»");
+    }).catch(function () { toast("Не получилось загрузить демо"); });
+  };
+  function bSet(path, v) {
+    var o = bCur(), ks = path.split(".");
+    for (var j = 0; j < ks.length - 1; j++) o = o[ks[j]];
+    var last = ks[ks.length - 1];
+    if (Array.isArray(o)) { o[+last] = v; for (var q = o.length - 1; q >= 0; q--) if (!o[q]) o.splice(q, 1); } else o[last] = v;
+  }
+  function onBrandEdit(e) {
+    var el = e.target, k = el.dataset && el.dataset.bk;
+    if (!k || !bCur()) return;
+    var v = el.type === "checkbox" ? el.checked : el.type === "number" ? Math.max(0, Math.round(+el.value || 0)) : el.value;
+    if (k === "skins.0.id" || /^skins\.\d+\.id$/.test(k)) v = String(v).toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 24);
+    bSet(k, v);
+    if (e.type === "change" && (el.tagName === "SELECT" || el.type === "checkbox" || el.type === "color" || /pics|photo|logo|back|front|tex/.test(k))) renderBrands();
+    updateBar();
+  }
+  $("brandList").addEventListener("input", onBrandEdit);
+  $("brandList").addEventListener("change", function (e) {
+    var d = e.target.dataset || {}, b = bCur();
+    if (d.bimg) return uploadBrandImage(d.bimg, e.target.files[0]);
+    if (d.btag && b) { var q = d.btag.split(":"), c = b.categories[+q[0]]; c.tags = e.target.checked ? c.tags.concat([q[1]]) : c.tags.filter(function (x) { return x !== q[1]; }); updateBar(); return; }
+    if (d.bcat && b) { var w = d.bcat.split(":"), p = b.products[+w[0]]; p.cats = e.target.checked ? p.cats.concat([w[1]]) : p.cats.filter(function (x) { return x !== w[1]; }); updateBar(); return; }
+    onBrandEdit(e);
+  });
+  $("brandList").addEventListener("click", function (e) {
+    var row = e.target.closest("[data-bopen]");
+    if (row) return openBrand(row.dataset.bopen);
+    if (e.target.closest("#brandBack")) { brandOpen = null; renderBrands(); return; }
+    var t = e.target.closest("button"), d = (t && t.dataset) || {}, b = bCur();
+    if (!b) return;
+    if (d.bremove != null) { if (confirm("Удалить бренд «" + b.name + "» целиком?")) { draft.brands.splice(+d.bremove, 1); brandOpen = null; renderBrands(); updateBar(); } return; }
+    if (d.badd) {
+      if (d.badd === "categories") b.categories.push({ id: rid("c"), kicker: emptyL3(), title: emptyL3(), color: b.accent, pics: [], tags: [] });
+      if (d.badd === "products") b.products.push({ id: rid("p"), cats: b.categories.length ? [b.categories[0].id] : [], name: emptyL3(), desc: emptyL3(), price: 0, photo: "", url: "", sticker: b.stickers[0] || "" });
+      if (d.badd === "skins") b.skins.push({ id: "s" + b.skins.length, back: "", front: "", tex: "" });
+      renderBrands(); updateBar(); return;
+    }
+    if (d.bdel) { var q = d.bdel.split(":"); if (confirm("Удалить?")) { b[q[0]].splice(+q[1], 1); renderBrands(); updateBar(); } return; }
+    if (d.bmv) { var m = d.bmv.split(":"), arr = b[m[0]], k = +m[1], to = k + +m[2]; if (to < 0 || to >= arr.length) return; var x = arr[k]; arr[k] = arr[to]; arr[to] = x; renderBrands(); updateBar(); return; }
+    if (d.bstkdel != null) { b.stickers.splice(+d.bstkdel, 1); renderBrands(); updateBar(); return; }
+    if (d.bkey != null) { var key = ""; if (d.bkey === "1") { var a = new Uint8Array(16); crypto.getRandomValues(a); key = Array.prototype.map.call(a, function (n) { return ("0" + n.toString(16)).slice(-2); }).join(""); } b.reportKey = key; renderBrands(); updateBar(); return; }
+    if (t && t.id === "bStkUp") return uploadBrandSticker(b);
+    if (t && (t.id === "bRepLoad" || t.id === "bRepCsv")) {
+      var days = $("bRepDays").value; brandRep.days = +days;
+      if (t.id === "bRepCsv") {
+        fetch("/api/admin/brands/report?brand=" + b.id + "&days=" + days + "&csv=1", { headers: { Authorization: "Bearer " + token } }).then(function (r) { if (!r.ok) throw new Error("http_" + r.status); return r.blob(); }).then(function (bl) {
+          var a2 = document.createElement("a"); a2.href = URL.createObjectURL(bl); a2.download = b.id + "-" + days + "d.csv"; a2.click();
+        }).catch(function (er) { toast(er.message === "http_404" ? "Сначала сохрани бренд" : "Ошибка: " + er.message); });
+        return;
+      }
+      api("GET", "/admin/brands/report?brand=" + b.id + "&days=" + days).then(function (r) { renderBrandReport(b, r); }).catch(function (er) { $("bRep").innerHTML = '<p class="hint">' + (er.message === "not_found" ? "Сначала сохрани бренд." : "Ошибка: " + esc(er.message)) + "</p>"; });
+    }
+  });
+  // pictures: SVG goes up as it is, the rest becomes a WebP of at most 1200px
+  function toWebp(file, max, cb) {
+    if (file.type === "image/svg+xml") { var fr = new FileReader(); fr.onload = function () { cb(fr.result); }; fr.readAsDataURL(file); return; }
+    var img = new Image();
+    img.onload = function () {
+      var s = Math.min(1, max / Math.max(img.width, img.height)), c = document.createElement("canvas");
+      c.width = Math.round(img.width * s); c.height = Math.round(img.height * s);
+      c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+      var url = c.toDataURL("image/webp", 0.88);
+      if (url.indexOf("data:image/webp") !== 0) return toast("Этот браузер не умеет WebP, открой админку в Chrome");
+      cb(url);
+    };
+    img.onerror = function () { toast("Не получилось открыть картинку"); };
+    img.src = URL.createObjectURL(file);
+  }
+  function uploadBrandImage(path, file) {
+    var b = bCur(); if (!b || !file) return;
+    toast("Загружаю…");
+    var p = new Promise(function (done) {
+      toWebp(file, 1200, function (url) {
+        api("POST", "/admin/brand-image", { brand: b.id, image: url }).then(function (r) { bSet(path, r.url); renderBrands(); updateBar(); toast("Картинка загружена"); done(); })
+          .catch(function (e) { toast(e.message === "too_big" ? "Файл слишком большой" : e.message === "storage_off" ? "Хранилище не настроено" : "Ошибка: " + e.message); done(); });
+      });
+    });
+    imgWait = imgWait.then(function () { return p; });
+  }
+  function uploadBrandSticker(b) {
+    var name = ($("bStkName").value || "").trim().toLowerCase(), file = $("bStkFile").files[0];
+    if (!/^[a-z0-9][a-z0-9_-]{0,39}$/.test(name)) return toast("Имя: латиница, цифры, - и _");
+    if (data.stickers.bundled.indexOf(name) >= 0 || b.stickers.indexOf(name) >= 0) return toast("Такое имя уже есть");
+    if (!file) return toast("Выбери файл");
+    var img = new Image();
+    img.onload = function () {
+      // our sticker canvas: 390 square, the picture about 280 in the middle
+      var c = document.createElement("canvas"); c.width = c.height = 390;
+      var s = 280 / Math.max(img.width, img.height), w = img.width * s, h = img.height * s;
+      c.getContext("2d").drawImage(img, (390 - w) / 2, (390 - h) / 2, w, h);
+      var url = c.toDataURL("image/webp", 0.9);
+      if (url.indexOf("data:image/webp") !== 0) return toast("Этот браузер не умеет WebP, загрузи из Chrome");
+      api("POST", "/admin/brand-sticker", { name: name, image: url }).then(function () { b.stickers.push(name); renderBrands(); updateBar(); toast("Стикер добавлен, нажми «Сохранить»"); })
+        .catch(function (e) { toast(e.message === "too_big" ? "Файл слишком большой" : "Ошибка: " + e.message); });
+    };
+    img.onerror = function () { toast("Не получилось открыть картинку"); };
+    img.src = URL.createObjectURL(file);
+  }
+
   var pv = (function () {
     var frame = $("pv"), cur = "/", markText = "", pushT;
     function api() { try { return frame.contentWindow && frame.contentWindow.__wpPreview; } catch (e) { return null; } }
@@ -970,7 +1167,7 @@
       // the preview app is a guest, so an "only for signed-in people"
       // notification would vanish there: in the preview everyone sees everything
       var news = (draft ? draft.news : []).map(function (n) { return Object.assign({}, n, { audience: "all" }); });
-      return draft ? { strings: draft.strings, banners: banners, stickers: draft.stickers, folders: draft.folders, season: draft.season, news: news, flags: draft.flags, previewBanner: forced || null } : null;
+      return draft ? { strings: draft.strings, banners: banners, stickers: draft.stickers, folders: draft.folders, season: draft.season, news: news, flags: draft.flags, brands: draft.brands, previewBanner: forced || null } : null;
     }
     function push() { clearTimeout(pushT); pushT = setTimeout(function () { var a = api(), c = cfg(); if (a && c) a.setConfig(c); }, 120); }
     function go(path) {

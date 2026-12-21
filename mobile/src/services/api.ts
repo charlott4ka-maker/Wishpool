@@ -156,6 +156,8 @@ export const api = {
   sendSupport: (text: string, meta: string) => req<{ message: SupportMsg }>("POST", "/support", { text, meta }),
   // a few picks for the admin page's «Популярное» (app colour, icon, paywall)
   ev: (names: string[]) => req("POST", "/ev", { names }),
+  /** «Добірки»: active brands, plus drafts for admins (lib/brands.ts) */
+  brands: () => req<{ brands: unknown[] }>("GET", "/brands"),
   /** this phone's push address (server/push.js): set while notifications are on */
   pushToken: (token: string, lang: string) => req("POST", "/push-token", { token, lang }),
   dropPushToken: (token: string) => req("DELETE", "/push-token", { token }),

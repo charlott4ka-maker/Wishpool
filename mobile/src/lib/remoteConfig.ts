@@ -23,7 +23,7 @@ export type RemoteBanner = {
   color2: string;
   textColor: string;
   sticker: string;
-  action: "none" | "link" | "signin" | "santa";
+  action: "none" | "link" | "signin" | "santa" | "brand";
   url: string;
   dismissible: boolean;
   /** schedule: first and last day it shows (YYYY-MM-DD, inclusive); empty = no limit */
@@ -58,6 +58,8 @@ export type RemoteConfig = {
   flags?: Record<string, { on: boolean; percent: number }>;
   /** in-app notifications (Profile › bell), made on the admin page */
   news: NewsItem[];
+  /** «Добірки»: brand collections (lib/brands.ts); only active ones, drafts reach admins through GET /brands */
+  brands?: import("./brands").Brand[];
   /** Admin preview only: show this banner whatever its audience. */
   previewBanner?: string | null;
 };

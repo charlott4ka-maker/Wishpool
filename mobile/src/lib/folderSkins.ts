@@ -3,6 +3,8 @@
 // tucked in between. The server keeps a room's look as `skin` (FOLDER_SKINS in
 // server/util.js lists the same ids).
 
+import { brandSkin } from "./brands";
+
 export type FolderSkin = { id: string; back: number; front: number; /** the bare material (inside of the front), for the room screen's backdrop */ tex: number };
 
 export const FOLDER_SKINS: FolderSkin[] = [
@@ -35,4 +37,6 @@ export function orderedSkins(cfg?: { order?: string[]; hidden?: string[] }): Fol
   return FOLDER_SKINS.filter((s) => !hidden.has(s.id)).sort((a, b) => rank(a.id) - rank(b.id));
 }
 
-export const folderSkin = (id?: string) => (id ? FOLDER_SKINS.find((s) => s.id === id) : undefined);
+/** a premium look (bundled) or a brand's free one (lib/brands.ts, by URL) */
+export const folderSkin = (id?: string): { back: number | { uri: string }; front: number | { uri: string }; tex: number | { uri: string } | null } | undefined =>
+  id ? FOLDER_SKINS.find((s) => s.id === id) || brandSkin(id) : undefined;

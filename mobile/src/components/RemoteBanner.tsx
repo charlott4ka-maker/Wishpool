@@ -8,11 +8,12 @@ import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { ChevronRight, X } from "lucide-react-native";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Pressable, View } from "react-native";
 
 import { useAuth } from "../auth/AuthContext";
 import { useT } from "../i18n";
+import { brandEv, useBrands } from "../lib/brands";
 import { haptic } from "../lib/haptics";
 import { onToday, RemoteBanner as Banner, useRemoteConfig } from "../lib/remoteConfig";
 import { usePrefs } from "../settings/prefs";
@@ -56,6 +57,7 @@ export function useRemoteBanner(screen: "wishes" | "rooms" = "wishes"): { banner
   const { status } = useAuth();
   const { lang } = useT();
   const demo = usePrefs().demo;
+  const brands = useBrands();
   // shared by both tabs: a banner closed on Wishes is gone on Rooms at once
   const [closed, setClosed] = useState<string[] | null>(closedNow);
   useEffect(() => {
@@ -81,20 +83,40 @@ export function useRemoteBanner(screen: "wishes" | "rooms" = "wishes"): { banner
   const here = (sc?: string) => (sc || "wishes") === "both" || (sc || "wishes") === screen;
   const banner =
     banners.find((b) => here(b.screens) && (b.audience === "all" || b.audience === who) && onToday(b.from, b.until) && !closed.includes(b.id) && (b.text[lang] || b.text.en || b.text.uk || b.text.ru)) ||
+    // a brand's «Добірка» (lib/brands.ts): on Wishes, in the brand's colour; a tap opens the tab
+    (screen === "wishes" ? brandBanner(brands, closed, lang) : null) ||
     // our own seasonal one when the admin page has none: Secret Santa till Christmas
     (season.newYear && here(season.santaScreens || "both") && who === "signedIn" && Date.now() < SANTA_UNTIL && !closed.includes(SANTA_BANNER.id) ? SANTA_BANNER : null);
   return { banner, close };
+}
+
+function brandBanner(brands: ReturnType<typeof useBrands>, closed: string[], lang: string): Banner | null {
+  const b = brands.find((x) => x.banner?.on && !closed.includes("brand-" + x.id) && ((x.banner.text as Record<string, string>)[lang] || x.banner.text.uk));
+  if (!b) return null;
+  return { id: "brand-" + b.id, audience: "all", text: b.banner.text, color1: b.accent, color2: b.accent, textColor: "#FFFFFF", sticker: b.banner.sticker ? "stk:" + b.banner.sticker : "", action: "brand", url: "", dismissible: true };
 }
 
 export function RemoteBanner({ banner, onClose }: { banner: Banner; onClose: () => void }) {
   const router = useRouter();
   const { lang } = useT();
   const text = banner.text[lang] || banner.text.en || banner.text.uk || banner.text.ru || "";
+  const brandId = banner.action === "brand" ? banner.id.slice(6) : "";
+  const seen = useRef("");
+  useEffect(() => {
+    if (brandId && seen.current !== brandId) {
+      seen.current = brandId;
+      brandEv("banner_view", brandId);
+    }
+  }, [brandId]);
   const tap = () => {
     if (banner.action === "none") return;
     haptic("light");
     if (banner.action === "signin") router.push("/sign-in-options");
-    else if (banner.action === "santa") router.push({ pathname: "/room/new", params: { preset: "santa" } });
+    else if (banner.action === "brand") {
+      brandEv("banner_tap", brandId);
+      brandEv("open", brandId, undefined, "banner");
+      router.navigate("/ideas");
+    } else if (banner.action === "santa") router.push({ pathname: "/room/new", params: { preset: "santa" } });
     else if (banner.url) WebBrowser.openBrowserAsync(banner.url).catch(() => {});
   };
   return (
@@ -114,6 +136,7 @@ export function RemoteBanner({ banner, onClose }: { banner: Banner; onClose: () 
               onPress={() => {
                 if (!banner.dismissible) return tap();
                 haptic("light");
+                if (brandId) brandEv("banner_close", brandId);
                 onClose();
               }}
               style={{ width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(255,255,255,0.15)" }}

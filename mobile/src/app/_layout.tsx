@@ -141,6 +141,11 @@ function Gate() {
             <Stack.Screen name="room/add" options={FIT_SHEET} />
             <Stack.Screen name="room/draw" options={FIT_SHEET} />
             <Stack.Screen name="room/member" options={FIT_SHEET} />
+            {/* «Добірки» (lib/brands.ts): a category and a product are pushed, adding and the price filter are sheets */}
+            <Stack.Screen name="ideas/category" />
+            <Stack.Screen name="ideas/product" />
+            <Stack.Screen name="ideas/add" options={FIT_SHEET} />
+            <Stack.Screen name="ideas/price" options={FIT_SHEET} />
             <Stack.Screen name="room/pick" options={FIT_SHEET} />
             <Stack.Screen name="birthday" options={FIT_SHEET} />
             <Stack.Screen name="profile-edit" options={FIT_SHEET} />

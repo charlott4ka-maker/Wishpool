@@ -39,6 +39,8 @@ import { useSubscription } from "../../subscription/SubscriptionContext";
 import { C, hex, ROOM_COLORS } from "../../theme/tokens";
 import { defaultSticker, NEW_YEAR_STICKERS, PREMIUM_ENABLED } from "../../subscription/featureFlags";
 import { orderedSkins } from "../../lib/folderSkins";
+import { brandAsset, brandEv, brandOfSticker, useBrands } from "../../lib/brands";
+import { BrandLogo } from "../../components/brands/BrandBits";
 import { useRemoteConfig } from "../../lib/remoteConfig";
 import type { RoomType } from "../../types";
 import { useAccent } from "../../theme/accent";
@@ -107,6 +109,9 @@ export default function CreateRoomScreen() {
   const [skin, setSkin] = useState(editing?.skin || "");
   // premium folders in the order set on the admin page
   const skins = orderedSkins(useRemoteConfig().folders);
+  // brands' free folders («Добірки», lib/brands.ts): first, for everyone, with the brand's wordmark
+  const brands = useBrands();
+  const brandSkins = brands.flatMap((b) => (b.skins || []).map((k) => ({ id: `b_${b.id}_${k.id}`, back: { uri: brandAsset(k.back) }, front: { uri: brandAsset(k.front) }, b })));
   const [lookOpen, setLookOpen] = useState(false);
   const [lookScrolled, setLookScrolled] = useState(false);
   // the look sheet is an RN Modal: a screen pushed over it (the paywall) left it
@@ -238,6 +243,14 @@ export default function CreateRoomScreen() {
   const [tried, setTried] = useState(false);
   const ready = !bday || (!!date && (mode === "self" || !!celName.trim()));
 
+  // «Добірки» stats: a brand folder or a brand sticker went onto a room
+  const logBrandPicks = () => {
+    const bs = brandSkins.find((k) => k.id === skin);
+    if (bs) brandEv("folder_skin_applied", bs.b.id, undefined, skin);
+    const bk = brandOfSticker(brands, emoji);
+    if (bk) brandEv("sticker_used", bk.id, undefined, emoji);
+  };
+
   const submit = async () => {
     if (busy || isStickerLocked(emoji)) return;
     // no greyed-out Create: a tap with a missing field outlines it in red
@@ -249,6 +262,7 @@ export default function CreateRoomScreen() {
     const extra = bday ? { eventDate: date || undefined, eventTitle: "", bdayMode: mode, celebrantName: mode === "other" ? celName.trim() : "" } : swapDate && date ? { eventDate: date } : {};
     try {
       if (editing) {
+        logBrandPicks();
         await updateRoom(editing.id, { name: title, emoji, tint, stickerPos, skin, charms, ...(online ? {} : { cover: coverDraft || editing.cover }), ...(bday ? { eventDate: date || undefined, ...(mode === "other" ? { celebrantName: celName.trim() } : {}) } : swapDate ? { eventDate: date || "" } : {}) });
         if (online && coverDraft) await api.setRoomCover(editing.id, coverDraft).then(() => refresh()).catch(() => toast.error(t("toastError")));
         rememberStickers([emoji, ...charms.map((c) => c.e)]);
@@ -257,6 +271,7 @@ export default function CreateRoomScreen() {
         toast.success(t("toastSaved"), { root: true });
         return;
       }
+      logBrandPicks();
       const id = await createRoom({ name: title, type: preset.type, emoji, tint, stickerPos, skin, charms, ...(online ? {} : { cover: coverDraft || undefined }), ...extra } as Parameters<typeof createRoom>[0]);
       rememberStickers([emoji, ...charms.map((c) => c.e)]);
       // the own photo goes up once the room exists
@@ -505,6 +520,31 @@ export default function CreateRoomScreen() {
             </View>
           ) : (
             <View>
+            {brandSkins.length ? (
+              <View className="mb-2 flex-row flex-wrap" style={{ marginHorizontal: -4 }}>
+                {brandSkins.map((k) => {
+                  const on = skin === k.id;
+                  return (
+                    <View key={k.id} style={{ width: "33.333%", padding: 4 }}>
+                      <Pressable
+                        onPress={() => {
+                          haptic("select");
+                          setSkin(k.id);
+                        }}
+                        className="items-center justify-center overflow-hidden rounded-2xl"
+                        style={{ aspectRatio: 1.12, backgroundColor: on ? C.blueSoft : C.card2, borderWidth: 1.5, borderColor: on ? C.blue : "transparent" }}
+                      >
+                        <Image source={k.back} style={{ position: "absolute", width: "86%", height: "77%" }} contentFit="fill" />
+                        <Image source={k.front} style={{ position: "absolute", width: "86%", height: "77%" }} contentFit="fill" />
+                        <View className="absolute right-1.5 top-1.5 rounded-full px-1.5 py-1" style={{ backgroundColor: "rgba(0,0,0,0.55)" }}>
+                          <BrandLogo b={k.b} height={8} />
+                        </View>
+                      </Pressable>
+                    </View>
+                  );
+                })}
+              </View>
+            ) : null}
             {/* locked: as many rows as the sheet shows, the last one cut and faded out */}
             <Animated.View style={foldersLocked ? [{ marginBottom: 16, overflow: "hidden" as const }, gridStyle] : { marginBottom: 16 }}>
             <View className="flex-row flex-wrap" style={{ marginHorizontal: -4 }}>

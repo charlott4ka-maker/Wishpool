@@ -20,6 +20,7 @@ import { checkoutOk, onStarsPaid, starsRoutes } from "./stars.js";
 import { broadcastRoutes } from "./broadcast.js";
 import { supportRoutes } from "./support.js";
 import { insightsRoutes } from "./insights.js";
+import { brandRoutes } from "./brands.js";
 import { siteRoutes } from "./site.js";
 
 export async function createApp() {
@@ -319,6 +320,7 @@ export async function createApp() {
   supportRoutes(api, store, (req) => isAdmin(req.user.id));
   insightsRoutes(api, store, (req) => isAdmin(req.user.id));
   siteRoutes(app, api, store, (req) => isAdmin(req.user.id));
+  brandRoutes(app, api, store, (req) => isAdmin(req.user.id));
   friendRoutes(api, store);
   // push addresses of the iPhone app (server/push.js)
   pushRoutes(api, store);

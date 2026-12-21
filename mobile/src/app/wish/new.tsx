@@ -36,6 +36,7 @@ import { fetchLinkPreview } from "../../services/linkPreview";
 import { useWishpool, wishImages } from "../../store/WishpoolContext";
 import { defaultSticker, PLAN_LIMITS, PREMIUM_ENABLED } from "../../subscription/featureFlags";
 import { wishAdded } from "../../lib/review";
+import { brandEv, brandOfSticker, useBrands } from "../../lib/brands";
 import { usePrefs } from "../../settings/prefs";
 import { useSubscription } from "../../subscription/SubscriptionContext";
 import { C } from "../../theme/tokens";
@@ -55,6 +56,7 @@ async function toDataUrl(uri: string): Promise<string> {
 
 export default function AddWishScreen() {
   useAccent(); // re-render in place when the app colour changes
+  const brands = useBrands();
   const { t, lang } = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
@@ -180,7 +182,11 @@ export default function AddWishScreen() {
         const affiliate = raw ? toAffiliateUrl(resolved.current && raw === lastLink.current ? resolved.current : raw).url : null;
         await addWish({ emoji, images: pics, image: pics[0] || null, link: affiliate, title: title.trim(), price: priceMode === "range" ? priceRangeText(priceA.trim(), priceB.trim(), lang, t) : withCurrency(price, lang), note: note.trim(), rooms: inRooms });
         // a sticker wish saved: its sticker joins Recent
-        if (!thumbs.length) rememberStickers([emoji]);
+        if (!thumbs.length) {
+          rememberStickers([emoji]);
+          const bk = brandOfSticker(brands, emoji);
+          if (bk) brandEv("sticker_used", bk.id, undefined, emoji);
+        }
       };
       router.back();
       startUpload({ thumbs, emoji: thumbs.length ? undefined : emoji, run, onDone: () => wishAdded(demo) });
@@ -195,7 +201,11 @@ export default function AddWishScreen() {
       const data = { emoji, images: pics, image: pics[0] || null, link: affiliate, title: title.trim(), price: priceMode === "range" ? priceRangeText(priceA.trim(), priceB.trim(), lang, t) : withCurrency(price, lang), note: note.trim(), rooms: inRooms };
       if (initial) await updateWish(initial.id, data);
       else await addWish(data);
-      if (cover !== "photo") rememberStickers([emoji]);
+      if (cover !== "photo") {
+        rememberStickers([emoji]);
+        const bk = brandOfSticker(brands, emoji);
+        if (bk && emoji !== initial?.emoji) brandEv("sticker_used", bk.id, undefined, emoji);
+      }
       haptic("success");
       router.back();
       toast.success(t(initial ? "toastSaved" : "toastWishAdded"), { root: true });
