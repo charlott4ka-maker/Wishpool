@@ -7,6 +7,7 @@ import Animated, { Easing, runOnJS, useAnimatedStyle, useSharedValue, withDelay,
 
 import { useT } from "../i18n";
 import { haptic } from "../lib/haptics";
+import { drawRevealed } from "../lib/review";
 import type { Member } from "../types";
 import { Sticker } from "./Sticker";
 import { Avatar, Pill, Txt } from "./ui";
@@ -46,6 +47,8 @@ export function DrawReveal({ roomId, target }: { roomId: string; target: Member 
   const close = () => {
     setOpen(false);
     AsyncStorage.setItem(key, "1").catch(() => {});
+    // they have just seen who they got: the happiest moment the app has
+    drawRevealed();
   };
   return (
     <Modal visible={open} transparent animationType="fade" onRequestClose={close}>

@@ -62,7 +62,8 @@ export default function AddWishScreen() {
   const insets = useSafeAreaInsets();
   // link: shared into Wishpool from another app (ShareIntentHandler)
   // room: "New wish" from inside a room puts it in that room right away
-  const { id, link: sharedLink, room: presetRoom } = useLocalSearchParams<{ id?: string; link?: string; room?: string }>();
+  // paste: the widget's "Paste" button, the link is already on the clipboard
+  const { id, link: sharedLink, room: presetRoom, paste: pasteNow } = useLocalSearchParams<{ id?: string; link?: string; room?: string; paste?: string }>();
   const { wishes, rooms, addWish, updateWish, ready: dataReady, online, admin } = useWishpool();
   const demo = usePrefs().demo;
   const { photoLimit, isPremium, isStickerLocked, loading: subLoading } = useSubscription();
@@ -149,9 +150,18 @@ export default function AddWishScreen() {
   }, [link, photoLimit]);
 
   // A link on the clipboard: offer to paste it (hasUrl doesn't read the text,
-  // so iOS shows no paste prompt until the button is tapped)
+  // so iOS shows no paste prompt until the button is tapped). Coming from the
+  // widget's "Paste" the tap already happened, so read it right away.
   useEffect(() => {
     if (initial || link) return;
+    if (pasteNow) {
+      (async () => {
+        const url = (await Clipboard.getUrlAsync().catch(() => null)) || (await Clipboard.getStringAsync().catch(() => ""));
+        if (url && /^https?:\/\//i.test(url.trim())) setLink(url.trim());
+        else setClip(await Clipboard.hasUrlAsync().catch(() => false));
+      })();
+      return;
+    }
     Clipboard.hasUrlAsync()
       .then(setClip)
       .catch(() => {});

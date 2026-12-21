@@ -5,7 +5,7 @@
 import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
-import { Check, X } from "lucide-react-native";
+import { Check, Folder, ImagePlus, LayoutGrid, Palette, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -16,13 +16,14 @@ import { IN_TG } from "../lib/telegram";
 import { useT } from "../i18n";
 import { DAY_FORMS, plural } from "../lib/dates";
 import { haptic } from "../lib/haptics";
-import { PREMIUM_ENABLED } from "../subscription/featureFlags";
+import { PLAN_LIMITS, PREMIUM_ENABLED } from "../subscription/featureFlags";
 import type { PremiumPackage } from "../subscription/purchases";
 import { useSubscription } from "../subscription/SubscriptionContext";
 import { EdgeGlow } from "../components/EdgeGlow";
 import { C } from "../theme/tokens";
 import { useWishpool } from "../store/WishpoolContext";
 import { useAccent } from "../theme/accent";
+import { paywallShown } from "../lib/review";
 import { track } from "../lib/track";
 
 // Our terms (they point to Apple's standard EULA too).
@@ -30,6 +31,18 @@ const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || "https://wishpool.clickbr
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || "https://wishpool.clickbrickk.com/privacy";
 
 const ORDER: Record<string, number> = { annual: 0, monthly: 1 };
+
+// What Premium gives, a line each, the strongest first: the tiles are the ones
+// from the Premium page. No blue tile here, it would sink into the
+// glow; folders take the purple one.
+const PERK_ROWS = [
+  // folders and stickers share a row: with the widgets added, five rows was a
+  // list to read rather than four things to want (her call, 2026-12-17)
+  { icon: Folder, tint: "#AF52DE", key: "pwPerkLooks" },
+  { icon: LayoutGrid, tint: "#FF3B30", key: "pwPerkWidgets" },
+  { icon: ImagePlus, tint: "#FF4D8D", key: "pwPerkPhotos" },
+  { icon: Palette, tint: "#34C759", key: "pwPerkTheme" },
+] as const;
 
 export default function PaywallRoute() {
   useAccent(); // re-render in place when the app colour changes
@@ -43,6 +56,9 @@ function Paywall() {
   const { src } = useLocalSearchParams<{ src?: string }>();
   useEffect(() => {
     track("paywall_open");
+    // nobody rates an app that has just asked them for money: lib/review.ts
+    // keeps the rating prompt away for a few minutes
+    paywallShown();
     if (src === "widget") track("open_widget");
     if (src === "onboarding") track("paywall_onboarding");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
@@ -118,17 +134,34 @@ function Paywall() {
       {/* the Profile card's glow, coming down from the top edge */}
       <EdgeGlow side="top" />
 
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 16, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
+      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 4, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
         <Pressable onPress={() => router.back()} className="h-sm w-sm items-center justify-center rounded-full bg-white/15" accessibilityLabel={t("back")}>
           <X size={20} color="#fff" />
         </Pressable>
 
-        {/* our glass star on top, the title and line under it, centred */}
-        <View className="flex-1 items-center justify-center py-8">
+        {/* our glass star on top, then the product's own name: Wishpool white and
+            Premium in the light blue she picked, #8FC4FF: the accent blue sank
+            into the deep blue glow behind the headline.
+            No line under it, the perks say what it gives. */}
+        <View className="items-center pt-8">
           <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92, marginBottom: 16 }} contentFit="contain" />
-          <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2 }}>Wishpool</Txt>
-          <Txt className="text-center font-m800 text-[40px] leading-[44px]" style={{ letterSpacing: -1.2, color: "#8FC4FF" }}>Premium</Txt>
-          <Txt className="mt-3 max-w-[300px] text-center text-[16px] leading-[22px]" style={{ color: "rgba(255,255,255,0.82)" }}>{isPremium ? t("premiumActive") : t(IN_TG ? "premiumTgSub" : "premiumCardSub")}</Txt>
+          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[34px] leading-[38px] text-white" style={{ letterSpacing: -1 }}>Wishpool</Txt>
+          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[34px] leading-[38px]" style={{ letterSpacing: -1, color: "#8FC4FF" }}>Premium</Txt>
+        </View>
+
+        {/* what Premium gives: centred in the space left, so the gap up to the
+            title and the gap down to the plans are the same */}
+        <View className="flex-1 justify-center py-8">
+          <View className="gap-4">
+            {PERK_ROWS.map(({ icon: Icon, tint, key }) => (
+              <View key={key} className="flex-row items-center gap-4">
+                <View className="items-center justify-center" style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: tint }}>
+                  <Icon size={19} color="#fff" strokeWidth={2.2} />
+                </View>
+                <Txt className="flex-1 font-m600 text-[16px] leading-[21px]">{t(key, { n: PLAN_LIMITS.premium.photosPerWish })}</Txt>
+              </View>
+            ))}
+          </View>
         </View>
 
         {isPremium ? (
@@ -189,7 +222,7 @@ function Paywall() {
           </>
         )}
 
-        <View className="mt-6 flex-row items-center justify-center gap-3">
+        <View className="mt-3 flex-row items-center justify-center gap-3">
           <FooterLink label={t("legalTerms")} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} />
           {PRIVACY_URL ? (
             <>
