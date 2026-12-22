@@ -15,7 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useAuth } from "../auth/AuthContext";
 import { useFriendList } from "../components/FriendPicker";
 import { Press } from "../components/Press";
-import { SheetHeader } from "../components/SheetHeader";
+import { FormHeader, formHeaderSpace } from "../components/SheetHeader";
 import { toast, ToastHost } from "../components/Toast";
 import { Avatar, Field, Pill, Segmented, Txt } from "../components/ui";
 import { useT } from "../i18n";
@@ -65,6 +65,7 @@ export default function GiftAi() {
   const [aboutErr, setAboutErr] = useState(false);
   const [added, setAdded] = useState<string[]>([]);
   const scroll = useRef<ScrollView>(null);
+  const [scrolled, setScrolled] = useState(false);
 
   // pick the first person once the list arrives
   const picked = useRef(false);
@@ -145,8 +146,8 @@ export default function GiftAi() {
 
   return (
     <View className="flex-1 bg-card">
-      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 24, paddingBottom: insets.bottom + 24 }}>
-        <SheetHeader title={t("aiTitle")} />
+      {/* a full-screen form like New wish: the title and the close stay pinned */}
+      <ScrollView ref={scroll} className="flex-1" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false} scrollEventThrottle={16} onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 4)} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: formHeaderSpace(insets.top), paddingBottom: insets.bottom + 24 }}>
         <Segmented options={[["friend", t("aiForFriend")], ["me", t("aiForMe")]]} value={mode} onChange={switchMode} neutral className="mb-6" />
 
         {mode === "friend" ? (
@@ -226,6 +227,7 @@ export default function GiftAi() {
           </View>
         ) : null}
       </ScrollView>
+      <FormHeader title={t("aiTitle")} scrolled={scrolled} />
       <ToastHost />
     </View>
   );

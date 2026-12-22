@@ -3,9 +3,8 @@
 // A tap opens "What to gift?" (app/gift-ai.tsx); a guest gets the sign-in sheet.
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { useEffect } from "react";
 import { Platform, Pressable, View } from "react-native";
-import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { useAnimatedStyle, useSharedValue, withSpring } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "../auth/AuthContext";
@@ -21,15 +20,9 @@ export function AiStar() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const { status } = useAuth();
-  const float = useSharedValue(0);
+  // it stands still (the endless drift was taken off); only the press spring moves it
   const press = useSharedValue(1);
-  useEffect(() => {
-    // a slow drift, not a bounce: up 5pt and back over ~3.6s, forever
-    float.value = withRepeat(withSequence(withTiming(1, { duration: 1800, easing: Easing.inOut(Easing.sin) }), withTiming(0, { duration: 1800, easing: Easing.inOut(Easing.sin) })), -1);
-  }, [float]);
-  const starStyle = useAnimatedStyle(() => ({
-    transform: [{ translateY: -5 * float.value }, { rotate: `${-4 + 8 * float.value}deg` }, { scale: press.value }],
-  }));
+  const starStyle = useAnimatedStyle(() => ({ transform: [{ scale: press.value }] }));
 
   const open = () => {
     haptic("light");

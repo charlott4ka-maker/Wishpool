@@ -25,10 +25,25 @@ export function BrandLogo({ b, height, color = "#fff" }: { b: Brand; height: num
 const HEIGHTS = [268, 244, 256, 248, 252, 268, 272, 256, 260, 240];
 const heightOf = (id: string) => HEIGHTS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % HEIGHTS.length];
 
+/** A bright card colour (NOSKAR's red) toned down to the dark plates the rest use
+ *  (ORNER's #2D2649, #193A2D...): mixed into the block colour until its brightest
+ *  channel is about theirs. Dark colours pass as they are. */
+export function plateColor(hex: string) {
+  const m = /^#?([0-9a-f]{6})$/i.exec(hex || "");
+  if (!m) return hex;
+  const n = parseInt(m[1], 16);
+  const c = [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  const bg = [0x15, 0x18, 0x1d];
+  const top = Math.max(...c);
+  if (top <= 80) return hex;
+  const a = (72 - 29) / (top - 29);
+  return "#" + c.map((v, i) => Math.round(v * a + bg[i] * (1 - a)).toString(16).padStart(2, "0")).join("");
+}
+
 export function CategoryCard({ c, lang, onPress }: { c: BrandCategory; lang: string; onPress: () => void }) {
   const pics = c.pics.map(brandAsset);
   return (
-    <Press scaleTo={0.97} onPress={() => { haptic("light"); onPress(); }} style={{ height: heightOf(c.id), backgroundColor: c.color, borderRadius: 28, paddingTop: 12, paddingBottom: 20, paddingHorizontal: 16, justifyContent: "flex-end", overflow: "hidden" }}>
+    <Press scaleTo={0.97} onPress={() => { haptic("light"); onPress(); }} style={{ height: heightOf(c.id), backgroundColor: plateColor(c.color), borderRadius: 28, paddingTop: 12, paddingBottom: 20, paddingHorizontal: 16, justifyContent: "flex-end", overflow: "hidden" }}>
       <View style={{ flex: 1 }}>
         {pics.length >= 2 ? (
           <>

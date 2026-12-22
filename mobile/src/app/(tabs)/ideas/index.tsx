@@ -8,7 +8,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { RefreshCw } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Platform, ScrollView, StyleSheet, View } from "react-native";
+import { Platform, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import Animated, { Easing, FadeIn, FadeOut, interpolate, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -16,7 +16,7 @@ import { BrandLogo, CategoryCard, ideasWord } from "../../../components/brands/B
 import { Press } from "../../../components/Press";
 import { TabBarFade } from "../../../components/TabBarFade";
 import { BLOCK_GAP, BLOCK_R, TabHeader } from "../../../components/TabHeader";
-import { Txt } from "../../../components/ui";
+import { Empty, Pill, Txt } from "../../../components/ui";
 import { useT } from "../../../i18n";
 import { Brand, brandAsset, BrandCategory, brandEv, useBrands } from "../../../lib/brands";
 import { haptic } from "../../../lib/haptics";
@@ -44,6 +44,7 @@ export default function IdeasScreen() {
   const { t, lang } = useT();
   const router = useRouter();
   const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
   const brands = useBrands();
   const [tag, setTag] = useState<Tag>(null);
   const [order, setOrder] = useState<Record<string, string[]>>({});
@@ -74,16 +75,29 @@ export default function IdeasScreen() {
   };
 
   const web = Platform.OS === "web";
+  // a brand with nothing under the picked chip leaves the feed, its title too
+  const feed = brands
+    .map((b) => {
+      let cats = shownCats(b);
+      const ord = order[b.id];
+      if (ord) cats = [...cats].sort((x, y) => ord.indexOf(x.id) - ord.indexOf(y.id));
+      if (tag) cats = cats.filter((c) => c.tags.includes(tag));
+      return { b, cats };
+    })
+    .filter((x) => x.cats.length);
+  // the empty state sits in the middle of the free space above the chips
+  const emptyH = Math.max(320, height - insets.top - 200 - (web ? 120 : insets.bottom + 120));
   return (
     <View className="flex-1 bg-bg">
       <TabHeader title={t("tabIdeas")} />
       <View style={{ flex: 1, marginTop: BLOCK_GAP, backgroundColor: C.card, borderTopLeftRadius: BLOCK_R, borderTopRightRadius: BLOCK_R, overflow: "hidden" }}>
         <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 20, paddingBottom: web ? 96 : insets.bottom + 160 }}>
-          {brands.map((b, k) => {
-            let cats = shownCats(b);
-            const ord = order[b.id];
-            if (ord) cats = [...cats].sort((x, y) => ord.indexOf(x.id) - ord.indexOf(y.id));
-            if (tag) cats = cats.filter((c) => c.tags.includes(tag));
+          {feed.length === 0 ? (
+            <View style={{ minHeight: emptyH }}>
+              <Empty fill emoji="stk:eyes" tilt={0} title={t("ideasNoneTitle")} sub={t("ideasNoneSub")} action={<Pill onPress={() => setTag(null)}>{t("ideasShowAll")}</Pill>} />
+            </View>
+          ) : null}
+          {feed.map(({ b, cats }, k) => {
             const left = cats.filter((_, i) => i % 2 === 0);
             const right = cats.filter((_, i) => i % 2 === 1);
             return (
