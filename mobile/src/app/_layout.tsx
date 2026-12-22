@@ -131,7 +131,8 @@ function Gate() {
             <Stack.Screen name="friends" />
             <Stack.Screen name="friends-guest" options={FIT_SHEET} />
             <Stack.Screen name="notify-ask" options={FIT_SHEET} />
-            <Stack.Screen name="gift-ai" options={FULL_FORM} />
+            <Stack.Screen name="gift-ai" />
+            <Stack.Screen name="gift-ai-info" options={FIT_SHEET} />
             {/* the two long forms are full screen, not sheets: dragging the folder sticker
                 (and the photos) used to drag the sheet along */}
             <Stack.Screen name="wish/new" options={FULL_FORM} />

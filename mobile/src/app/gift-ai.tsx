@@ -1,23 +1,25 @@
-// "What to gift?": the AI gift helper behind the star on Wishes (components/AiStar).
-// Two modes: ideas for a friend (pick someone from your friends and rooms, the
-// server reads what they share with you; or describe someone in a few words),
-// or more ideas for your own wishlist. Five idea cards come back; a friend's
-// idea opens a shop search, your own one goes straight into the wishlist.
+// «Что подарить?»: the AI gift helper behind the star on Wishes (components/AiStar),
+// a chat like any AI assistant: back, its name and status, info (gift-ai-info sheet).
+// Quick asks over the field (a friend from your friends and rooms, "ideas for me",
+// "more"), or free text ("маме, 55, любит сад, до 2000 грн"). What was asked is kept
+// between messages, so a follow-up refines it. Each answer is a line plus idea
+// cards; a friend's idea opens a shop search, your own goes into the wishlist.
 // Three asks are free, then Premium (server/ai.js counts them).
 import * as WebBrowser from "expo-web-browser";
+import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { Check, Plus, Search, Sparkles } from "lucide-react-native";
+import { SymbolView } from "expo-symbols";
+import { ArrowUp, Check, ChevronLeft, Info, Plus, Search, Sparkles } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Linking, Platform, ScrollView, View } from "react-native";
-import Animated, { FadeIn } from "react-native-reanimated";
+import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, ScrollView, TextInput, View } from "react-native";
+import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "../auth/AuthContext";
 import { useFriendList } from "../components/FriendPicker";
 import { Press } from "../components/Press";
-import { FormHeader, formHeaderSpace } from "../components/SheetHeader";
 import { toast, ToastHost } from "../components/Toast";
-import { Avatar, Field, Pill, Segmented, Txt } from "../components/ui";
+import { Avatar, GlassCircle, Pill, Txt } from "../components/ui";
 import { useT } from "../i18n";
 import { haptic } from "../lib/haptics";
 import { track } from "../lib/track";
@@ -29,7 +31,13 @@ import { C } from "../theme/tokens";
 import type { Member } from "../types";
 
 type Mode = "friend" | "me";
-const OTHER = "__other";
+/** what the next request is about: kept between messages, so "до 1000 грн" after "Для Олега" still means Олег */
+type Ctx = { mode: Mode; friendId?: string; name?: string; about: string };
+type Msg =
+  | { id: number; from: "me"; text: string }
+  | { id: number; from: "ai"; text?: string; ideas?: AiIdea[]; mode?: Mode; error?: boolean };
+
+let seq = 0;
 
 export default function GiftAi() {
   useAccent(); // re-render in place when the app colour changes
@@ -55,26 +63,14 @@ export default function GiftAi() {
     return out.slice(0, 24);
   }, [friends, rooms, user?.id]);
 
-  const [mode, setMode] = useState<Mode>("friend");
-  const [who, setWho] = useState<string>(OTHER);
-  const [about, setAbout] = useState("");
-  const [budget, setBudget] = useState("");
+  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
-  const [ideas, setIdeas] = useState<AiIdea[] | null>(null);
   const [left, setLeft] = useState<number | null | undefined>(undefined);
-  const [aboutErr, setAboutErr] = useState(false);
   const [added, setAdded] = useState<string[]>([]);
+  const ctx = useRef<Ctx | null>(null);
   const scroll = useRef<ScrollView>(null);
-  const [scrolled, setScrolled] = useState(false);
 
-  // pick the first person once the list arrives
-  const picked = useRef(false);
-  useEffect(() => {
-    if (!picked.current && people.length) {
-      picked.current = true;
-      setWho(people[0].id);
-    }
-  }, [people]);
   useEffect(() => {
     if (isPremium) return setLeft(null);
     api.aiLeft().then((r) => setLeft(r.left)).catch(() => {});
@@ -83,40 +79,46 @@ export default function GiftAi() {
   const locked = !isPremium && left === 0;
   const paywall = () => {
     track("paywall_ai");
-    router.back();
-    // the sheet closes first, then the paywall (never push over an open sheet)
-    setTimeout(() => router.push({ pathname: "/paywall", params: { src: "ai" } }), 350);
+    router.push({ pathname: "/paywall", params: { src: "ai" } });
   };
 
-  const ask = async () => {
+  const run = async (c: Ctx, said: string) => {
     if (busy) return;
     if (locked) return paywall();
-    const other = mode === "friend" && who === OTHER;
-    if (other && !about.trim()) {
-      haptic("error");
-      return setAboutErr(true);
-    }
+    ctx.current = c;
+    setMsgs((m) => [...m, { id: ++seq, from: "me", text: said }]);
     setBusy(true);
     try {
-      const r = await api.aiIdeas({ mode, friendId: mode === "friend" && !other ? who : undefined, about: about.trim(), budget: budget.trim(), lang });
-      setIdeas(r.ideas);
+      const r = await api.aiIdeas({ mode: c.mode, friendId: c.friendId, about: c.about.slice(-200), budget: "", lang });
       setLeft(r.left);
-      setAdded([]);
       haptic("success");
-      setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 150);
+      setMsgs((m) => [...m, { id: ++seq, from: "ai", ideas: r.ideas, mode: c.mode, text: t(c.mode === "me" ? "aiReplyMe" : c.name ? "aiReplyFor" : "aiReplyFriend", { name: c.name || "" }) }]);
     } catch (e) {
       const code = e instanceof ApiError ? e.message : "";
       haptic("error");
       // Premium bought a moment ago can take a few seconds to reach the server
       if (code === "premium" && !isPremium) {
         setLeft(0);
+        setMsgs((m) => [...m, { id: ++seq, from: "ai", text: t("aiLeftNone"), error: true }]);
         return paywall();
       }
-      toast.error(t(code === "day_cap" ? "aiDayCap" : code.startsWith("ai_") || code === "premium" ? "aiBusy" : "toastError"));
+      setMsgs((m) => [...m, { id: ++seq, from: "ai", error: true, text: t(code === "day_cap" ? "aiDayCap" : code === "about_required" ? "aiNeedMore" : code.startsWith("ai_") || code === "premium" ? "aiBusy" : "toastError") }]);
     } finally {
       setBusy(false);
     }
   };
+
+  // free text: a new person when nothing was asked yet, else it adds to what was said
+  const send = () => {
+    const v = text.trim();
+    if (!v) return haptic("error");
+    setText("");
+    const c = ctx.current;
+    run(c ? { ...c, about: [c.about, v].filter(Boolean).join(". ") } : { mode: "friend", about: v }, v);
+  };
+  const forPerson = (m: Member) => run({ mode: "friend", friendId: m.id, name: m.name.split(" ")[0], about: "" }, t("aiChipFor", { name: m.name.split(" ")[0] }));
+  const forMe = () => run({ mode: "me", about: "" }, t("aiChipMe"));
+  const again = () => ctx.current && run(ctx.current, t("aiAgain"));
 
   const find = (q: string) => {
     track("ai_find");
@@ -138,106 +140,164 @@ export default function GiftAi() {
     }
   };
 
-  const switchMode = (m: Mode) => {
-    setMode(m);
-    setIdeas(null);
-    setAboutErr(false);
-  };
+  const status = left == null ? t("aiStatusPremium") : left > 0 ? t("aiLeft", { n: left }) : t("aiLeftNone");
+  // the quick asks over the field: people first, then ideas for me; after an answer, "more" leads
+  const chips: { key: string; label: string; onPress: () => void; avatar?: Member }[] = [
+    ...(ctx.current && msgs.length ? [{ key: "again", label: t("aiAgain"), onPress: again }] : []),
+    ...people.slice(0, 6).map((m) => ({ key: m.id, label: m.name.split(" ")[0], onPress: () => forPerson(m), avatar: m })),
+    { key: "me", label: t("aiChipMe"), onPress: forMe },
+  ];
 
   return (
-    <View className="flex-1 bg-card">
-      {/* a full-screen form like New wish: the title and the close stay pinned */}
-      <ScrollView ref={scroll} className="flex-1" keyboardShouldPersistTaps="handled" keyboardDismissMode="on-drag" automaticallyAdjustKeyboardInsets showsVerticalScrollIndicator={false} scrollEventThrottle={16} onScroll={(e) => setScrolled(e.nativeEvent.contentOffset.y > 4)} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: formHeaderSpace(insets.top), paddingBottom: insets.bottom + 24 }}>
-        <Segmented options={[["friend", t("aiForFriend")], ["me", t("aiForMe")]]} value={mode} onChange={switchMode} neutral className="mb-6" />
+    <KeyboardAvoidingView className="flex-1 bg-card" behavior={Platform.OS === "ios" ? "padding" : undefined}>
+      {/* like a chat: back, the assistant's name with a status line, info */}
+      <View className="flex-row items-center gap-3 px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
+        <GlassCircle onPress={() => router.back()} label={t("back")}>
+          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+        </GlassCircle>
+        <View className="flex-1">
+          <Txt numberOfLines={1} className="font-m800 text-[18px]">{t("aiName")}</Txt>
+          <Txt numberOfLines={1} className="font-m500 text-[12.5px] text-t2">{busy ? t("aiTyping") : t("aiOnline")}</Txt>
+        </View>
+        <GlassCircle onPress={() => router.push("/gift-ai-info")} label={t("aiInfo")}>
+          <Info size={20} color={C.t1} strokeWidth={1.5} absoluteStrokeWidth />
+        </GlassCircle>
+      </View>
 
-        {mode === "friend" ? (
-          <>
-            <Txt className="mb-2 font-m600 text-[13px] text-t2">{t("aiWho")}</Txt>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} className="-mx-4 mb-4" style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, gap: 12 }}>
-              {friends === null ? <ActivityIndicator color={C.t2} style={{ height: 72 }} /> : null}
-              {people.map((m) => (
-                <PersonChip key={m.id} on={who === m.id} label={m.name.split(" ")[0]} onPress={() => setWho(m.id)}>
-                  <Avatar m={m} size={52} />
-                </PersonChip>
-              ))}
-              <PersonChip on={who === OTHER} label={t("aiSomeoneElse")} onPress={() => setWho(OTHER)}>
-                <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: C.card2, alignItems: "center", justifyContent: "center" }}>
-                  <Plus size={22} color={C.t2} absoluteStrokeWidth strokeWidth={1.5} />
+      {msgs.length === 0 ? (
+        // centred in the free space: the star, hello, what to write, how many are left
+        <View className="flex-1 items-center justify-center px-8">
+          <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92 }} contentFit="contain" />
+          <Txt className="mt-6 text-center font-m800 text-[20px]">{t("aiHello")}</Txt>
+          <Txt className="mt-2 text-center text-[15px] leading-[21px] text-t2">{t("aiHelloSub")}</Txt>
+          <Txt className="mt-3 text-center text-[12.5px] text-t3">{status}</Txt>
+        </View>
+      ) : (
+        <ScrollView
+          ref={scroll}
+          className="flex-1"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+          onContentSizeChange={() => scroll.current?.scrollToEnd({ animated: true })}
+          contentContainerStyle={{ flexGrow: 1, justifyContent: "flex-end", padding: 16, gap: 12 }}
+        >
+          {msgs.map((m) =>
+            m.from === "me" ? (
+              <View key={m.id} style={{ alignSelf: "flex-end", maxWidth: "82%" }}>
+                <View className="rounded-[20px] bg-blue px-4 py-3">
+                  <Txt className="text-[15.5px] leading-[21px] text-white">{m.text}</Txt>
                 </View>
-              </PersonChip>
-            </ScrollView>
-            <Field
-              label={t("aiAbout")}
-              value={about}
-              onChangeText={(v) => {
-                setAbout(v);
-                if (v.trim()) setAboutErr(false);
-              }}
-              placeholder={t("aiAboutHint")}
-              maxLength={200}
-              error={aboutErr && t("requiredField")}
-            />
-          </>
-        ) : (
-          <Field label={t("aiAboutMe")} value={about} onChangeText={setAbout} placeholder={t("aiAboutMeHint")} maxLength={200} />
-        )}
-        <Field label={t("aiBudget")} value={budget} onChangeText={setBudget} placeholder={t("aiBudgetHint")} maxLength={40} />
-
-        {locked ? (
-          <Pill full onPress={paywall} icon={<Sparkles size={18} color="#fff" />}>{t("aiUnlock")}</Pill>
-        ) : (
-          <Pill full loading={busy} onPress={ask} icon={<Sparkles size={18} color="#fff" />}>{t(ideas ? "aiAgain" : "aiAsk")}</Pill>
-        )}
-        {left != null ? (
-          <Txt className="mt-3 text-center text-[13px] text-t3">{left > 0 ? t("aiLeft", { n: left }) : t("aiLeftNone")}</Txt>
-        ) : null}
-
-        {busy && !ideas ? (
-          <View className="mt-8 items-center gap-3">
-            <ActivityIndicator color={C.t2} />
-            <Txt className="text-[14px] text-t2">{t("aiThinking")}</Txt>
-          </View>
-        ) : null}
-
-        {ideas ? (
-          <View className="mt-6 gap-2" style={{ opacity: busy ? 0.5 : 1 }}>
-            {ideas.map((x, i) => (
-              <Animated.View key={x.title + i} entering={FadeIn.duration(250).delay(i * 60)}>
-                <View className="flex-row items-center gap-3 rounded-[20px] bg-raised p-4">
-                  <View className="flex-1">
-                    <Txt className="font-m700 text-[15.5px]" numberOfLines={2}>{x.title}</Txt>
-                    {x.price ? <Txt className="mt-0.5 font-m600 text-[13px] text-blueText">{x.price}</Txt> : null}
-                    {x.why ? <Txt className="mt-1 text-[13px] leading-[18px] text-t2">{x.why}</Txt> : null}
-                  </View>
-                  {mode === "me" ? (
-                    added.includes(x.title) ? (
-                    <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.blueSoft, alignItems: "center", justifyContent: "center" }}>
-                      <Check size={18} color={C.blueText} absoluteStrokeWidth strokeWidth={2} />
+              </View>
+            ) : (
+              <Animated.View key={m.id} entering={FadeIn.duration(250)} style={{ alignSelf: "stretch", gap: 8 }}>
+                {m.text ? (
+                  <View className="flex-row items-end gap-2">
+                    <Bot />
+                    <View className="rounded-[20px] bg-raised px-4 py-3" style={{ maxWidth: "78%" }}>
+                      <Txt className={`text-[15.5px] leading-[21px] ${m.error ? "text-t2" : "text-t1"}`}>{m.text}</Txt>
                     </View>
-                  ) : (
-                    <Pill size="sm" kind="soft" icon={<Plus size={14} color={C.blueText} />} onPress={() => toList(x)}>{t("aiToList")}</Pill>
-                  )
-                  ) : (
-                    <Pill size="sm" kind="soft" icon={<Search size={14} color={C.blueText} />} onPress={() => find(x.query || x.title)}>{t("aiFind")}</Pill>
-                  )}
-                </View>
+                  </View>
+                ) : null}
+                {(m.ideas || []).map((x, i) => (
+                  <Animated.View key={x.title + i} entering={FadeIn.duration(250).delay(120 + i * 70)} style={{ marginLeft: 36 }}>
+                  <View className="flex-row items-center gap-3 rounded-[20px] bg-raised p-4">
+                    <View className="flex-1">
+                      <Txt className="font-m700 text-[15.5px]" numberOfLines={2}>{x.title}</Txt>
+                      {x.price ? <Txt className="mt-0.5 font-m600 text-[13px] text-blueText">{x.price}</Txt> : null}
+                      {x.why ? <Txt className="mt-1 text-[13px] leading-[18px] text-t2">{x.why}</Txt> : null}
+                    </View>
+                    {m.mode === "me" ? (
+                      added.includes(x.title) ? (
+                        <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: C.blueSoft, alignItems: "center", justifyContent: "center" }}>
+                          <Check size={18} color={C.blueText} absoluteStrokeWidth strokeWidth={2} />
+                        </View>
+                      ) : (
+                        <Pill size="sm" kind="soft" icon={<Plus size={14} color={C.blueText} />} onPress={() => toList(x)}>{t("aiToList")}</Pill>
+                      )
+                    ) : (
+                      <Pill size="sm" kind="soft" icon={<Search size={14} color={C.blueText} />} onPress={() => find(x.query || x.title)}>{t("aiFind")}</Pill>
+                    )}
+                  </View>
+                  </Animated.View>
+                ))}
               </Animated.View>
+            ),
+          )}
+          {busy ? (
+            <Animated.View entering={FadeIn.duration(200)}>
+              <View className="flex-row items-end gap-2">
+                <Bot />
+                <View className="rounded-[20px] bg-raised px-4" style={{ height: 44, justifyContent: "center" }}>
+                  <Dots />
+                </View>
+              </View>
+            </Animated.View>
+          ) : null}
+          {!busy && msgs.length ? <Txt className="text-center text-[12.5px] text-t3">{status}</Txt> : null}
+        </ScrollView>
+      )}
+
+      {/* quick asks, then the field pinned above the keyboard */}
+      {locked ? (
+        <View className="px-4 pt-2" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
+          <Pill full onPress={paywall} icon={<Sparkles size={18} color="#fff" />}>{t("aiUnlock")}</Pill>
+        </View>
+      ) : (
+        <>
+          <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, gap: 8 }}>
+            {chips.map((c) => (
+              <Press key={c.key} onPress={() => { haptic("select"); c.onPress(); }} className="h-sm flex-row items-center gap-2 rounded-full bg-raised px-4" style={{ paddingLeft: c.avatar ? 6 : 16 }}>
+                {c.avatar ? <Avatar m={c.avatar} size={28} /> : null}
+                <Txt className="font-m600 text-[14px]">{c.label}</Txt>
+              </Press>
             ))}
-            <Txt className="mt-2 text-center text-[12.5px] text-t3">{t("aiNote")}</Txt>
+          </ScrollView>
+          <View className="flex-row items-end gap-2 px-4 pt-2" style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
+            <TextInput
+              value={text}
+              onChangeText={setText}
+              placeholder={t(ctx.current ? "aiPlaceholderMore" : "aiPlaceholder")}
+              placeholderTextColor={C.hint}
+              multiline
+              maxLength={200}
+              numberOfLines={1}
+              className="flex-1 rounded-[20px] bg-card2 px-4 font-m500 text-[16px] text-t1"
+              style={{ minHeight: 40, maxHeight: 120, paddingTop: 10, paddingBottom: 10 }}
+            />
+            {/* never greyed out: an empty tap just buzzes */}
+            <Press onPress={send} accessibilityLabel={t("supportSend")}>
+              <View className="h-sm w-[40px] items-center justify-center rounded-full bg-blue">
+                {busy ? <ActivityIndicator color="#fff" size="small" /> : <ArrowUp size={20} color="#fff" strokeWidth={2} absoluteStrokeWidth />}
+              </View>
+            </Press>
           </View>
-        ) : null}
-      </ScrollView>
-      <FormHeader title={t("aiTitle")} scrolled={scrolled} />
+        </>
+      )}
       <ToastHost />
-    </View>
+    </KeyboardAvoidingView>
   );
 }
 
-function PersonChip({ on, label, onPress, children }: { on: boolean; label: string; onPress: () => void; children: React.ReactNode }) {
+
+/** the assistant's face by its messages: our glass star */
+function Bot() {
+  return <Image source={require("../../assets/premium-star.png")} style={{ width: 28, height: 27 }} contentFit="contain" />;
+}
+
+/** "typing": three dots rising one after another while the answer is on its way */
+function Dot({ i }: { i: number }) {
+  const v = useSharedValue(0);
+  useEffect(() => {
+    v.value = withDelay(i * 160, withRepeat(withSequence(withTiming(1, { duration: 320 }), withTiming(0, { duration: 320 }), withTiming(0, { duration: 320 })), -1));
+  }, [i, v]);
+  const st = useAnimatedStyle(() => ({ opacity: 0.35 + 0.65 * v.value, transform: [{ translateY: -3 * v.value }] }));
+  return <Animated.View style={[{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.t2 }, st]} />;
+}
+function Dots() {
   return (
-    <Press onPress={() => { haptic("select"); onPress(); }} className="items-center" style={{ width: 64 }}>
-      <View style={{ padding: 2, borderRadius: 30, borderWidth: 2, borderColor: on ? C.blue : "transparent" }}>{children}</View>
-      <Txt className={`mt-1 text-center text-[12px] ${on ? "font-m700 text-t1" : "text-t2"}`} numberOfLines={1}>{label}</Txt>
-    </Press>
+    <View style={{ flexDirection: "row", gap: 5 }}>
+      {[0, 1, 2].map((i) => <Dot key={i} i={i} />)}
+    </View>
   );
 }
