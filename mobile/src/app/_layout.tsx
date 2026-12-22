@@ -34,6 +34,7 @@ import { accentVars, loadAccent, useAccent } from "../theme/accent";
 import { WIDGETS_ENABLED } from "../subscription/featureFlags";
 import { PushSync } from "../settings/PushSync";
 import { FirstPaywall } from "../components/FirstPaywall";
+import { AiBackAsk } from "../components/AiBackAsk";
 
 // The share extension's native module isn't in Expo Go.
 const IN_EXPO_GO = Constants.executionEnvironment === ExecutionEnvironment.StoreClient;
@@ -113,6 +114,7 @@ function Gate() {
         {inside ? <ReminderSync /> : null}
         {inside ? <PushSync /> : null}
         {inside ? <FirstPaywall /> : null}
+        {inside ? <AiBackAsk /> : null}
         {inside && WIDGETS_ENABLED ? <WidgetSync /> : null}
         {/* the accent: CSS variables for the classes (screens refresh their raw colours themselves) */}
         <View style={[{ flex: 1 }, vars(accentVars(acc))]}>

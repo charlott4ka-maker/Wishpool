@@ -35,6 +35,7 @@ export default function PoolScreen() {
   const snowFlag = useFlag("holidaySnow");
   const aiOn = useFlag("giftAi");
   const snowPref = usePrefs().snow;
+  const aiPref = usePrefs().aiStar !== false;
   const { season } = useRemoteConfig();
   const snowOn = snowPref && season.newYear;
   const { t } = useT();
@@ -188,7 +189,7 @@ export default function PoolScreen() {
       </View>
       <TabBarFade />
       {/* the gift helper (app/gift-ai.tsx): out of the way while searching */}
-      {aiOn && !searching ? <AiStar /> : null}
+      {aiOn && aiPref && !searching ? <AiStar /> : null}
       {/* the holiday season: light snow over the list (Settings › Snow) */}
       {snowOn && snowFlag && snowSeason() ? <HolidaySnow /> : null}
     </View>

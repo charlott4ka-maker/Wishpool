@@ -32,6 +32,8 @@ import { purchases } from "../subscription/purchases";
 import { useSubscription } from "../subscription/SubscriptionContext";
 import { C, hex } from "../theme/tokens";
 import { IN_TG } from "../lib/telegram";
+import { useFlag } from "../lib/flags";
+import { track } from "../lib/track";
 import { useAccent } from "../theme/accent";
 
 const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || "https://wishpool.clickbrickk.com/terms";
@@ -44,6 +46,7 @@ export default function SettingsScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const prefs = usePrefs();
+  const aiFlag = useFlag("giftAi");
   const { status, signOut } = useAuth();
   const { refresh, supportUnread } = useWishpool();
   const { season: { newYear } } = useRemoteConfig();
@@ -185,9 +188,10 @@ export default function SettingsScreen() {
           </SettingsGroup>
         ) : null}
 
-        <SettingsGroup title={t("setGeneral")}>
+        <SettingsGroup title={t("setGeneral")} footer={aiFlag ? t("setAiStarHint") : undefined}>
           <SettingsCell icon={Globe} tint="#5856D6" label={t("language")} value={LANG_SHORT[lang]} onPress={pickLanguage} />
           <SettingsCell icon={Vibrate} tint="#FF2D55" label={t("setHaptics")} toggle={{ value: prefs.haptics, onChange: (v) => setPref("haptics", v) }} />
+          {aiFlag ? <SettingsCell icon={Sparkles} tint="#00C7BE" label={t("setAiStar")} toggle={{ value: prefs.aiStar !== false, onChange: (v) => { setPref("aiStar", v); track(v ? "ai_star_on" : "ai_star_off"); } }} /> : null}
         </SettingsGroup>
 
         <SettingsGroup title={t("setAbout")}>

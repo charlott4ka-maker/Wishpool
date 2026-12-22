@@ -1,7 +1,8 @@
 // "Профіль": who you are, stats, Premium, language, sign out.
 
 import { useRouter } from "expo-router";
-import { Bell, Crown, Gift, Heart, Pencil, Settings, Users } from "lucide-react-native";
+import { Bell, Crown, Gift, Heart, Pencil, Settings, Sparkles, Users } from "lucide-react-native";
+import { track } from "../../lib/track";
 import { LinearGradient } from "expo-linear-gradient";
 import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
@@ -31,6 +32,7 @@ import { useFlag } from "../../lib/flags";
 export default function ProfileScreen() {
   useAccent(); // re-render in place when the app colour changes
   const premiumCardOn = useFlag("premiumCard");
+  const aiFlag = useFlag("giftAi");
   const { t } = useT();
   const insets = useSafeAreaInsets();
   const router = useRouter();
@@ -143,6 +145,8 @@ export default function ProfileScreen() {
             {/* once you have Premium: its own page (colour, icon, subscription) */}
             {showPremium(admin) && (isPremium || admin || PREVIEW_PREMIUM) ? <SettingsCell icon={Crown} tint={C.blue} label="Premium" onPress={() => router.push("/premium")} /> : null}
             <SettingsCell icon={Settings} tint="#8E8E93" label={t("settings")} onPress={() => router.push("/settings")} />
+            {/* always here, even with the star on Wishes hidden in Settings */}
+            {aiFlag ? <SettingsCell icon={Sparkles} tint="#00C7BE" label="Wishpool AI" onPress={() => { track("ai_profile"); router.push(status === "signedIn" ? "/gift-ai" : "/sign-in-options"); }} /> : null}
           </SettingsGroup>
         </View>
         {/* guest: just the button, the data-on-this-phone note lives on Wishes */}

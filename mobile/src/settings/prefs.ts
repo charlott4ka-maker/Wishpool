@@ -15,6 +15,8 @@ export type Prefs = {
   haptics: boolean;
   /** Light snow over Wishes in the holiday season (December to 7 January). */
   snow: boolean;
+  /** The Wishpool AI star on Wishes; off for people it bothers (Settings › General). */
+  aiStar: boolean;
   /** "YYYY-MM-DD"; friends get reminded (once the account is connected). */
   birthday: string | null;
   /** Your own name and photo (a small JPEG data URL), set on the profile; they win over the account's. */
@@ -35,6 +37,7 @@ const DEFAULTS: Prefs = {
   notifyGiftReminders: true,
   haptics: true,
   snow: true,
+  aiStar: true,
   birthday: null,
   displayName: null,
   avatar: null,
