@@ -148,14 +148,16 @@ export function createPgStore(q) {
     // what people pick: stickers, folders, colours (made since `since`), app colour and icon (events)
     async popular(since) {
       const top = async (sql) => (await q(sql, [since])).rows.map(r => ({ id: r.id, n: Number(r.n) }));
-      const [wishStickers, roomStickers, folders, colors, picks] = await Promise.all([
+      const [wishStickers, roomStickers, folders, colors, picks, actions] = await Promise.all([
         top(`SELECT emoji id, count(*) n FROM wishes WHERE emoji LIKE 'stk:%' AND created_at >= $1 GROUP BY 1 ORDER BY 2 DESC LIMIT 40`),
         top(`SELECT emoji id, count(*) n FROM rooms WHERE emoji LIKE 'stk:%' AND created_at >= $1 GROUP BY 1 ORDER BY 2 DESC LIMIT 40`),
         top(`SELECT skin id, count(*) n FROM rooms WHERE skin IS NOT NULL AND skin <> '' AND created_at >= $1 GROUP BY 1 ORDER BY 2 DESC LIMIT 40`),
         top(`SELECT lower(tint) id, count(*) n FROM rooms WHERE tint IS NOT NULL AND tint <> '' AND created_at >= $1 GROUP BY 1 ORDER BY 2 DESC LIMIT 20`),
         q(`SELECT name id, count(DISTINCT user_id) n FROM events WHERE (name LIKE 'accent\\_%' OR name LIKE 'icon\\_%' OR name LIKE 'paywall\\_%' OR name LIKE 'open\\_%') AND at >= $1 GROUP BY 1 ORDER BY 2 DESC`, [since]),
+        // everything else people did in the period (AI included), how often and how many people
+        q(`SELECT name, count(*) n, count(DISTINCT user_id) u FROM events WHERE NOT (name LIKE 'accent\\_%' OR name LIKE 'icon\\_%' OR name LIKE 'paywall\\_%' OR name LIKE 'open\\_%') AND at >= $1 GROUP BY 1 ORDER BY 2 DESC LIMIT 60`, [since]),
       ]);
-      return { wishStickers, roomStickers, folders, colors, picks: picks.rows.map(r => ({ id: r.id, n: Number(r.n) })) };
+      return { wishStickers, roomStickers, folders, colors, picks: picks.rows.map(r => ({ id: r.id, n: Number(r.n) })), actions: actions.rows.map(r => ({ name: r.name, n: Number(r.n), users: Number(r.u) })) };
     },
     async addSupportMsg(m, meta) {
       await q(`INSERT INTO support_msgs(id,user_id,author,text,at) VALUES($1,$2,$3,$4,$5)`, [m.id, m.userId, m.author, m.text, m.at]);

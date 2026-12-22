@@ -59,6 +59,7 @@ export function createMemStore() {
         wishStickers: top(ws, w => /^stk:/.test(w.emoji || "") && w.emoji), roomStickers: top(rs, r => /^stk:/.test(r.emoji || "") && r.emoji),
         folders: top(rs, r => r.skin || ""), colors: top(rs, r => (r.tint || "").toLowerCase(), 20),
         picks: Object.entries(picks).map(([id, u]) => ({ id, n: u.size })).sort((a, b) => b.n - a.n),
+        actions: (() => { const m = {}; for (const e of D.events) if (e.at >= since && !/^(accent|icon|paywall|open)_/.test(e.name)) { const x = (m[e.name] = m[e.name] || { name: e.name, n: 0, u: new Set() }); x.n++; x.u.add(e.userId); } return Object.values(m).map((x) => ({ name: x.name, n: x.n, users: x.u.size })).sort((a, b) => b.n - a.n).slice(0, 60); })(),
       };
     },
     async addSupportMsg(m, meta) {

@@ -582,7 +582,7 @@
   // ---------- stats ----------
   function kpi(n, label, sub) { return '<div class="kpi"><div class="n">' + n + '</div><div class="l">' + label + "</div>" + (sub ? '<div class="s">' + sub + "</div>" : "") + "</div>"; }
   // event names as in the Mini App's own stats screen (web/src/App.jsx)
-  var EVENT = { open: "Открыли приложение", tab_pool: "Вкладка «Желания»", tab_rooms: "Вкладка «Комнаты»", tab_profile: "Вкладка «Профиль»", ov_add: "Открыли «Новое желание»", ov_room: "Открыли комнату", ov_pool: "Добавить из моих желаний", ov_idea: "Идея подарка", ov_history: "История подарков", ov_invites: "Мои приглашения", ov_gate: "Экран приглашения", ov_analytics: "Аналитика", share_room: "Поделились комнатой", share_app: "Поделились приложением", onboard_done: "Прошли онбординг", s_wish: "Добавили желание", s_wish_link: "Добавили желание по ссылке", s_room_friends: "Создали комнату «Друзья»", s_room_couple: "Создали комнату «Пара»", s_room_birthday: "Создали комнату «День рождения»", s_join: "Вступили в комнату", s_take: "Взяли подарок", s_chip: "Скинулись", s_gifted: "Отметили «Мне подарили»" };
+  var EVENT = { open: "Открыли приложение", tab_pool: "Вкладка «Желания»", tab_rooms: "Вкладка «Комнаты»", tab_profile: "Вкладка «Профиль»", ov_add: "Открыли «Новое желание»", ov_room: "Открыли комнату", ov_pool: "Добавить из моих желаний", ov_idea: "Идея подарка", ov_history: "История подарков", ov_invites: "Мои приглашения", ov_gate: "Экран приглашения", ov_analytics: "Аналитика", share_room: "Поделились комнатой", share_app: "Поделились приложением", onboard_done: "Прошли онбординг", s_wish: "Добавили желание", s_wish_link: "Добавили желание по ссылке", s_room_friends: "Создали комнату «Друзья»", s_room_couple: "Создали комнату «Пара»", s_room_birthday: "Создали комнату «День рождения»", s_join: "Вступили в комнату", s_take: "Взяли подарок", s_chip: "Скинулись", s_gifted: "Отметили «Мне подарили»", s_room_santa: "Создали комнату «Тайный Санта»", s_room_family: "Создали комнату «Семья»" };
   function loadStats() {
     if (!$("stats").innerHTML) $("stats").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
     api("GET", "/admin/stats").then(function (s) {
@@ -598,7 +598,7 @@
         '<div class="kpis">' +
         kpi(s.online, "Сейчас в приложении", "за последние 5 минут") +
         kpi(s.active1, "Активных сегодня") + kpi(s.active7, "За 7 дней") + kpi(s.active30, "За 30 дней") +
-        kpi(s.total, "Всего пользователей", "из них iPhone: " + (s.ios || 0)) +
+        kpi(s.total, "Всего пользователей", "iPhone " + (s.ios || 0) + " · Telegram " + Math.max(0, s.total - (s.ios || 0))) +
         kpi(s.new1, "Новых сегодня", "за 7 дней: " + s.new7) +
         kpi(s.wishes, "Желаний", "за 7 дней: +" + s.wishes7) + kpi(s.rooms, "Комнат", "за 7 дней: +" + s.rooms7) +
         kpi(s.reserved, "Подарков взяли", "вскладчину: " + s.chips) + kpi(s.gifted, "Подарено") +
@@ -606,9 +606,7 @@
         "</div>" +
         '<h3 style="margin:24px 0 0">Последние 14 дней</h3><div class="chart">' + bars + "</div>" +
         '<div class="legend"><span><i style="background:var(--blue)"></i>Активные</span><span><i style="background:#34C759"></i>Новые</span></div>' +
-        (s.clicks && s.clicks.length ? '<h3 style="margin:24px 0 0">Что делают за 7 дней</h3><table class="ev">' + s.clicks.slice(0, 15).map(function (c) {
-          return "<tr><td>" + esc(EVENT[c.name] || c.name) + ' <span class="key">' + esc(c.name) + '</span></td><td class="n">' + c.n + " раз, " + c.users + " чел.</td></tr>";
-        }).join("") + "</table>" : "");
+        '<p class="hint" style="margin-top:16px">Здесь цифры на сейчас и за всё время. Что люди делают за неделю или месяц, воронка, возвраты, ИИ и оплата во вкладке «Аналитика».</p>';
     }).catch(function (e) { $("stats").innerHTML = '<p class="hint" style="margin-top:12px">Ошибка: ' + esc(e.message) + "</p>"; });
   }
   $("statsReload").onclick = loadStats;
@@ -706,7 +704,7 @@
   document.querySelectorAll("#insDays button").forEach(function (b) {
     b.onclick = function () { insDays = +b.dataset.d; document.querySelectorAll("#insDays button").forEach(function (x) { x.classList.toggle("on", x === b); }); loadInsights(); };
   });
-  var PICK = { paywall_open: "Открыли экран оплаты", paywall_onboarding: "Экран оплаты после знакомства (сам)", open_push: "Открыли из напоминания", open_widget: "Открыли из виджета", open_folder_tag: "Тапнули «Папка Premium» в комнате" };
+  var PICK = { paywall_open: "Открыли экран оплаты", paywall_onboarding: "Экран оплаты после знакомства (сам)", open_push: "Открыли из напоминания", open_widget: "Открыли из виджета", open_folder_tag: "Тапнули «Папка Premium» в комнате", paywall_ai: "Экран оплаты из ИИ" };
   function pickName(id) {
     if (PICK[id]) return PICK[id];
     if (id.indexOf("accent_") === 0) return "Цвет приложения: " + id.slice(7);
@@ -743,6 +741,37 @@
       bar(pw.bought, pw.open, "Оплатили") +
       "</div>";
   }
+  // Wishpool AI: how many people reach each step in the period
+  function aiHtml(acts, picks) {
+    var u = function (n) { var x = acts.filter(function (a) { return a.name === n; })[0]; return x ? x.users : 0; };
+    var c = function (n) { var x = acts.filter(function (a) { return a.name === n; })[0]; return x ? x.n : 0; };
+    var pw = (picks.filter(function (p) { return p.id === "paywall_ai"; })[0] || {}).n || 0;
+    var base = Math.max(u("ai_tip"), u("ai_star"), 1);
+    var pct = function (a, b) { return b ? Math.round(a / b * 100) + "%" : "–"; };
+    var bar = function (val, label, sub) {
+      return '<div class="st"><div class="top"><span>' + label + (sub ? ' <span class="hint">' + sub + "</span>" : "") + '</span><span><b>' + val + "</b> чел., " + pct(val, base) + '</span></div><div class="tr"><div class="fl" style="width:' + Math.max(2, val / base * 100) + '%"></div></div></div>';
+    };
+    if (!u("ai_tip") && !u("ai_star") && !c("ai_ideas")) return '<h3 style="margin:28px 0 0">Wishpool AI</h3><p class="hint">Пока никто не пользовался.</p>';
+    return '<h3 style="margin:28px 0 0">Wishpool AI</h3>' +
+      '<p class="hint" style="margin-top:4px">Разные люди за период. Ответов всего: ' + c("ai_ideas") + ", уточняющих вопросов: " + c("ai_ask") + ".</p>" +
+      '<div class="funnel">' +
+      bar(u("ai_tip"), "Увидели подсказку звезды", "нажали «Спробувати»: " + u("ai_tip_try")) +
+      bar(u("ai_star"), "Открыли ИИ") +
+      bar(u("ai_ideas"), "Получили идеи", "для друга " + u("ai_ideas_friend") + ", для себя " + u("ai_ideas_me")) +
+      bar(u("ai_add") + u("ai_wish_add"), "Добавили идею в вишлист") +
+      bar(u("ai_find"), "Искали в магазинах") +
+      bar(u("ai_wish") + u("ai_review"), "Premium: желание по ссылке и мнение", "желаний " + c("ai_wish") + ", мнений " + c("ai_review")) +
+      bar(u("ai_locked"), "Упёрлись в Premium-функцию", "экран оплаты из ИИ: " + pw) +
+      "</div>";
+  }
+  // everything else people did in the period, in plain words (AI is above, picks and payment below)
+  function actionsHtml(acts) {
+    var rest = acts.filter(function (a) { return a.name.indexOf("ai_") !== 0; });
+    if (!rest.length) return "";
+    return '<h3 style="margin:28px 0 0">Что делают</h3><p class="hint" style="margin-top:4px">Все действия за период: сколько раз и сколько разных людей.</p><table class="ev">' + rest.slice(0, 25).map(function (c) {
+      return "<tr><td>" + esc(EVENT[c.name] || c.name) + ' <span class="key">' + esc(c.name) + '</span></td><td class="n">' + c.n + " раз, " + c.users + " чел.</td></tr>";
+    }).join("") + "</table>";
+  }
   function loadInsights() {
     if (!$("insights").innerHTML) $("insights").innerHTML = '<p class="hint" style="margin-top:12px">Загружаю…</p>';
     api("GET", "/admin/insights?days=" + insDays).then(function (r) {
@@ -755,6 +784,8 @@
           return '<div class="st"><div class="top"><span>' + s[1] + '</span><span><b>' + s[0] + "</b>, " + pct(s[0], f.n) + '</span></div><div class="tr"><div class="fl" style="width:' + (f.n ? Math.max(2, s[0] / f.n * 100) : 0) + '%"></div></div></div>';
         }).join("") + "</div>" +
         growthHtml(r.growth) +
+        aiHtml(P.actions || [], P.picks || []) +
+        actionsHtml(P.actions || []) +
         '<h3 style="margin:28px 0 0">Стикеры на желаниях</h3>' + stkTiles(P.wishStickers) +
         '<h3 style="margin:24px 0 0">Стикеры на комнатах</h3>' + stkTiles(P.roomStickers) +
         '<h3 style="margin:24px 0 0">Кастомные папки</h3>' + (P.folders.length ? '<div class="pop">' + P.folders.map(function (x) {
