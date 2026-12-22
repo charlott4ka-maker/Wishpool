@@ -179,7 +179,7 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 .shot .ph img{display:block;width:100%;height:auto;filter:drop-shadow(0 24px 40px rgba(0,0,0,.5))}
 
 /* rooms: the app's folder, drawn with the same outline */
-.rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:48px}
+.rooms{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-top:48px}
 .room{padding:24px 20px 28px;text-align:center}
 .room h3{font-size:19px;font-weight:700;letter-spacing:-.02em}
 .room p{color:var(--t2);font-size:14.5px;line-height:1.5;margin-top:8px}
@@ -415,11 +415,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <h2 class="rv" data-t="roomsT">Одні бажання, різні люди</h2>
     <div class="rooms">
       <div class="card room rv" data-tint="#38BDF8" data-stk="gamepad" data-stk2="disco" data-photos="headphones book coconut" data-people="3"><div class="mini"></div><h3 data-t="r1T"></h3><p data-t="r1P"></p></div>
-      <div class="card room rv d1" data-tint="#FF4D8D" data-stk="ring" data-stk2="kiss" data-photos="flower lipstick plane" data-people="2"><div class="mini"></div><h3 data-t="r2T"></h3><p data-t="r2P"></p></div>
-      <div class="card room rv d1" data-tint="#AF52DE" data-stk="cake" data-stk2="bow" data-photos="gift matcha candle" data-people="3"><div class="mini"></div><h3 data-t="r3T"></h3><p data-t="r3P"></p></div>
+      <div class="card room rv d1" data-tint="#FF4D8D" data-skin="gummy" data-stk="ring" data-stk2="kiss" data-photos="flower lipstick plane" data-people="2"><div class="mini"></div><h3 data-t="r2T"></h3><p data-t="r2P"></p></div>
+      <div class="card room rv d1" data-tint="#AF52DE" data-skin="cyano" data-stk="cake" data-stk2="bow" data-photos="gift matcha candle" data-people="3"><div class="mini"></div><h3 data-t="r3T"></h3><p data-t="r3P"></p></div>
       <div class="card room rv d2" data-tint="#C2413F" data-stk="santa" data-photos="gift matcha book" data-people="3"><div class="mini"></div><h3 data-t="r4T"></h3><p data-t="r4P"></p></div>
-      <div class="card room rv" data-skin="gummy" data-stk="glassheart" data-stk2="cherries" data-photos="lipstick flower kiss" data-people="2"><div class="mini"></div><h3 data-t="r5T"></h3><p data-t="r5P"></p></div>
-      <div class="card room rv d1" data-skin="cyano" data-stk="swan" data-stk2="evileye" data-photos="camera disc hibiscus" data-people="3"><div class="mini"></div><h3 data-t="r6T"></h3><p data-t="r6P"></p></div>
     </div>
   </section>
 
@@ -552,8 +550,6 @@ const T = {
     r1T: "Друзі", r1P: "Для компанії. Обирайте подарунки одне одному або скидайтеся разом.",
     r2T: "Пара", r2P: "Тільки для двох. Бачите вішлисти одне одного й обираєте потай.",
     r3T: "День народження", r3P: "Подарунки для одного іменинника. Для себе або сюрпризом для друга.",
-    r5T: "Желейна папка", r5P: "Premium: папки з матеріалів, своє фото на обкладинці та преміум-стікери.",
-    r6T: "Ціанотипія", r6P: "Ще один з матеріалів Premium. Кімната виглядає так, як хочеш ти.",
     r4T: "Таємний Санта", r4P: "Жеребкування в один тап. Кожен бачить тільки свою людину.",
     featK: "Можливості", featT: "Все, щоб подарунок був влучним",
     f1T: "Скинутися разом", f1P: "На дорогий подарунок можна зібратися компанією.",
@@ -612,8 +608,6 @@ const T = {
     r1T: "Друзья", r1P: "Для компании. Выбирайте подарки друг другу или скидывайтесь вместе.",
     r2T: "Пара", r2P: "Только для двоих. Видите вишлисты друг друга и выбираете втайне.",
     r3T: "День рождения", r3P: "Подарки для одного именинника. Для себя или сюрпризом для друга.",
-    r5T: "Желейная папка", r5P: "Premium: папки из материалов, своё фото на обложке и премиум-стикеры.",
-    r6T: "Цианотипия", r6P: "Ещё один из материалов Premium. Комната выглядит так, как хочешь ты.",
     r4T: "Тайный Санта", r4P: "Жеребьёвка в один тап. Каждый видит только своего человека.",
     featK: "Возможности", featT: "Всё, чтобы подарок попал в точку",
     f1T: "Скинуться вместе", f1P: "На дорогой подарок можно собраться компанией.",
@@ -672,8 +666,6 @@ const T = {
     r1T: "Friends", r1P: "For a group. Pick gifts for each other or chip in together.",
     r2T: "Couple", r2P: "Just the two of you. See each other's wishlists and pick in secret.",
     r3T: "Birthday", r3P: "Gifts for one birthday person. For yourself or as a surprise.",
-    r5T: "Gummy folder", r5P: "Premium: folders in materials, your own cover photo and premium stickers.",
-    r6T: "Cyanotype", r6P: "One more Premium material. The room looks the way you want.",
     r4T: "Secret Santa", r4P: "A draw in one tap. Everyone sees only their own person.",
     featK: "Features", featT: "Everything for the right gift",
     f1T: "Chip in together", f1P: "Team up with friends for a bigger present.",
