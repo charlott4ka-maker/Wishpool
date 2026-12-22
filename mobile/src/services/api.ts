@@ -89,6 +89,8 @@ export type FriendsData = {
   roomAdd: "invite" | "instant";
 };
 // waiting / exclusions come only to the room's owner
+export type AiIdea = { title: string; price: string; why: string; query: string };
+
 export type DrawData = { drawn: boolean; budget?: string | null; target: Member | null; wishes?: Wish[]; waiting?: number; exclusions?: [string, string][] };
 
 export const api = {
@@ -99,6 +101,9 @@ export const api = {
     return { ...s, rooms: (s.rooms || []).map((r) => ({ ...r, members: withSelf(r.members) || r.members })) };
   },
   // Premium for Telegram Stars (the Mini App only, server/stars.js)
+  aiIdeas: (b: { mode: "friend" | "me"; friendId?: string; about?: string; budget?: string; lang: string }) =>
+    req<{ ideas: AiIdea[]; left: number | null }>("POST", "/ai/ideas", b, { timeout: 40000 }),
+  aiLeft: () => req<{ left: number | null }>("GET", "/ai/left"),
   starsPlans: () => req<{ plans: { id: "month" | "year"; stars: number; days: number; sub: boolean }[] }>("GET", "/stars/plans"),
   starsInvoice: (plan: string, lang: string) => req<{ url: string }>("POST", "/stars/invoice", { plan, lang }),
   starsStatus: () => req<{ gift: { until: number; forever: boolean; stars?: boolean } | null }>("GET", "/stars/status"),

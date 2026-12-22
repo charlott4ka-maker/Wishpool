@@ -16,6 +16,7 @@ export function createMemStore() {
     async brandRows(brand, since, until) { return (D.brandEv || []).filter((r) => r.brand === brand && r.at >= since && r.at < until); },
     async siteRows(since) { return (D.site || []).filter((r) => r.at >= since); },
     async broadcastMark(campaign, userId) { D.bsent = D.bsent || new Set(); const k = campaign + ":" + userId; if (D.bsent.has(k)) return false; D.bsent.add(k); return true; },
+    async subUntil(userId) { return Math.max(0, ...D.subEvents.filter(e => e.userId === userId && ["INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE", "UNCANCELLATION", "NON_RENEWING_PURCHASE"].includes(e.type)).map(e => e.expires || 0)); },
     async addSubEvent(e) { if (D.subEvents.some(x => x.id === e.id)) return false; D.subEvents.push({ ...e }); return true; },
     async subEvents(since) { return D.subEvents.filter(e => e.at >= since).sort((a, b) => a.at - b.at); },
     async funnel(since) {
@@ -156,6 +157,7 @@ export function createMemStore() {
     async findUsers(part) { return Object.values(D.users).filter(u => (u.name || "").toLowerCase().includes(part.toLowerCase())).slice(0, 20).map(u => ({ id: u.id, name: u.name })); },
     async touchUser(id, at) { const u = D.users[id]; if (u) { u.lastSeen = at; u.firstSeen = u.firstSeen || at; } },
     async logEvents(userId, names, at) { for (const name of names) D.events.push({ at, userId, name }); },
+    async countEvents(userId, name, since = 0) { return D.events.filter(e => e.userId === userId && e.name === name && e.at >= since).length; },
     async analytics(now) {
       const DAY = 86400000, day0 = now - (now % DAY), us = Object.values(D.users).filter(u => u.id !== "admin-panel"), ws = Object.values(D.wishes).filter(w => !w.roomOnly);
       const uniq = (from) => new Set(D.events.filter(e => e.at >= from).map(e => e.userId)).size;

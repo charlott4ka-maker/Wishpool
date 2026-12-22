@@ -22,6 +22,7 @@ import { supportRoutes } from "./support.js";
 import { insightsRoutes } from "./insights.js";
 import { brandRoutes } from "./brands.js";
 import { siteRoutes } from "./site.js";
+import { aiRoutes } from "./ai.js";
 
 export async function createApp() {
   const BOT_TOKEN = process.env.BOT_TOKEN || "";
@@ -321,6 +322,7 @@ export async function createApp() {
   insightsRoutes(api, store, (req) => isAdmin(req.user.id));
   siteRoutes(app, api, store, (req) => isAdmin(req.user.id));
   brandRoutes(app, api, store, (req) => isAdmin(req.user.id));
+  aiRoutes(api, store, (id) => isAdmin(id));
   friendRoutes(api, store);
   // push addresses of the iPhone app (server/push.js)
   pushRoutes(api, store);

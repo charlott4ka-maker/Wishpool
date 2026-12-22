@@ -39,6 +39,7 @@ export function createPgStore(q) {
       await q(`ALTER TABLE users ADD COLUMN IF NOT EXISTS last_seen bigint`);
       await q(`CREATE TABLE IF NOT EXISTS events(at bigint, user_id text, name text)`);
       await q(`CREATE INDEX IF NOT EXISTS events_at ON events(at)`);
+      await q(`CREATE INDEX IF NOT EXISTS events_user_name ON events(user_id, name)`);
       // iOS app accounts: Apple ID / e-mail -> user, session tokens (hashed), e-mail codes
       await q(`CREATE TABLE IF NOT EXISTS identities(provider text, subject text, user_id text, primary key(provider,subject))`);
       await q(`CREATE TABLE IF NOT EXISTS sessions(token_hash text primary key, user_id text, created_at bigint)`);
@@ -101,6 +102,7 @@ export function createPgStore(q) {
     async brandRows(brand, since, until) { const { rows } = await q(`SELECT at::float8 AS at, who, brand, name, product, src FROM brand_events WHERE brand=$1 AND at >= $2 AND at < $3 ORDER BY at LIMIT 300000`, [brand, since, until]); return rows; },
     async siteRows(since) { const { rows } = await q(`SELECT at::float8 AS at, vid, kind, page, ref, lang, dev, x, y, el, w FROM site_events WHERE at >= $1 ORDER BY at LIMIT 300000`, [since]); return rows; },
     async broadcastMark(campaign, userId) { const { rows } = await q(`INSERT INTO broadcast_sent(campaign,user_id,at) VALUES($1,$2,$3) ON CONFLICT DO NOTHING RETURNING user_id`, [campaign, userId, Date.now()]); return rows.length > 0; },
+    async subUntil(userId) { const { rows } = await q(`SELECT max(expires) m FROM sub_events WHERE user_id=$1 AND type = ANY($2)`, [userId, ["INITIAL_PURCHASE", "RENEWAL", "PRODUCT_CHANGE", "UNCANCELLATION", "NON_RENEWING_PURCHASE"]]); return Number(rows[0].m) || 0; },
     async addSubEvent(e) { const { rows } = await q(`INSERT INTO sub_events(id,at,user_id,type,product,period,price,env,conversion,expires,commission,tax) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12) ON CONFLICT(id) DO NOTHING RETURNING id`, [e.id, e.at, e.userId, e.type, e.product, e.period, e.price, e.env, e.conversion, e.expires, e.commission == null ? null : e.commission, e.tax == null ? null : e.tax]); return rows.length > 0; },
     async subEvents(since) {
       const { rows } = await q(`SELECT * FROM sub_events WHERE at>=$1 ORDER BY at`, [since]);
@@ -261,6 +263,7 @@ export function createPgStore(q) {
     },
     async findUsers(part) { const { rows } = await q(`SELECT id,name,first_seen,last_seen FROM users WHERE name ILIKE $1 ORDER BY last_seen DESC NULLS LAST LIMIT 20`, ["%" + part + "%"]); return rows; },
     async touchUser(id, at) { await q(`UPDATE users SET last_seen=$2, first_seen=COALESCE(first_seen,$2) WHERE id=$1`, [id, at]); },
+    async countEvents(userId, name, since = 0) { const { rows } = await q(`SELECT count(*)::int n FROM events WHERE user_id=$1 AND name=$2 AND at>=$3`, [userId, name, since]); return rows[0].n; },
     async logEvents(userId, names, at) {
       if (!names.length) return;
       const vals = names.map((_, i) => `($1,$2,$${i + 3})`).join(",");

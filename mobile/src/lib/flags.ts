@@ -8,7 +8,7 @@ import { useEffect, useState } from "react";
 import { useAuth } from "../auth/AuthContext";
 import { getRemoteConfig, useRemoteConfig } from "./remoteConfig";
 
-export type FlagId = "holidaySnow" | "santaSnow" | "drawReveal" | "newYearCard" | "premiumCard" | "ratePrompt" | "paywallEveryLaunch";
+export type FlagId = "holidaySnow" | "santaSnow" | "drawReveal" | "newYearCard" | "premiumCard" | "ratePrompt" | "paywallEveryLaunch" | "giftAi";
 
 /** what each switch does (ru, for the admin page) and its default when the admin page says nothing */
 export const FLAGS: { id: FlagId; title: string; about: string; on: boolean }[] = [
@@ -18,6 +18,7 @@ export const FLAGS: { id: FlagId; title: string; about: string; on: boolean }[] 
   { id: "newYearCard", title: "Отсчёт до Нового года", about: "Карточка «N дней до Нового года» на вкладке «Комнаты».", on: true },
   { id: "premiumCard", title: "Карточка Premium в профиле", about: "Карточка «Попробовать бесплатно» под днём рождения в профиле, пока нет Premium.", on: true },
   { id: "paywallEveryLaunch", title: "Пейволл при каждом запуске", about: "Окно Premium открывается само при каждом запуске приложения (после полного закрытия), пока у человека нет Premium. Выключено: только один раз за всё время.", on: true },
+  { id: "giftAi", title: "ИИ «Что подарить?»", about: "Звезда справа снизу на «Желаниях»: ИИ подбирает идеи подарков другу или себе. 3 раза бесплатно, дальше Premium.", on: true },
   { id: "ratePrompt", title: "Просьба об оценке", about: "Системное окно «Оцените Wishpool» после 3-го желания.", on: true },
 ];
 
