@@ -111,9 +111,8 @@ export function AiStar() {
             style={{ position: "absolute", right: at ? win.width - at.x - STAR : 16, bottom: (at ? win.height - at.y : bottom + STAR) + 14, maxWidth: 300, marginLeft: 16 }}
           >
             <Pressable onPress={() => {}} className="rounded-[22px] bg-raised px-4 pb-4 pt-3.5">
-              <Txt className="font-m700 text-[16px]">{t("aiTipTitle")}</Txt>
-              <Txt className="mt-1.5 text-[14.5px] leading-[20px] text-t2">{t("aiTipText")}</Txt>
-              <View className="mt-4 flex-row items-center gap-2">
+              <Txt className="font-m700 text-[16px] leading-[21px]">{t("aiTipTitle")}</Txt>
+              <View className="mt-3 flex-row items-center gap-2">
                 <Pill size="sm" onPress={tryIt}>{t("aiTipTry")}</Pill>
                 <Pill size="sm" kind="ghost" onPress={closeTip}>{t("aiTipLater")}</Pill>
               </View>
