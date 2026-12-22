@@ -392,6 +392,8 @@ export const MOBILE_STRINGS = {
   aiInfo2: { uk: "Для друга дивиться лише бажання, які він показав у ваших спільних кімнатах.", ru: "Для друга смотрит только желания, которые он показал в ваших общих комнатах.", en: "For a friend it only reads the wishes they share in rooms you're both in." },
   aiInfo3: { uk: "«Знайти» відкриває пошук, «У вішліст» додає ідею до твоїх бажань.", ru: "«Найти» открывает поиск, «В вишлист» добавляет идею к твоим желаниям.", en: "Find opens a search; To wishlist adds the idea to your wishes." },
   aiInfo4: { uk: "3 добірки безкоштовно, далі з Premium. З цінами AI може помилятися.", ru: "3 подборки бесплатно, дальше с Premium. С ценами ИИ может ошибаться.", en: "3 picks free, then with Premium. The AI can be off on prices." },
+  aiSet: { uk: "Набір", ru: "Набор", en: "A gift set" },
+  aiSetTotal: { uk: "Разом", ru: "Итого", en: "Total" },
   aiInfoOk: { uk: "Зрозуміло", ru: "Понятно", en: "Got it" },
   aiStar: { uk: "Що подарувати?", ru: "Что подарить?", en: "Gift ideas" },
   aiTitle: { uk: "Що подарувати?", ru: "Что подарить?", en: "What to gift?" },

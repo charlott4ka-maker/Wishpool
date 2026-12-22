@@ -9,7 +9,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { ArrowUp, Check, ChevronLeft, Info, Plus, Search, Sparkles } from "lucide-react-native";
+import { ArrowUp, Check, ChevronLeft, Gift, Info, Plus, Search, Sparkles } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
@@ -23,7 +23,7 @@ import { Avatar, GlassCircle, Pill, Txt } from "../components/ui";
 import { useT } from "../i18n";
 import { haptic } from "../lib/haptics";
 import { track } from "../lib/track";
-import { api, ApiError, type AiIdea } from "../services/api";
+import { api, ApiError, type AiIdea, type AiSet } from "../services/api";
 import { useWishpool } from "../store/WishpoolContext";
 import { useSubscription } from "../subscription/SubscriptionContext";
 import { useAccent } from "../theme/accent";
@@ -32,10 +32,10 @@ import type { Member } from "../types";
 
 type Mode = "friend" | "me";
 /** what the next request is about: kept between messages, so "до 1000 грн" after "Для Олега" still means Олег */
-type Ctx = { mode: Mode; friendId?: string; name?: string; about: string };
+type Ctx = { mode: Mode; friendId?: string; name?: string };
 type Msg =
   | { id: number; from: "me"; text: string }
-  | { id: number; from: "ai"; text?: string; ideas?: AiIdea[]; mode?: Mode; error?: boolean };
+  | { id: number; from: "ai"; text?: string; ideas?: AiIdea[]; set?: AiSet | null; mode?: Mode; error?: boolean };
 
 let seq = 0;
 
@@ -82,20 +82,37 @@ export default function GiftAi() {
     router.push({ pathname: "/paywall", params: { src: "ai" } });
   };
 
-  const run = async (c: Ctx, said: string) => {
+  // the talk of the current person, sent with every ask so the AI can follow up
+  const talk = useRef<{ role: "user" | "ai"; text: string }[]>([]);
+  const seen = useRef<string[]>([]);
+  const [chipsAi, setChipsAi] = useState<string[]>([]);
+
+  const run = async (c: Ctx, said: string, fresh: boolean) => {
     if (busy) return;
     if (locked) return paywall();
+    if (fresh) {
+      talk.current = [];
+      seen.current = [];
+    }
     ctx.current = c;
+    talk.current = [...talk.current, { role: "user" as const, text: said }].slice(-10);
+    setChipsAi([]);
     setMsgs((m) => [...m, { id: ++seq, from: "me", text: said }]);
     setBusy(true);
     try {
-      const r = await api.aiIdeas({ mode: c.mode, friendId: c.friendId, about: c.about.slice(-200), budget: "", lang });
+      const r = await api.aiIdeas({ mode: c.mode, friendId: c.friendId, about: "", budget: "", lang, history: talk.current, seen: seen.current });
       setLeft(r.left);
       haptic("success");
-      setMsgs((m) => [...m, { id: ++seq, from: "ai", ideas: r.ideas, mode: c.mode, text: t(c.mode === "me" ? "aiReplyMe" : c.name ? "aiReplyFor" : "aiReplyFriend", { name: c.name || "" }) }]);
+      const titles = [...(r.ideas || []).map((x) => x.title), ...((r.set && r.set.items) || []).map((x) => x.title)];
+      seen.current = [...seen.current, ...titles].slice(-25);
+      // what the AI said goes back into the talk, with the titles, so "cheaper" knows what it's about
+      talk.current = [...talk.current, { role: "ai" as const, text: [r.reply, titles.join("; ")].filter(Boolean).join(" ") }].slice(-10);
+      setChipsAi(r.chips || []);
+      setMsgs((m) => [...m, { id: ++seq, from: "ai", ideas: r.ideas, set: r.set, mode: c.mode, text: r.reply || t(c.mode === "me" ? "aiReplyMe" : c.name ? "aiReplyFor" : "aiReplyFriend", { name: c.name || "" }) }]);
     } catch (e) {
       const code = e instanceof ApiError ? e.message : "";
       haptic("error");
+      talk.current = talk.current.slice(0, -1);
       // Premium bought a moment ago can take a few seconds to reach the server
       if (code === "premium" && !isPremium) {
         setLeft(0);
@@ -108,17 +125,17 @@ export default function GiftAi() {
     }
   };
 
-  // free text: a new person when nothing was asked yet, else it adds to what was said
-  const send = () => {
-    const v = text.trim();
+  // free text: about someone new when nothing was asked yet, else the next line of the talk
+  const send = (preset?: string) => {
+    const v = (preset ?? text).trim();
     if (!v) return haptic("error");
-    setText("");
+    if (preset === undefined) setText("");
     const c = ctx.current;
-    run(c ? { ...c, about: [c.about, v].filter(Boolean).join(". ") } : { mode: "friend", about: v }, v);
+    run(c || { mode: "friend" }, v, !c);
   };
-  const forPerson = (m: Member) => run({ mode: "friend", friendId: m.id, name: m.name.split(" ")[0], about: "" }, t("aiChipFor", { name: m.name.split(" ")[0] }));
-  const forMe = () => run({ mode: "me", about: "" }, t("aiChipMe"));
-  const again = () => ctx.current && run(ctx.current, t("aiAgain"));
+  const forPerson = (m: Member) => run({ mode: "friend", friendId: m.id, name: m.name.split(" ")[0] }, t("aiChipFor", { name: m.name.split(" ")[0] }), true);
+  const forMe = () => run({ mode: "me" }, t("aiChipMe"), true);
+  const again = () => ctx.current && run(ctx.current, t("aiAgain"), false);
 
   const find = (q: string) => {
     track("ai_find");
@@ -142,8 +159,11 @@ export default function GiftAi() {
 
   const status = left == null ? t("aiStatusPremium") : left > 0 ? t("aiLeft", { n: left }) : t("aiLeftNone");
   // the quick asks over the field: people first, then ideas for me; after an answer, "more" leads
-  const chips: { key: string; label: string; onPress: () => void; avatar?: Member }[] = [
-    ...(ctx.current && msgs.length ? [{ key: "again", label: t("aiAgain"), onPress: again }] : []),
+  const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
+  const chips: { key: string; label: string; onPress: () => void; avatar?: Member; ai?: boolean }[] = [
+    // the AI's own suggestions for the next step come first (answers to its question, "cheaper"...)
+    ...(busy ? [] : chipsAi.map((c, i) => ({ key: "ai" + i, label: cap(c), onPress: () => send(cap(c)), ai: true }))),
+    ...(ctx.current && msgs.length && !chipsAi.length ? [{ key: "again", label: t("aiAgain"), onPress: again }] : []),
     ...people.slice(0, 6).map((m) => ({ key: m.id, label: m.name.split(" ")[0], onPress: () => forPerson(m), avatar: m })),
     { key: "me", label: t("aiChipMe"), onPress: forMe },
   ];
@@ -199,6 +219,31 @@ export default function GiftAi() {
                     </View>
                   </View>
                 ) : null}
+                {m.set ? (
+                  <Animated.View entering={FadeIn.duration(250).delay(100)} style={{ marginLeft: 36 }}>
+                    <View className="rounded-[20px] bg-raised p-4">
+                      <View className="flex-row items-center gap-2">
+                        <Gift size={16} color={C.blueText} strokeWidth={1.5} absoluteStrokeWidth />
+                        <Txt className="flex-1 font-m700 text-[15.5px]" numberOfLines={2}>{m.set.title || t("aiSet")}</Txt>
+                      </View>
+                      <View className="mt-3 gap-2">
+                        {m.set.items.map((x, i) => (
+                          <Press key={x.title + i} onPress={() => find(x.title)} className="flex-row items-center gap-3">
+                            <Search size={14} color={C.t3} strokeWidth={1.5} absoluteStrokeWidth />
+                            <Txt className="flex-1 text-[14.5px]" numberOfLines={2}>{x.title}</Txt>
+                            <Txt className="font-m600 text-[13px] text-t2">{x.price}</Txt>
+                          </Press>
+                        ))}
+                      </View>
+                      {m.set.total ? (
+                        <View className="mt-3 flex-row justify-between border-t border-white/10 pt-3">
+                          <Txt className="font-m600 text-[14px] text-t2">{t("aiSetTotal")}</Txt>
+                          <Txt className="font-m700 text-[14px] text-blueText">{m.set.total}</Txt>
+                        </View>
+                      ) : null}
+                    </View>
+                  </Animated.View>
+                ) : null}
                 {(m.ideas || []).map((x, i) => (
                   <Animated.View key={x.title + i} entering={FadeIn.duration(250).delay(120 + i * 70)} style={{ marginLeft: 36 }}>
                   <View className="flex-row items-center gap-3 rounded-[20px] bg-raised p-4">
@@ -247,9 +292,9 @@ export default function GiftAi() {
         <>
           <ScrollView horizontal keyboardShouldPersistTaps="handled" showsHorizontalScrollIndicator={false} style={{ flexGrow: 0 }} contentContainerStyle={{ paddingHorizontal: 16, paddingTop: 8, gap: 8 }}>
             {chips.map((c) => (
-              <Press key={c.key} onPress={() => { haptic("select"); c.onPress(); }} className="h-sm flex-row items-center gap-2 rounded-full bg-raised px-4" style={{ paddingLeft: c.avatar ? 6 : 16 }}>
+              <Press key={c.key} onPress={() => { haptic("select"); c.onPress(); }} className={`h-sm flex-row items-center gap-2 rounded-full px-4 ${c.ai ? "bg-blueSoft" : "bg-raised"}`} style={{ paddingLeft: c.avatar ? 6 : 16 }}>
                 {c.avatar ? <Avatar m={c.avatar} size={28} /> : null}
-                <Txt className="font-m600 text-[14px]">{c.label}</Txt>
+                <Txt className={`font-m600 text-[14px] ${c.ai ? "text-blueText" : ""}`}>{c.label}</Txt>
               </Press>
             ))}
           </ScrollView>
@@ -266,7 +311,7 @@ export default function GiftAi() {
               style={{ minHeight: 40, maxHeight: 120, paddingTop: 10, paddingBottom: 10 }}
             />
             {/* never greyed out: an empty tap just buzzes */}
-            <Press onPress={send} accessibilityLabel={t("supportSend")}>
+            <Press onPress={() => send()} accessibilityLabel={t("supportSend")}>
               <View className="h-sm w-[40px] items-center justify-center rounded-full bg-blue">
                 {busy ? <ActivityIndicator color="#fff" size="small" /> : <ArrowUp size={20} color="#fff" strokeWidth={2} absoluteStrokeWidth />}
               </View>

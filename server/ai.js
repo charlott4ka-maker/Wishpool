@@ -1,6 +1,9 @@
 // "What to gift?": gift ideas from Cloudflare Workers AI (the star on Wishes).
-//   POST /api/ai/ideas { mode: "friend" | "me", friendId?, about?, budget?, lang }
-//     -> { ideas: [{ title, price, why, query }], left, rid }   left: free tries left, null = unlimited
+//   POST /api/ai/ideas { mode: "friend" | "me", friendId?, about?, budget?, lang, history?: [{ role: "user" | "ai", text }], seen?: [title] }
+//     -> { reply, question, ideas: [{ title, price, why, query }], set: { title, items: [{ title, price }], total } | null,
+//          chips: [string], left, rid }   left: free tries left, null = unlimited
+//     A chat: with too little to go on it asks one question (question: true, no ideas,
+//     no try spent); with a budget it adds a set that fits it.
 //     errors: { error, rid }: premium, day_cap, about_required, not_found,
 //     ai_off / ai_config (our keys), ai_quota (Cloudflare's free allowance),
 //     ai_timeout, ai_network, ai_provider, ai_invalid
@@ -17,6 +20,7 @@ import { premiumGift } from "./premium.js";
 
 export const AI_FREE = 3;
 const DAY_CAP = 25;
+const ASK_CAP = 40; // clarifying questions a day (they spend no free try)
 // Models compared on uk/ru/en asks (2026-12-22): gpt-oss-120b gives the most
 // concrete ideas in the most natural Ukrainian, ~8s and ~37 neurons a call (the
 // free 10k a day is ~270 calls); Mistral Small is the spare (~4s, ~20 neurons,
@@ -24,7 +28,7 @@ const DAY_CAP = 25;
 // No response_format: Cloudflare's JSON mode made models answer {"ideas":[]},
 // so the prompt asks for JSON and parseIdeas digs it out of whatever comes back.
 const MODELS = [
-  { id: "@cf/openai/gpt-oss-120b", timeout: 18000 },
+  { id: "@cf/openai/gpt-oss-120b", timeout: 22000 },
   { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", timeout: 12000 },
 ];
 const LANGS = { uk: "Ukrainian", ru: "Russian", en: "English" };
@@ -43,8 +47,8 @@ async function callModel({ id: model, timeout }, messages, rid) {
   // gpt-oss takes OpenAI's Responses shape (instructions + input), the rest chat messages
   const oss = model.includes("gpt-oss");
   const body = oss
-    ? { instructions: messages[0].content, input: messages[1].content, reasoning: { effort: "low" } }
-    : { messages, max_tokens: 900, temperature: 0.7 };
+    ? { instructions: messages[0].content, input: messages.slice(1).map((m, i) => (i === 0 ? m.content : `${m.role === "assistant" ? "Assistant" : "User"}: ${m.content}`)).join("\n\n"), reasoning: { effort: "low" } }
+    : { messages, max_tokens: 1200, temperature: 0.7 };
   let r;
   try {
     r = await fetch(`https://api.cloudflare.com/client/v4/accounts/${acc}/ai/run/${model}`, {
@@ -81,13 +85,13 @@ async function callModel({ id: model, timeout }, messages, rid) {
   return text;
 }
 
-/** ideas from the first model that gives usable ones; the spare on a provider error or a bad answer */
+/** an answer from the first model that gives a usable one; the spare on a provider error or a bad answer */
 async function runModels(messages, rid) {
   let last = fail("ai_provider");
   for (const m of MODELS) {
     try {
-      const ideas = parseIdeas(await callModel(m, messages, rid));
-      if (ideas.length) return ideas;
+      const a = parseAnswer(await callModel(m, messages, rid));
+      if (a.ideas.length || a.set || (a.reply && a.question)) return a;
       console.error(`ai ${rid} parse ${m.id} no ideas`);
       last = fail("ai_invalid");
     } catch (e) {
@@ -111,6 +115,55 @@ export function parseIdeas(text) {
     .map((x) => ({ title: clean(x && x.title, 70), price: clean(x && x.price, 30), why: clean(x && (x.why || x.reason), 160), query: clean(x && (x.query || x.title), 80) }))
     .filter((x) => x.title)
     .slice(0, 5);
+}
+
+/** the model's chat answer: a reply, maybe a question, ideas, a gift set, quick replies */
+export function parseAnswer(text) {
+  let data = null;
+  try { data = JSON.parse(text); } catch {
+    const m = String(text).match(/\{[\s\S]*\}/);
+    if (m) try { data = JSON.parse(m[0]); } catch {}
+  }
+  if (!data || typeof data !== "object" || Array.isArray(data)) return { reply: "", question: false, ideas: parseIdeas(text), set: null, chips: [] };
+  const ideas = parseIdeas(JSON.stringify({ ideas: Array.isArray(data.ideas) ? data.ideas : [] }));
+  let set = null;
+  const st = data.set;
+  if (st && Array.isArray(st.items)) {
+    const items = st.items.map((x) => ({ title: clean(x && x.title, 60), price: clean(x && x.price, 30) })).filter((x) => x.title).slice(0, 4);
+    if (items.length >= 2) set = { title: clean(st.title, 60), items, total: clean(st.total, 30) };
+  }
+  const chips = (Array.isArray(data.chips) ? data.chips : []).map((c) => clean(c, 32)).filter(Boolean).slice(0, 4);
+  // the prompt bans dashes, the model still slips one in now and then
+  const nodash = (x) => x.replace(/\s*[—–]\s*/g, ", ");
+  ideas.forEach((x) => { x.title = nodash(x.title); x.why = nodash(x.why); });
+  return { reply: nodash(clean(data.reply, 400)), question: !!data.question && !ideas.length && !set, ideas, set, chips };
+}
+
+/** the chat: who it is for, what we know, the talk so far -> one JSON answer */
+function chatPrompt({ lang, mode, name, wishes, history, seen }) {
+  const L = LANGS[lang] || LANGS.en;
+  const sys = [
+    "You are a warm, sharp gift adviser chatting inside a wishlist app. You talk like a thoughtful friend, briefly.",
+    `Write only in ${L}, natural everyday language, no invented words, no literal translations. No dashes (— or –) anywhere, use commas. No markdown, no asterisks.`,
+    "NEVER invent facts about the person. Use only their wishlist and what the user said. If you assume something, say so ('якщо вона любить…' / 'если она любит…' / 'if she likes…').",
+    "Talk to the user informally (ти / ты / you). Ask at most ONE clarifying question in the whole chat: if you already asked one, or the user already said what the person is into, or there is a wishlist, suggest now. If you know too little to suggest well (no wishlist and only a name or relation, or a vague ask), do NOT suggest yet: ask ONE short, friendly question that helps most (what they are into first, then the occasion or budget), set question true, and give 3 or 4 chips that are ready answers to that question (e.g. for interests: beauty, books, sport, home), never instructions.",
+    "Otherwise suggest up to 4 ideas from DIFFERENT kinds (for example one practical, one for a hobby, one experience or event, one small fun or personal thing), never four of the same sort. Concrete buyable things, not categories, never brands or named product lines, never something already on their list, never anything in the 'already suggested' list.",
+    "When the user gives a budget, also make a 'set': 2 to 4 things that go well together and fit the budget in total, with a title and the total. Ideas then fit the budget too.",
+    "Prices are realistic current shop prices as a short range with the currency sign, e.g. '500-900 ₴'. Use the currency the user named; otherwise hryvnias (₴) for Ukrainian and Russian, dollars ($) for English.",
+    "reply: 1 or 2 short sentences in your own words for this moment (react to what they said), and when useful end with a short question that narrows the choice. chips: 2 to 4 short next steps or answers the user might tap (e.g. cheaper, collect a set, something unusual, an experience instead of a thing), in the user's language, each under 25 characters.",
+    'Reply with JSON only: {"reply":"...","question":false,"ideas":[{"title":"2 to 5 words","price":"range","why":"one short sentence why it fits, only from known facts","query":"what to type into a shop search"}],"set":{"title":"...","items":[{"title":"...","price":"..."}],"total":"..."} or null,"chips":["..."]}',
+  ].join(" ");
+  const who = mode === "me"
+    ? "The user wants ideas for their OWN wishlist. Talk to them directly and informally (ты / ти / you), and never guess their gender (no gendered verb forms or adjectives about them)."
+    : `The user is choosing a gift for ${name || "someone"}.`;
+  const facts = [
+    who,
+    wishes.length ? `${mode === "me" ? "Their" : "This person's"} wishlist: ${wishes.join("; ")}.` : "There is no wishlist to go on.",
+    seen.length ? `Already suggested (do not repeat): ${seen.join("; ")}.` : "",
+  ].filter(Boolean).join("\n");
+  const msgs = [{ role: "system", content: sys }, { role: "user", content: facts }];
+  for (const h of history) msgs.push({ role: h.role === "ai" ? "assistant" : "user", content: h.text });
+  return msgs;
 }
 
 function prompt({ lang, mode, name, wishes, about, budget }) {
@@ -147,12 +200,15 @@ export function aiRoutes(api, store, isAdmin) {
       const mode = b.mode === "me" ? "me" : "friend";
       const lang = LANGS[b.lang] ? b.lang : "en";
       const about = clean(b.about, 200), budget = clean(b.budget, 40);
+      // the chat so far (the app sends the last turns) and what was already suggested
+      const history = (Array.isArray(b.history) ? b.history : []).slice(-10).map((h) => ({ role: h && h.role === "ai" ? "ai" : "user", text: clean(h && h.text, 400) })).filter((h) => h.text);
+      const seenTitles = (Array.isArray(b.seen) ? b.seen : []).map((x) => clean(x, 60)).filter(Boolean).slice(-25);
 
       const now = Date.now();
       const unlimited = await hasPremium(store, isAdmin, me, now);
-      const [used, today] = await Promise.all([store.countEvents(me, "ai_ideas"), store.countEvents(me, "ai_ideas", now - 86400000)]);
+      const [used, today, asks] = await Promise.all([store.countEvents(me, "ai_ideas"), store.countEvents(me, "ai_ideas", now - 86400000), store.countEvents(me, "ai_ask", now - 86400000)]);
       if (!unlimited && used >= AI_FREE) return res.status(402).json({ error: "premium", left: 0, rid });
-      if (today >= DAY_CAP) return res.status(429).json({ error: "day_cap", rid });
+      if (today >= DAY_CAP || asks >= ASK_CAP) return res.status(429).json({ error: "day_cap", rid });
 
       let name = "", wishes = [];
       if (mode === "me") {
@@ -169,11 +225,15 @@ export function aiRoutes(api, store, isAdmin) {
         for (const r of common.slice(0, 10)) for (const w of await store.wishesSharedTo(fid, r)) if (!seen.has(w.id)) { seen.add(w.id); wishes.push(clean(w.title, 60)); }
         wishes = wishes.filter(Boolean).slice(0, 30);
       }
-      if (mode === "friend" && !b.friendId && !about) return res.status(400).json({ error: "about_required", rid });
+      if (mode === "friend" && !b.friendId && !about && !history.length) return res.status(400).json({ error: "about_required", rid });
 
-      const ideas = await runModels(prompt({ lang, mode, name, wishes, about, budget }), rid);
-      await store.logEvents(me, ["ai_ideas", mode === "me" ? "ai_ideas_me" : "ai_ideas_friend"], now);
-      res.json({ ideas, left: unlimited ? null : Math.max(0, AI_FREE - used - 1), rid });
+      // older apps send about/budget only: turn them into the first user line
+      if (!history.length) history.push({ role: "user", text: [about, budget && `Budget: ${budget}`].filter(Boolean).join(". ") || (mode === "me" ? "Ideas for me" : `Gift ideas for ${name || "them"}`) });
+      const a = await runModels(chatPrompt({ lang, mode, name, wishes, history, seen: seenTitles }), rid);
+      // a try is spent only when ideas came back; a clarifying question is free (capped per day)
+      const gave = a.ideas.length > 0 || !!a.set;
+      await store.logEvents(me, gave ? ["ai_ideas", mode === "me" ? "ai_ideas_me" : "ai_ideas_friend"] : ["ai_ask"], now);
+      res.json({ ...a, left: unlimited ? null : Math.max(0, AI_FREE - used - (gave ? 1 : 0)), rid });
     } catch (e) {
       if (e.code) return res.status(e.code === "ai_off" || e.code === "ai_config" || e.code === "ai_quota" ? 503 : 502).json({ error: e.code, rid });
       console.error(`ai ${rid} server ${e.message}`);
