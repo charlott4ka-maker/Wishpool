@@ -187,6 +187,20 @@ export function createPgStore(q) {
         ORDER BY u.last_seen DESC NULLS LAST LIMIT 20`, ["%" + part + "%", part]);
       return rows.map(r => ({ id: r.id, name: r.name, email: r.email || "", lastSeen: r.last_seen == null ? null : Number(r.last_seen) }));
     },
+    // the day in numbers for the daily bot report (server/daily-report.js)
+    async dayReport(since) {
+      const one = async (sql, p = []) => Number((await q(sql, p)).rows[0].n) || 0;
+      const [newUsers, newIos, active, wishes, rooms, reserved, ai] = await Promise.all([
+        one(`SELECT count(*) n FROM users WHERE first_seen >= $1 AND id <> 'admin-panel'`, [since]),
+        one(`SELECT count(DISTINCT u.id) n FROM users u JOIN identities i ON i.user_id = u.id WHERE u.first_seen >= $1`, [since]),
+        one(`SELECT count(DISTINCT user_id) n FROM events WHERE at >= $1`, [since]),
+        one(`SELECT count(*) n FROM wishes WHERE room_only IS NULL AND created_at >= $1`, [since]),
+        one(`SELECT count(*) n FROM rooms WHERE created_at >= $1`, [since]),
+        one(`SELECT count(*) n FROM events WHERE name = 's_take' AND at >= $1`, [since]),
+        one(`SELECT count(DISTINCT user_id) n FROM events WHERE name = 'ai_star' AND at >= $1`, [since]),
+      ]);
+      return { newUsers, newIos, active, wishes, rooms, reserved, ai };
+    },
     async getConfig() { const { rows } = await q(`SELECT key,value FROM app_config`); return Object.fromEntries(rows.map(r => [r.key, JSON.parse(r.value)])); },
     async setConfig(key, value) { await q(`INSERT INTO app_config(key,value,updated_at) VALUES($1,$2,$3) ON CONFLICT(key) DO UPDATE SET value=EXCLUDED.value, updated_at=EXCLUDED.updated_at`, [key, JSON.stringify(value), Date.now()]); },
     async friendIds(me) { const { rows } = await q(`SELECT friend_id FROM friends WHERE user_id=$1 ORDER BY created_at DESC`, [me]); return rows.map(r => r.friend_id); },

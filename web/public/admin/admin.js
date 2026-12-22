@@ -120,7 +120,7 @@
     var stickers = allStickerNames().map(function (n) { return '<option value="stk:' + n + '"' + (b.sticker === "stk:" + n ? " selected" : "") + ">" + n + "</option>"; }).join("");
     var texts = LANGS.map(function (l) { return '<div><label class="f">Текст ' + LNAME[l] + '</label><textarea data-b="' + i + '" data-k="text.' + l + '" maxlength="200">' + esc(b.text[l]) + "</textarea></div>"; }).join("");
     return '<div class="item' + (b.id === focusBanner ? " focus" : "") + '" data-bid="' + esc(b.id) + '">' +
-      '<div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" data-b="' + i + '" data-k="active"' + (b.active ? " checked" : "") + "> Включён</label>" + schedChip(b.active, b.from, b.until) +
+      '<div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" class="sw" data-b="' + i + '" data-k="active"' + (b.active ? " checked" : "") + "> Включён</label>" + schedChip(b.active, b.from, b.until) +
       '<button class="btn2 danger sm" data-del="' + i + '" style="margin-left:auto">Удалить</button></div>' +
       '<div class="row" style="gap:16px;margin-top:10px">' +
       '<label class="hint">Показывать с <input type="date" data-b="' + i + '" data-k="from" value="' + esc(b.from || "") + '"></label>' +
@@ -606,10 +606,28 @@
         "</div>" +
         '<h3 style="margin:24px 0 0">Последние 14 дней</h3><div class="chart">' + bars + "</div>" +
         '<div class="legend"><span><i style="background:var(--blue)"></i>Активные</span><span><i style="background:#34C759"></i>Новые</span></div>' +
+        '<div class="item" id="rep" style="margin-top:20px"></div>' +
         '<p class="hint" style="margin-top:16px">Здесь цифры на сейчас и за всё время. Что люди делают за неделю или месяц, воронка, возвраты, ИИ и оплата во вкладке «Аналитика».</p>';
+      loadReport();
     }).catch(function (e) { $("stats").innerHTML = '<p class="hint" style="margin-top:12px">Ошибка: ' + esc(e.message) + "</p>"; });
   }
   $("statsReload").onclick = loadStats;
+  // the stats bot's evening report (server/daily-report.js)
+  function loadReport() {
+    if (!$("rep")) return;
+    api("GET", "/admin/report").then(function (r) {
+      $("rep").innerHTML = '<div class="row" style="justify-content:space-between"><div><b>Отчёт в Telegram каждый вечер</b><div class="hint" style="margin-top:4px">' +
+        (!r.token ? "Бот не подключён: нужен STATS_BOT_TOKEN в Vercel." : r.chat ? "Приходит в чат: " + esc(r.chat.name || String(r.chat.id)) + ". Около 23:00 по Киеву: новые люди за день, пробные, подписки и деньги." : "Напиши своему боту /start, потом нажми «Отправить сейчас», и отчёты будут приходить тебе.") +
+        '</div></div><div class="row">' + (r.token ? '<button class="btn2 sm" id="repSend">Отправить сейчас</button>' : "") + (r.chat ? '<button class="btn2 ghost sm" id="repForget">Отвязать</button>' : "") + "</div></div>";
+      if ($("repSend")) $("repSend").onclick = function () {
+        api("POST", "/admin/report").then(function (x) { toast(x.ok ? "Отчёт отправлен" : x.error === "no_chat" ? "Сначала напиши боту /start" : "Ошибка: " + (x.error || "")); loadReport(); }).catch(function (e) { toast("Ошибка: " + e.message); });
+      };
+      if ($("repForget")) $("repForget").onclick = function () {
+        if (!confirm("Отвязать чат? Отчёты перестанут приходить, пока кто-то снова не напишет боту /start.")) return;
+        api("DELETE", "/admin/report").then(function () { toast("Отвязал"); loadReport(); });
+      };
+    }).catch(function () {});
+  }
 
   // ---------- Premium: subscriptions (RevenueCat) and gifts ----------
   var EV_NAME = { INITIAL_PURCHASE: "Покупка", RENEWAL: "Продление", CANCELLATION: "Отключил автопродление", UNCANCELLATION: "Включил автопродление обратно", EXPIRATION: "Закончилась", BILLING_ISSUE: "Проблема с оплатой", PRODUCT_CHANGE: "Сменил план", NON_RENEWING_PURCHASE: "Разовая покупка", REFUND: "Возврат" };
@@ -905,7 +923,7 @@
     var list = (data && data.flags) || [];
     $("flagList").innerHTML = list.map(function (f) {
       var v = draft.flags[f.id], on = v ? v.on : f.on, pc = v ? v.percent : 100;
-      return '<div class="item"><div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" data-flag="' + f.id + '"' + (on ? " checked" : "") + "> " + esc(f.title) + "</label>" +
+      return '<div class="item"><div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" class="sw" data-flag="' + f.id + '"' + (on ? " checked" : "") + "> " + esc(f.title) + "</label>" +
         (v ? "" : '<span class="key" style="margin-left:8px">как в приложении</span>') +
         (on ? '<label class="row hint" style="gap:8px;margin-left:auto">Кому: <input type="range" min="0" max="100" step="5" data-pct="' + f.id + '" value="' + pc + '"><b style="min-width:84px">' + (pc >= 100 ? "всем" : pc + "% людей") + "</b></label>" : "") +
         '</div><p class="hint" style="margin-top:6px">' + esc(f.about) + ' <span class="key">' + f.id + "</span></p></div>";
@@ -1042,13 +1060,13 @@
     var repLink = b.reportKey ? origin + "/api/brand/report?brand=" + b.id + "&key=" + b.reportKey : "";
     return '<div class="nhead"><button class="btn2 ghost sm" id="brandBack">← Все бренды</button><b style="font-size:16px">' + esc(b.name) + "</b>" +
       '<button class="btn2 danger sm" data-bremove="' + i + '" style="margin-left:auto">Удалить бренд</button></div>' +
-      '<div class="item"><label class="row" style="gap:8px"><input type="checkbox" data-bk="active"' + (b.active ? " checked" : "") + '> <b>Показывать всем</b></label>' +
+      '<div class="item"><label class="row" style="gap:8px"><input type="checkbox" class="sw" data-bk="active"' + (b.active ? " checked" : "") + '> <b>Показывать всем</b></label>' +
       '<p class="hint" style="margin-top:6px">Выключено: бренд видят только админы и телефон справа (для демо брендам). Включено: вкладка «Добірки», плашка, стикеры и папки бренда у всех, после «Сохранить».</p>' +
       '<div class="grid3">' + bInput("name", b.name, "Название") + bInput("site", b.site, "Сайт", "url", "https://") + bInput("currency", b.currency, "Валюта") + "</div>" +
       '<div class="row" style="gap:16px;margin-top:10px"><label class="row" style="gap:6px">Цвет бренда <input type="color" data-bk="accent" value="' + esc(b.accent) + '"></label><label class="row" style="gap:6px">Светлый <input type="color" data-bk="accentLight" value="' + esc(b.accentLight) + '"></label>' +
       '<label class="row" style="gap:6px">Значок на чипе стикеров <select data-bk="icon" style="width:auto">' + opts(BRAND_ICONS, b.icon) + "</select></label></div>" +
       bImg("logo", b.logo, "Логотип (белый, SVG или PNG; пусто = название текстом)", 120) + "</div>" +
-      '<h3 style="margin:20px 0 0">Плашка на «Желаниях»</h3><div class="item"><label class="row" style="gap:8px"><input type="checkbox" data-bk="banner.on"' + (b.banner.on ? " checked" : "") + "> Показывать плашку</label>" +
+      '<h3 style="margin:20px 0 0">Плашка на «Желаниях»</h3><div class="item"><label class="row" style="gap:8px"><input type="checkbox" class="sw" data-bk="banner.on"' + (b.banner.on ? " checked" : "") + "> Показывать плашку</label>" +
       bl3("banner.text", b.banner.text, "Текст", false, 140) + '<label class="f">Стикер</label><select data-bk="banner.sticker"><option value="">Без стикера</option>' + opts(stk, b.banner.sticker) + "</select></div>" +
       '<h3 style="margin:20px 0 0">Подборки (' + b.categories.length + ")</h3>" + cats + '<button class="btn2 ghost sm" data-badd="categories" style="margin-top:8px">+ Подборка</button>' +
       '<h3 style="margin:20px 0 0">Товары (' + b.products.length + ")</h3>" + prods + '<button class="btn2 ghost sm" data-badd="products" style="margin-top:8px">+ Товар</button>' +

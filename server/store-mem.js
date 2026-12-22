@@ -51,6 +51,11 @@ export function createMemStore() {
         },
       };
     },
+    async dayReport(since) {
+      const newUsers = D.users ? Object.values(D.users).filter((u) => (u.firstSeen || 0) >= since).length : 0;
+      const ev = D.events.filter((e) => e.at >= since);
+      return { newUsers, newIos: 0, active: new Set(ev.map((e) => e.userId)).size, wishes: 0, rooms: 0, reserved: ev.filter((e) => e.name === "s_take").length, ai: new Set(ev.filter((e) => e.name === "ai_star").map((e) => e.userId)).size };
+    },
     async popular(since) {
       const top = (list, key, max = 40) => { const c = {}; for (const x of list) { const k = key(x); if (k) c[k] = (c[k] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]).slice(0, max).map(([id, n]) => ({ id, n })); };
       const ws = Object.values(D.wishes).filter(w => w.createdAt >= since), rs = Object.values(D.rooms).filter(r => (r.createdAt || 0) >= since);

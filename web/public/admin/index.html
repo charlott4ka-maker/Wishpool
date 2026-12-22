@@ -129,7 +129,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
 .phoneCol{position:sticky;top:16px}
 .phoneBlock{display:flex;flex-direction:column;align-items:center;gap:12px}
 .phoneCtl{display:flex;gap:8px;width:100%}
-.phoneCtl select{height:40px;padding:0 12px}
+.phoneCtl select{height:40px;padding:0 36px 0 12px;background-position:right 10px center}
 .phone{position:relative;width:452px;height:954px;border-radius:68px;background:#0b0c0e;padding:11px;box-shadow:0 0 0 2px #2a2e35,0 24px 60px rgba(0,0,0,.5);transform-origin:top center}
 .screen{position:relative;width:430px;height:932px;border-radius:57px;overflow:hidden;background:#15181D}
 .status{position:absolute;left:0;right:0;top:0;height:54px;display:flex;align-items:center;justify-content:space-between;padding:6px 34px 0 52px;font-weight:700;font-size:17px;color:#fff;z-index:2;pointer-events:none;font-family:-apple-system,"SF Pro Text",system-ui,sans-serif}
@@ -138,6 +138,70 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
 .screen iframe{position:absolute;left:0;top:54px;width:430px;height:878px;border:0;background:#15181D}
 .homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:150px;height:5px;border-radius:3px;background:rgba(255,255,255,.85);z-index:2;pointer-events:none}
 .phoneNote{font-size:12px;color:var(--t3);text-align:center;max-width:430px;min-height:16px}
+
+/* ===== 2026-12-22: a side menu, and Material 3 style controls ===== */
+.layout{grid-template-columns:232px minmax(0,1fr) auto}
+.layout.nophone{grid-template-columns:232px minmax(0,1fr)}
+@media (max-width:1100px){.layout,.layout.nophone{grid-template-columns:232px minmax(0,1fr)}}
+.side.tabs{display:flex;flex-direction:column;align-items:stretch;gap:2px;width:auto;background:var(--block);border-radius:24px;padding:12px;position:sticky;top:16px;overflow:visible;flex-wrap:nowrap}
+.side .grp{font-size:11px;font-weight:700;letter-spacing:.6px;text-transform:uppercase;color:var(--t3);padding:14px 12px 6px}
+.side .grp:first-child{padding-top:4px}
+.side.tabs button{justify-content:flex-start;gap:12px;height:44px;border-radius:14px;padding:0 12px;font-size:14.5px;color:var(--t2);transition:background .15s,color .15s}
+.side.tabs button:hover{background:rgba(255,255,255,.04);color:var(--t1)}
+.side.tabs button.on{background:rgba(10,130,249,.16);color:#7FB0FF}
+.side.tabs button svg{width:18px;height:18px;stroke-width:1.75;flex:none}
+.side.tabs button .cnt{margin-left:auto}
+@media (max-width:760px){
+  .layout,.layout.nophone{grid-template-columns:minmax(0,1fr)}
+  .side.tabs{flex-direction:row;overflow-x:auto;position:static;padding:8px}
+  .side .grp{display:none}
+  .side.tabs button{flex:none}
+}
+/* text fields: outlined, a 2pt ring on focus (no layout jump) */
+input[type=text],input[type=email],input[type=password],input[type=url],input[type=search],input[type=number],input[type=date],textarea,select{
+  font:inherit;font-weight:500;font-size:15px;color:var(--t1);background:#1A1E24;border:0;border-radius:12px;
+  box-shadow:inset 0 0 0 1px #353C49;padding:12px 14px;outline:none;transition:box-shadow .15s,background .15s;width:100%;box-sizing:border-box}
+input[type=date]{width:auto;padding:9px 12px;color-scheme:dark}
+input:hover,textarea:hover,select:hover{box-shadow:inset 0 0 0 1px #4A5363}
+input:focus,textarea:focus,select:focus{box-shadow:inset 0 0 0 2px var(--blue);background:#1C2129}
+input::placeholder,textarea::placeholder{color:#6B7487}
+select{appearance:none;-webkit-appearance:none;padding-right:40px;cursor:pointer;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%238B93A3' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 12px center}
+select option{background:#1E2228;color:#fff}
+/* checkbox (M3): 18pt square, a halo on hover, a white tick on blue */
+input[type=checkbox]{appearance:none;-webkit-appearance:none;width:18px;height:18px;margin:3px;border-radius:3px;box-shadow:inset 0 0 0 2px #8B93A3;cursor:pointer;flex:none;position:relative;
+  transition:background .15s,box-shadow .15s;background:transparent center/14px no-repeat}
+input[type=checkbox]:hover{box-shadow:inset 0 0 0 2px #C4CAD6,0 0 0 10px rgba(255,255,255,.05)}
+input[type=checkbox]:checked{background-color:var(--blue);box-shadow:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+input[type=checkbox]:checked:hover{box-shadow:0 0 0 10px rgba(10,130,249,.14)}
+input[type=checkbox]:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+/* switch (M3) for on/off settings */
+input[type=checkbox].sw{width:52px;height:32px;margin:0;border-radius:16px;background:#2A303B;box-shadow:inset 0 0 0 2px #626B7D;background-image:none}
+input[type=checkbox].sw::after{content:"";position:absolute;left:8px;top:8px;width:16px;height:16px;border-radius:50%;background:#8B93A3;transition:all .2s cubic-bezier(.2,0,0,1)}
+input[type=checkbox].sw:hover::after{background:#C4CAD6}
+input[type=checkbox].sw:checked{background:var(--blue);box-shadow:none;background-image:none}
+input[type=checkbox].sw:checked::after{left:24px;top:4px;width:24px;height:24px;background:#fff}
+input[type=checkbox].sw:hover{box-shadow:inset 0 0 0 2px #8B93A3,0 0 0 0 transparent}
+input[type=checkbox].sw:checked:hover{box-shadow:0 0 0 0 transparent}
+label:has(> input[type=checkbox]){cursor:pointer;user-select:none}
+/* range slider (M3): a thick track and a round handle */
+input[type=range]{appearance:none;-webkit-appearance:none;height:16px;background:transparent;width:180px;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#353C49}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:50%;background:var(--blue);margin-top:-6px;box-shadow:0 0 0 0 rgba(10,130,249,.2);transition:box-shadow .15s}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 8px rgba(10,130,249,.18)}
+input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#353C49}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radius:50%;background:var(--blue)}
+/* buttons: a hover state and a press */
+.btn2{transition:filter .15s,transform .1s}.btn2:hover{filter:brightness(1.12)}.btn2:active{transform:scale(.98)}
+.tabs2 button:hover{color:var(--t1)}
+/* cards a touch calmer, numbers easier to scan */
+.item{border-radius:18px}
+.kpi{border-radius:18px;padding:18px}
+.kpi .n{font-size:30px}
+.block h2{letter-spacing:-.2px}
+.file{background:#1A1E24;box-shadow:inset 0 0 0 1px #353C49}
 </style>
 </head>
 <body>
@@ -160,25 +224,25 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
   </form>
 
   <div id="app" class="hidden layout">
+      <nav class="side tabs">
+        <div class="grp">Цифры</div>
+        <button data-tab="stats" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></svg><span>Статистика</span></button>
+        <button data-tab="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="m19 9-5 5-4-4-3 3"/></svg><span>Аналитика</span></button>
+        <button data-tab="site"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg><span>Сайт</span></button>
+        <button data-tab="premium"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11.562 3.266a.5.5 0 0 1 .876 0L15.39 8.87a1 1 0 0 0 1.516.294L21.183 5.5a.5.5 0 0 1 .798.519l-2.834 10.246a1 1 0 0 1-.956.734H5.81a1 1 0 0 1-.957-.734L2.02 6.02a.5.5 0 0 1 .798-.519l4.276 3.664a1 1 0 0 0 1.516-.294z"/><path d="M5 21h14"/></svg><span>Premium</span></button>
+        <div class="grp">Приложение</div>
+        <button data-tab="banners"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg><span>Баннеры</span></button>
+        <button data-tab="news"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"/><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"/></svg><span>Уведомления</span></button>
+        <button data-tab="strings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v16"/><path d="M4 7V5a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v2"/><path d="M9 20h6"/></svg><span>Тексты</span></button>
+        <button data-tab="stickers"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 9a2.4 2.4 0 0 0-.706-1.706l-3.588-3.588A2.4 2.4 0 0 0 15 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2z"/><path d="M15 3v5a1 1 0 0 0 1 1h5"/><path d="M8 13h.01"/><path d="M16 13h.01"/><path d="M10 16s.8 1 2 1c1.3 0 2-1 2-1"/></svg><span>Стикеры</span></button>
+        <button data-tab="folders"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg><span>Папки</span></button>
+        <button data-tab="brands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg><span>Добірки</span></button>
+        <div class="grp">Управление</div>
+        <button data-tab="flags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="12" r="3"/><rect width="20" height="14" x="2" y="5" rx="7"/></svg><span>Флаги</span></button>
+        <button data-tab="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg><span>Поддержка</span> <span class="cnt hidden" id="supCnt"></span></button>
+        <button data-tab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg><span>Жалобы</span></button>
+      </nav>
     <div class="col">
-      <div class="block">
-        <div class="tabs">
-          <button data-tab="stats" class="on">Статистика</button>
-          <button data-tab="insights">Аналитика</button>
-          <button data-tab="site">Сайт</button>
-          <button data-tab="banners">Баннеры</button>
-          <button data-tab="strings">Тексты</button>
-          <button data-tab="stickers">Стикеры</button>
-          <button data-tab="folders">Папки</button>
-          <button data-tab="brands">Добірки</button>
-          <button data-tab="news">Уведомления</button>
-          <button data-tab="premium">Premium</button>
-          <button data-tab="flags">Флаги</button>
-          <button data-tab="support">Поддержка <span class="cnt hidden" id="supCnt"></span></button>
-          <button data-tab="reports">Жалобы</button>
-        </div>
-        <p class="hint" style="margin-top:12px">Справа живой предпросмотр: изменения видны в нём сразу, а в приложение попадают после «Сохранить», примерно за минуту.</p>
-      </div>
 
       <div class="block" data-pane="stats">
         <div class="row"><h2 style="margin:0">Статистика</h2><button class="btn2 ghost sm" id="statsReload" style="margin-left:auto">Обновить</button></div>
@@ -192,7 +256,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
         <div id="bannerList"></div>
         <div class="btns"><button class="btn2 ghost" id="addBanner">+ Добавить баннер</button></div>
         <h2>Сезон</h2>
-        <label class="row" style="gap:8px;font-weight:700"><input type="checkbox" id="seasonNY"> Новый год</label>
+        <label class="row" style="gap:8px;font-weight:700"><input type="checkbox" class="sw" id="seasonNY"> Новый год</label>
         <label class="f">Плашка про Тайного Санту</label><select id="seasonSantaScreens"></select>
         <p class="hint">Плашка про Тайного Санту (там, где выбрано выше, если нет своего баннера), отсчёт до Нового года на «Комнатах» и снег в декабре. Выключи, и всё это сразу пропадёт у всех (приложение подтягивает настройки раз в несколько минут).</p>
       </div>
@@ -321,6 +385,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
           </div>
         </div>
         <div class="phoneNote" id="pvNote"></div>
+        <p class="hint" style="text-align:center;max-width:430px;margin:0">Изменения видны тут сразу, а в приложение попадают после «Сохранить», примерно за минуту.</p>
       </div>
     </div>
   </div>

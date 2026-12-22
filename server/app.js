@@ -15,6 +15,7 @@ import { friendRoutes } from "./friends.js";
 import { drawRoutes } from "./draw.js";
 import { reviewDemoRoutes } from "./review-demo.js";
 import { adminLoginRoute, ADMIN_PANEL_ID } from "./admin-auth.js";
+import { reportCron, reportRoutes } from "./daily-report.js";
 import { premiumAdminRoutes, premiumGift, revenueCatWebhook } from "./premium.js";
 import { checkoutOk, onStarsPaid, starsRoutes } from "./stars.js";
 import { broadcastRoutes } from "./broadcast.js";
@@ -201,6 +202,8 @@ export async function createApp() {
   });
   // Daily Vercel cron: event reminders (a week and a day before).
   app.get("/api/cron/remind", remindRoute(BOT_TOKEN, store));
+  // Daily Vercel cron: the stats bot's evening report (server/daily-report.js)
+  reportCron(app, store);
   await Promise.all([ensureWebhook(BOT_TOKEN), ensureBotMenu(BOT_TOKEN)]);
 
   // iOS universal links: https://<domain>/join/<roomId> opens the room in the app
@@ -316,6 +319,7 @@ export async function createApp() {
   };
   adminConfigRoutes(api, store, (req) => isAdmin(req.user.id));
   premiumAdminRoutes(api, store, (req) => isAdmin(req.user.id));
+  reportRoutes(api, store, (req) => isAdmin(req.user.id));
   starsRoutes(api, store, tg, BOT_TOKEN);
   broadcastRoutes(api, store, (req) => isAdmin(req.user.id), BOT_TOKEN);
   supportRoutes(api, store, (req) => isAdmin(req.user.id));
