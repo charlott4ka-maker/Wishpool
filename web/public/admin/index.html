@@ -158,7 +158,7 @@ table.ev td.n{text-align:right;color:var(--t2);white-space:nowrap;padding-left:1
   .side.tabs button{flex:none}
 }
 /* text fields: outlined, a 2pt ring on focus (no layout jump) */
-input[type=text],input[type=email],input[type=password],input[type=url],input[type=search],input[type=number],input[type=date],textarea,select{
+input:not([type]),input[type=text],input[type=email],input[type=password],input[type=url],input[type=search],input[type=number],input[type=date],textarea,select{
   font:inherit;font-weight:500;font-size:15px;color:var(--t1);background:#1A1E24;border:0;border-radius:12px;
   box-shadow:inset 0 0 0 1px #353C49;padding:12px 14px;outline:none;transition:box-shadow .15s,background .15s;width:100%;box-sizing:border-box}
 input[type=date]{width:auto;padding:9px 12px;color-scheme:dark}
@@ -202,6 +202,38 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
 .kpi .n{font-size:30px}
 .block h2{letter-spacing:-.2px}
 .file{background:#1A1E24;box-shadow:inset 0 0 0 1px #353C49}
+
+/* 2026-12-22 pass 2: every control the same family, calmer spacing */
+html,body{color-scheme:dark}
+*{scrollbar-width:thin;scrollbar-color:#353C49 transparent}
+textarea{padding:12px 14px;line-height:1.45}
+input[type=color]{appearance:none;-webkit-appearance:none;width:40px;height:40px;border-radius:12px;padding:0;border:0;box-shadow:inset 0 0 0 1px #353C49;background:none;cursor:pointer;flex:none}
+input[type=color]::-webkit-color-swatch-wrapper{padding:4px}
+input[type=color]::-webkit-color-swatch{border:0;border-radius:8px}
+input[type=color]::-moz-color-swatch{border:0;border-radius:8px}
+input[type=file]{font:inherit;font-size:14px;font-weight:500;color:var(--t2);max-width:100%}
+input[type=file]::file-selector-button{font:inherit;font-weight:700;font-size:13px;color:var(--t1);background:#2D3440;border:0;border-radius:999px;height:36px;padding:0 16px;margin-right:12px;cursor:pointer}
+input[type=file]::file-selector-button:hover{background:#353C49}
+label:has(> input[type=checkbox]){display:inline-flex;align-items:center;gap:10px;line-height:1.3;vertical-align:middle}
+label:has(> input[type=checkbox]) > input{margin:0}
+label.f{margin:16px 0 8px}
+.grid3{gap:12px}
+.grid3 label.f{margin-top:12px}
+.item{padding:20px}
+.row{gap:10px}
+/* a labelled field: the label above the control */
+.fl{display:flex;flex-direction:column;gap:8px;min-width:0}
+.fl > span{font-size:13px;font-weight:700;color:var(--t2)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px;align-items:end}
+/* a section inside an editor card */
+.sec{border-top:1px solid rgba(255,255,255,.06);margin-top:20px;padding-top:20px}
+.sec > h4{margin:0 0 4px;font-size:15px;font-weight:700}
+.sec > .hint{margin:0 0 4px}
+textarea{min-height:48px}
+textarea.sm{min-height:48px;height:48px;resize:vertical}
+textarea[data-k*="blocks"],#bcRu,#bcUk,#bcEn{min-height:140px}
+textarea[data-k^="text."]{min-height:72px}
+.block > h2 + .hint{max-width:720px}
 </style>
 </head>
 <body>
@@ -239,6 +271,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
         <button data-tab="brands"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 10a4 4 0 0 1-8 0"/><path d="M3.103 6.034h17.794"/><path d="M3.4 5.467a2 2 0 0 0-.4 1.2V20a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6.667a2 2 0 0 0-.4-1.2l-2-2.667A2 2 0 0 0 17 2H7a2 2 0 0 0-1.6.8z"/></svg><span>Добірки</span></button>
         <div class="grp">Управление</div>
         <button data-tab="flags"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="12" r="3"/><rect width="20" height="14" x="2" y="5" rx="7"/></svg><span>Флаги</span></button>
+        <button data-tab="broadcast"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z"/><path d="m21.854 2.147-10.94 10.939"/></svg><span>Рассылка</span></button>
         <button data-tab="support"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.992 16.342a2 2 0 0 1 .094 1.167l-1.065 3.29a1 1 0 0 0 1.236 1.168l3.413-.998a2 2 0 0 1 1.099.092 10 10 0 1 0-4.777-4.719"/></svg><span>Поддержка</span> <span class="cnt hidden" id="supCnt"></span></button>
         <button data-tab="reports"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/></svg><span>Жалобы</span></button>
       </nav>
@@ -302,15 +335,18 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;border:0;border-radiu
         <div id="newsList"></div>
         <div class="btns"><button class="btn2 ghost" id="addNews">+ Новое уведомление</button></div>
 
-        <h2 style="margin-top:32px">Рассылка в Telegram-бот</h2>
+      </div>
+
+      <div class="block hidden" data-pane="broadcast">
+        <h2 style="margin-top:0">Рассылка в Telegram-бот</h2>
         <p class="hint">Сообщение от бота всем, кто пользуется Wishpool в Telegram (<b id="bcCount">…</b> чел.). Каждый получит его один раз, даже если нажать кнопку снова. Кто не запускал бота или заблокировал его, не получит (это «пропущено»). Язык берётся из Telegram человека.</p>
         <div style="display:flex;gap:16px;align-items:flex-start;flex-wrap:wrap;margin-top:12px">
           <img id="bcImg" src="/promo/premium-stars.jpg" alt="" style="width:240px;border-radius:12px">
           <div style="flex:1;min-width:260px">
-            <label class="hint">Русский</label><textarea id="bcRu" rows="6" style="width:100%"></textarea>
-            <label class="hint">Українська</label><textarea id="bcUk" rows="6" style="width:100%"></textarea>
-            <label class="hint">English</label><textarea id="bcEn" rows="6" style="width:100%"></textarea>
-            <label class="hint"><input type="checkbox" id="bcPhoto" checked> С картинкой</label>
+            <label class="f" style="margin-top:0">Русский</label><textarea id="bcRu" rows="6" style="width:100%"></textarea>
+            <label class="f">Українська</label><textarea id="bcUk" rows="6" style="width:100%"></textarea>
+            <label class="f">English</label><textarea id="bcEn" rows="6" style="width:100%"></textarea>
+            <label class="hint" style="margin-top:16px"><input type="checkbox" id="bcPhoto" checked> С картинкой</label>
           </div>
         </div>
         <div class="btns"><button class="btn2" id="bcSend">Разослать всем</button> <span class="hint" id="bcProg"></span></div>

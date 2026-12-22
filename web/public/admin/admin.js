@@ -73,7 +73,7 @@
   });
   // the phone preview is only useful where the tab changes what people see;
   // the rest (numbers, chats) get the whole width instead
-  function phoneFor(t) { document.querySelector(".layout").classList.toggle("nophone", ["stats", "insights", "site", "premium", "support", "reports"].indexOf(t) >= 0); }
+  function phoneFor(t) { document.querySelector(".layout").classList.toggle("nophone", ["stats", "insights", "site", "premium", "support", "reports", "broadcast"].indexOf(t) >= 0); }
   function dirty(key) { return JSON.stringify(saved[key]) !== JSON.stringify(draft[key]); }
   function updateBar() { $("bar").classList.toggle("show", ["banners", "strings", "stickers", "folders", "season", "news", "flags", "brands"].some(dirty)); pv.push(); }
   $("discard").onclick = function () { draft = clone(saved); renderAll(); };
@@ -119,27 +119,29 @@
   function bannerHtml(b, i) {
     var stickers = allStickerNames().map(function (n) { return '<option value="stk:' + n + '"' + (b.sticker === "stk:" + n ? " selected" : "") + ">" + n + "</option>"; }).join("");
     var texts = LANGS.map(function (l) { return '<div><label class="f">Текст ' + LNAME[l] + '</label><textarea data-b="' + i + '" data-k="text.' + l + '" maxlength="200">' + esc(b.text[l]) + "</textarea></div>"; }).join("");
+    function fl(label, ctl) { return '<label class="fl"><span>' + label + "</span>" + ctl + "</label>"; }
+    function sel(k, list, cur) { return '<select data-b="' + i + '" data-k="' + k + '">' + list.map(function (o) { return '<option value="' + o[0] + '"' + (cur === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>"; }
     return '<div class="item' + (b.id === focusBanner ? " focus" : "") + '" data-bid="' + esc(b.id) + '">' +
-      '<div class="row"><label class="row" style="gap:6px;font-weight:700"><input type="checkbox" class="sw" data-b="' + i + '" data-k="active"' + (b.active ? " checked" : "") + "> Включён</label>" + schedChip(b.active, b.from, b.until) +
+      '<div class="row"><label style="font-weight:700"><input type="checkbox" class="sw" data-b="' + i + '" data-k="active"' + (b.active ? " checked" : "") + "> Включён</label>" + schedChip(b.active, b.from, b.until) +
       '<button class="btn2 danger sm" data-del="' + i + '" style="margin-left:auto">Удалить</button></div>' +
-      '<div class="row" style="gap:16px;margin-top:10px">' +
-      '<label class="hint">Показывать с <input type="date" data-b="' + i + '" data-k="from" value="' + esc(b.from || "") + '"></label>' +
-      '<label class="hint">по <input type="date" data-b="' + i + '" data-k="until" value="' + esc(b.until || "") + '"></label>' +
-      '<span class="hint">пусто = без ограничения, включается и выключается сам</span></div>' +
-      '<label class="f">Где показывать <span class="soon" title="Старые версии приложения показывают баннер только на «Желаниях»">Выйдет в 1.0.2</span></label><select data-b="' + i + '" data-k="screens">' +
-      SCREENS.map(function (o) { return '<option value="' + o[0] + '"' + ((b.screens || "wishes") === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
-      '<label class="f">Кому показывать</label><select data-b="' + i + '" data-k="audience">' +
-      [["signedIn", "Только вошедшим в аккаунт"], ["guest", "Только гостям (вместо плашки «Войти»)"], ["all", "Всем"]].map(function (o) { return '<option value="' + o[0] + '"' + (b.audience === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
-      '<div class="grid3">' + texts + "</div>" +
-      '<div class="row" style="margin-top:12px;gap:16px">' +
-      '<label class="row hint" style="gap:6px"><input type="color" data-b="' + i + '" data-k="color1" value="' + b.color1 + '"> Цвет слева</label>' +
-      '<label class="row hint" style="gap:6px"><input type="color" data-b="' + i + '" data-k="color2" value="' + b.color2 + '"> Цвет справа</label>' +
-      '<label class="row hint" style="gap:6px"><input type="color" data-b="' + i + '" data-k="textColor" value="' + b.textColor + '"> Текст</label></div>' +
-      '<label class="f">Стикер</label><select data-b="' + i + '" data-k="sticker"><option value="">без стикера</option>' + stickers + "</select>" +
-      '<label class="f">По нажатию</label><select data-b="' + i + '" data-k="action">' +
-      [["none", "Ничего"], ["signin", "Открыть вход в аккаунт"], ["link", "Открыть ссылку"], ["santa", "Создать комнату Тайного Санты (с 1.0.2)"]].map(function (o) { return '<option value="' + o[0] + '"' + (b.action === o[0] ? " selected" : "") + ">" + o[1] + "</option>"; }).join("") + "</select>" +
-      (b.action === "link" ? '<label class="f">Ссылка (https://…)</label><input type="url" data-b="' + i + '" data-k="url" value="' + esc(b.url) + '" placeholder="https://">' : "") +
-      '<label class="row hint" style="gap:6px;margin-top:12px"><input type="checkbox" data-b="' + i + '" data-k="dismissible"' + (b.dismissible ? " checked" : "") + "> Можно закрыть крестиком</label>" +
+      '<div class="sec"><h4>Где, кому и когда</h4><div class="fgrid">' +
+      fl("Где", sel("screens", SCREENS, b.screens || "wishes")) +
+      fl("Кому", sel("audience", [["signedIn", "Вошедшим в аккаунт"], ["guest", "Гостям (вместо «Войти»)"], ["all", "Всем"]], b.audience)) +
+      '</div><div class="fgrid" style="margin-top:12px">' +
+      fl("Показывать с", '<input type="date" data-b="' + i + '" data-k="from" value="' + esc(b.from || "") + '">') +
+      fl("Показывать по", '<input type="date" data-b="' + i + '" data-k="until" value="' + esc(b.until || "") + '">') +
+      '</div><p class="hint" style="margin-top:8px">Пустые даты: без ограничения. С датами баннер включается и выключается сам.</p></div>' +
+      '<div class="sec"><h4>Как выглядит</h4><div class="grid3">' + texts + "</div>" +
+      '<div class="fgrid" style="margin-top:4px">' +
+      fl("Цвет слева", '<input type="color" data-b="' + i + '" data-k="color1" value="' + b.color1 + '">') +
+      fl("Цвет справа", '<input type="color" data-b="' + i + '" data-k="color2" value="' + b.color2 + '">') +
+      fl("Цвет текста", '<input type="color" data-b="' + i + '" data-k="textColor" value="' + b.textColor + '">') +
+      fl("Стикер", '<select data-b="' + i + '" data-k="sticker"><option value="">без стикера</option>' + stickers + "</select>") +
+      "</div></div>" +
+      '<div class="sec"><h4>По нажатию</h4><div class="fgrid">' +
+      fl("Что делает", sel("action", [["none", "Ничего"], ["signin", "Вход в аккаунт"], ["link", "Открыть ссылку"], ["santa", "Комната Тайного Санты"]], b.action)) +
+      (b.action === "link" ? fl("Ссылка", '<input type="url" data-b="' + i + '" data-k="url" value="' + esc(b.url) + '" placeholder="https://">') : "") +
+      '</div><label style="margin-top:16px"><input type="checkbox" data-b="' + i + '" data-k="dismissible"' + (b.dismissible ? " checked" : "") + "> Можно закрыть крестиком</label></div>" +
       "</div>";
   }
   function renderBanners() {
@@ -195,8 +197,7 @@
         '<span class="where">' + (scr ? "Экран: " + esc(SCREEN_NAME[scr.split("?")[0]] || scr) : "Только в Telegram Mini App") + "</span>" +
         (draft.strings[k] ? '<button class="btn2 ghost sm" data-reset="' + esc(k) + '">Вернуть стандартный</button>' : "") + "</div>" +
         '<div class="grid3" style="margin-top:8px">' + LANGS.map(function (l) {
-          return '<div><label class="f" style="margin-top:0">' + LNAME[l] + '</label><textarea data-s="' + esc(k) + '" data-lang="' + l + '" placeholder="' + esc(row[l] || "") + '">' + esc(own[l] || "") + "</textarea>" +
-            '<div class="def">' + esc(row[l] || "") + "</div></div>";
+          return '<div><label class="f" style="margin-top:0">' + LNAME[l] + '</label><textarea rows="1" class="sm" data-s="' + esc(k) + '" data-lang="' + l + '" placeholder="' + esc(row[l] || "") + '">' + esc(own[l] || "") + "</textarea></div>";
         }).join("") + "</div></div>";
     }).join("") + (keys.length > shown.length ? '<p class="hint" style="margin-top:12px">Показаны первые 40 из ' + keys.length + ", уточни поиск.</p>" : "") +
       (!keys.length ? '<p class="hint" style="margin-top:12px">Ничего не найдено.</p>' : "");
@@ -379,29 +380,35 @@
   }
   function newsHtml(n, i) {
     var blocks = n.blocks.map(function (b, k) {
-      return '<div class="item" style="margin-top:10px;background:rgba(255,255,255,.03)"><div class="row"><b>' + BLOCK_NAME[b.type] + '</b>' +
-        '<span style="margin-left:auto" class="row"><button class="btn2 ghost sm" data-bup="' + i + ":" + k + '">↑</button><button class="btn2 ghost sm" data-bdown="' + i + ":" + k + '">↓</button><button class="btn2 danger sm" data-bdel="' + i + ":" + k + '">Убрать</button></span></div>' +
+      return '<div class="item" style="margin-top:12px;background:rgba(255,255,255,.03)"><div class="row"><b>' + BLOCK_NAME[b.type] + '</b>' +
+        '<span style="margin-left:auto;gap:8px" class="row"><button class="btn2 ghost sm" data-bup="' + i + ":" + k + '">↑</button><button class="btn2 ghost sm" data-bdown="' + i + ":" + k + '">↓</button><button class="btn2 danger sm" data-bdel="' + i + ":" + k + '">Убрать</button></span></div>' +
         l3(i, "blocks." + k + ".text", b.text, b.type === "list" ? "Пункты" : "Текст", true, 1500) + "</div>";
     }).join("");
+    function fl(label, ctl, title) { return '<label class="fl"' + (title ? ' title="' + title + '"' : "") + "><span>" + label + "</span>" + ctl + "</label>"; }
     return '<div class="item">' +
-      '<div class="row" style="gap:16px;flex-wrap:wrap">' +
-      '<label class="hint">Кому <select data-n="' + i + '" data-k="audience">' + opts([["all", "Всем"], ["signedIn", "Только вошедшим"], ["guest", "Только гостям"]], n.audience) + "</select></label>" +
-      '<label class="hint" title="В этот день уведомление появится у людей; до него ждёт">Дата выхода <input type="date" data-n="' + i + '" data-k="date" value="' + esc(n.date) + '"></label>' +
-      '<label class="hint" title="Пусто = остаётся в списке всегда">Убрать после <input type="date" data-n="' + i + '" data-k="until" value="' + esc(n.until || "") + '"></label>' +
-      '<label class="hint">Иконка <select data-n="' + i + '" data-k="icon">' + opts(NEWS_ICONS, n.icon) + "</select></label>" +
-      '<label class="row hint" style="gap:6px"><input type="color" data-n="' + i + '" data-k="color" value="' + n.color + '"> Цвет кружка</label></div>' +
+      '<div class="sec" style="border:0;margin:0;padding:0"><h4>Кому и когда</h4><div class="fgrid">' +
+      fl("Кому", '<select data-n="' + i + '" data-k="audience">' + opts([["all", "Всем"], ["signedIn", "Только вошедшим"], ["guest", "Только гостям"]], n.audience) + "</select>") +
+      fl("Дата выхода", '<input type="date" data-n="' + i + '" data-k="date" value="' + esc(n.date) + '">', "В этот день уведомление появится у людей; до него ждёт") +
+      fl("Убрать после", '<input type="date" data-n="' + i + '" data-k="until" value="' + esc(n.until || "") + '">', "Пусто = остаётся в списке всегда") +
+      "</div></div>" +
+      '<div class="sec"><h4>В списке уведомлений</h4><div class="fgrid">' +
+      fl("Иконка", '<select data-n="' + i + '" data-k="icon">' + opts(NEWS_ICONS, n.icon) + "</select>") +
+      fl("Цвет кружка", '<input type="color" data-n="' + i + '" data-k="color" value="' + n.color + '">') +
+      "</div>" +
       l3(i, "title", n.title, "Заголовок", false, 80) +
-      l3(i, "sub", n.sub, "Строка в списке", false, 140) +
-      '<label class="f">Картинка-баннер сверху (необязательно)</label>' +
-      (n.image ? '<div class="row" style="gap:10px"><img src="' + esc(n.image) + '" style="width:160px;border-radius:10px"><button class="btn2 danger sm" data-nimgdel="' + i + '">Убрать картинку</button></div>' :
-        imgBusy[n.id] ? '<div class="row" style="gap:10px"><img src="' + esc(imgBusy[n.id]) + '" style="width:160px;border-radius:10px;opacity:.5"><span class="hint">Загружаю картинку, подожди секунду…</span></div>' :
-        '<div class="row" style="gap:8px"><input type="file" accept="image/*" data-nimg="' + i + '"><span class="hint">широкая, примерно 3:2</span></div>') +
-      (imgErr[n.id] ? '<p class="hint" style="color:#ff6b6b;margin-top:6px">' + esc(imgErr[n.id]) + '</p>' : "") +
-      '<label class="f" style="margin-top:14px">Содержимое</label>' + blocks +
-      '<div class="row" style="gap:8px;margin-top:10px"><button class="btn2 ghost sm" data-badd="' + i + ':text">+ Текст</button><button class="btn2 ghost sm" data-badd="' + i + ':list">+ Список</button><button class="btn2 ghost sm" data-badd="' + i + ':info">+ Инфо-плашка</button></div>' +
-      '<label class="f" style="margin-top:14px">Кнопка снизу</label><select data-n="' + i + '" data-k="button.action">' + opts(NEWS_ACTIONS, n.button.action) + "</select>" +
-      (n.button.action === "link" ? '<label class="f">Ссылка (https://…)</label><input type="url" data-n="' + i + '" data-k="button.url" value="' + esc(n.button.url) + '" placeholder="https://">' : "") +
-      (n.button.action !== "none" ? l3(i, "button.label", n.button.label, "Текст кнопки", false, 40) : "") +
+      l3(i, "sub", n.sub, "Строка в списке", false, 140) + "</div>" +
+      '<div class="sec"><h4>Картинка-баннер сверху</h4><p class="hint">Необязательно. Широкая, примерно 3:2.</p><div style="margin-top:12px">' +
+      (n.image ? '<div class="row"><img src="' + esc(n.image) + '" style="width:160px;border-radius:12px"><button class="btn2 danger sm" data-nimgdel="' + i + '">Убрать картинку</button></div>' :
+        imgBusy[n.id] ? '<div class="row"><img src="' + esc(imgBusy[n.id]) + '" style="width:160px;border-radius:12px;opacity:.5"><span class="hint">Загружаю картинку, подожди секунду…</span></div>' :
+        '<input type="file" accept="image/*" data-nimg="' + i + '">') +
+      (imgErr[n.id] ? '<p class="hint" style="color:#ff6b6b;margin-top:8px">' + esc(imgErr[n.id]) + '</p>' : "") + "</div></div>" +
+      '<div class="sec"><h4>Содержимое</h4><p class="hint">Блоки идут сверху вниз, порядок меняется стрелками.</p>' + blocks +
+      '<div class="row" style="margin-top:12px"><button class="btn2 ghost sm" data-badd="' + i + ':text">+ Текст</button><button class="btn2 ghost sm" data-badd="' + i + ':list">+ Список</button><button class="btn2 ghost sm" data-badd="' + i + ':info">+ Инфо-плашка</button></div></div>' +
+      '<div class="sec"><h4>Кнопка снизу</h4><div class="fgrid" style="margin-top:8px">' +
+      fl("Что делает", '<select data-n="' + i + '" data-k="button.action">' + opts(NEWS_ACTIONS, n.button.action) + "</select>") +
+      (n.button.action === "link" ? fl("Ссылка", '<input type="url" data-n="' + i + '" data-k="button.url" value="' + esc(n.button.url) + '" placeholder="https://">') : "") +
+      "</div>" +
+      (n.button.action !== "none" ? l3(i, "button.label", n.button.label, "Текст кнопки", false, 40) : "") + "</div>" +
       "</div>";
   }
   // ---------- broadcast from the bot (server/broadcast.js) ----------
