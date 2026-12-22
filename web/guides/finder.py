@@ -22,6 +22,7 @@ T = {
   "found": "Ідей: ", "reset": "Скинути", "random": "Випадкова ідея", "find": "Шукати", "share": "Поділитися підбіркою", "copied": "Посилання скопійовано",
   "none": "Нічого не знайшлося. Прибери якийсь фільтр.",
   "season": "Зараз у сезоні", "seasons": {"winter": "зима", "spring": "весна", "summer": "літо", "autumn": "осінь"},
+  "aiT": "Новинка: Wishpool AI", "aiP": "У застосунку Wishpool тепер допомагає AI: підбирає ідеї за вішлистом друга і збирає набір під твій бюджет.", "aiBtn": "Спробувати",
   "pitchT": "Не вгадуй, а знай",
   "pitch": "Попроси людину зробити вішлист у Wishpool. Бажання додаються за посиланням з будь якого магазину, ти потай бронюєш подарунок, і ніхто не подарує те саме. А на дорогу річ можна скинутися компанією.",
   "get": "Завантажити в App Store", "tg": "Відкрити в Telegram", "home": "Головна", "finder": "Підбір подарунка",
@@ -43,6 +44,7 @@ T = {
   "found": "Идей: ", "reset": "Сбросить", "random": "Случайная идея", "find": "Искать", "share": "Поделиться подборкой", "copied": "Ссылка скопирована",
   "none": "Ничего не нашлось. Убери какой нибудь фильтр.",
   "season": "Сейчас в сезоне", "seasons": {"winter": "зима", "spring": "весна", "summer": "лето", "autumn": "осень"},
+  "aiT": "Новинка: Wishpool AI", "aiP": "В приложении Wishpool теперь помогает AI: подбирает идеи по вишлисту друга и собирает набор под твой бюджет.", "aiBtn": "Попробовать",
   "pitchT": "Не угадывай, а знай",
   "pitch": "Попроси человека сделать вишлист в Wishpool. Желания добавляются по ссылке из любого магазина, ты втайне бронируешь подарок, и никто не подарит то же самое. А на дорогую вещь можно скинуться компанией.",
   "get": "Скачать в App Store", "tg": "Открыть в Telegram", "home": "Главная", "finder": "Подбор подарка",
@@ -64,6 +66,7 @@ T = {
   "found": "Ideas: ", "reset": "Reset", "random": "Surprise me", "find": "Search", "share": "Share this list", "copied": "Link copied",
   "none": "Nothing here. Try removing a filter.",
   "season": "In season now", "seasons": {"winter": "winter", "spring": "spring", "summer": "summer", "autumn": "autumn"},
+  "aiT": "New: Wishpool AI", "aiP": "The Wishpool app now has an AI helper: it suggests ideas from your friend's wishlist and builds a set for your budget.", "aiBtn": "Try it",
   "pitchT": "Skip the guessing",
   "pitch": "Ask them to make a wishlist in Wishpool. They add wishes from any shop by link, you reserve a gift in secret, and nobody gives the same thing twice. For something pricey, friends can chip in together.",
   "get": "Download on the App Store", "tg": "Open in Telegram", "home": "Home", "finder": "Gift finder",
@@ -95,6 +98,12 @@ header{position:sticky;top:0;z-index:5;background:rgba(21,24,29,.82);-webkit-bac
 .crumbs{font-size:13px;color:var(--t3);margin-bottom:16px}.crumbs a{color:var(--t3);text-decoration:none}
 h1{font-weight:800;font-size:40px;line-height:1.1;margin:0 0 12px;letter-spacing:-.02em}
 .lead{font-size:18px;color:#DDE3EE;max-width:720px;margin:0 0 24px}
+.aibar{display:flex;align-items:center;gap:16px;background:linear-gradient(135deg,#0A3F86,#0A82F9);border-radius:24px;padding:16px 20px;margin:0 0 24px;color:#fff;text-decoration:none}
+.aibar img{width:48px;height:48px;flex-shrink:0}
+.aibar span{flex:1;font-size:15px;line-height:1.45;color:#E6F0FF}
+.aibar b{display:block;font-size:16px;color:#fff;margin-bottom:2px}
+.aibar i{font-style:normal;font-weight:700;background:#fff;color:#0A62C8;border-radius:999px;padding:10px 16px;white-space:nowrap;font-size:14px}
+@media (max-width:600px){.aibar{flex-wrap:wrap}.aibar i{width:100%;text-align:center}}
 h2{font-weight:800;font-size:24px;margin:48px 0 16px}
 .panel{background:var(--card);border-radius:24px;padding:16px 24px 24px}
 .grp{margin-top:12px}.grp b{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--t3);margin:0 0 8px}
@@ -284,6 +293,7 @@ def page(lang, facet=None):
 {crumb_html}
 <h1>{e(h1)}</h1>
 <p class="lead">{e(lead)}</p>
+<a class="aibar" href="{APP}" data-ev="appstore_ai"><img src="/about/ai-star.webp" alt="" width="48" height="48" /><span><b>{e(t["aiT"])}</b>{e(t["aiP"])}</span><i>{e(t["aiBtn"])} ›</i></a>
 <div class="panel">
 <div class="grp"><b>{e(t["who"])}</b><div class="chips">{who_chips}</div></div>
 <div class="grp"><b>{e(t["occ"])}</b><div class="chips">{occ_chips}</div></div>
