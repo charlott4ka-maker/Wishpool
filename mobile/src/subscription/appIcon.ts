@@ -13,7 +13,18 @@ export type AppIconName = "Glow" | "GlowViolet" | "GlowPink" | "GlowCoral" | "Gl
 const GLOW_BY_ACCENT: Record<string, AppIconName> = { blue: "Glow", violet: "GlowViolet", pink: "GlowPink", coral: "GlowCoral", green: "GlowGreen", teal: "GlowTeal" };
 export const isGlow = (n: AppIconName | string | null | undefined) => !!n && String(n).startsWith("Glow");
 /** the Glow icon in the app colour (blue for anything unknown) */
-export const glowFor = (accentId: string): AppIconName => GLOW_BY_ACCENT[accentId] || "Glow";
+export const glowFor = (accentId: string): AppIconName => (colourIcons() && GLOW_BY_ACCENT[accentId]) || "Glow";
+// the coloured Glow icons exist only in builds from 1.1.5 on (an OTA to 1.1.4 must not ask for them)
+function colourIcons(): boolean {
+  try {
+    // runtimeVersion = the native build's app version
+    const v = (require("expo-updates") as { runtimeVersion?: string | null }).runtimeVersion || "";
+    const [a, b, c] = v.split(".").map(Number);
+    return a > 1 || (a === 1 && (b > 1 || (b === 1 && (c || 0) >= 5)));
+  } catch {
+    return false;
+  }
+}
 /** the picture of the Glow icon in each colour, for the picker */
 export const GLOW_IMAGES: Record<string, ImageSourcePropType> = {
   Glow: require("../../assets/icons/glow.png"),
