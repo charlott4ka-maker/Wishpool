@@ -116,7 +116,7 @@ section{max-width:1120px;margin:0 auto;padding:80px 16px}
 .phones img{position:absolute;height:auto;filter:drop-shadow(0 28px 40px rgba(0,0,0,.5))}
 .phones .p1{width:272px;left:calc(50% - 292px);top:72px;transform:rotate(-7deg)}
 .phones .p2{width:312px;left:calc(50% - 8px);top:0;transform:rotate(4deg)}
-.sub{font-size:clamp(17px,2vw,21px);line-height:1.45;max-width:520px;margin:20px auto 0;color:var(--t2)}
+.sub{font-size:clamp(17px,2vw,21px);line-height:1.45;max-width:640px;margin:20px auto 0;color:var(--t2)}
 .stage{-webkit-user-select:none;user-select:none;position:relative;height:420px;max-width:1000px;margin:-32px auto 0;touch-action:pan-y}
 .hint{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 16px;border-radius:999px;background:rgba(37,43,54,.72);
   -webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);font-size:13px;font-weight:600;color:var(--t2)}
@@ -223,8 +223,14 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 #faq details{background:var(--card);box-shadow:var(--hi);border-radius:20px;padding:20px 24px}
 #faq summary{cursor:pointer;font-size:17px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
 #faq summary::-webkit-details-marker{display:none}
-#faq summary::after{content:"+";color:var(--blueT);font-size:22px;line-height:1}
-#faq details[open] summary::after{content:"\2212"}
+#faq summary{align-items:center}
+#faq .chev{width:22px;height:22px;flex-shrink:0;color:var(--blueT);transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+#faq details[open] .chev{transform:rotate(180deg)}
+#faq details{interpolate-size:allow-keywords}
+#faq details::details-content{height:0;overflow:clip;transition:height .35s cubic-bezier(.2,.8,.2,1),content-visibility .35s allow-discrete}
+#faq details[open]::details-content{height:auto}
+#faq details[open] p{animation:faqIn .35s ease both}
+@keyframes faqIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 #faq details p{color:var(--t2);font-size:15px;line-height:1.55;margin-top:12px}
 #faq{text-align:center}
 #faq details{text-align:left}
@@ -239,8 +245,6 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 .end .glow{background:linear-gradient(180deg,rgba(20,76,205,0) 0%,rgba(20,76,205,0) 30%,rgba(20,76,205,0.014) 35%,rgba(20,76,205,0.053) 40%,rgba(20,76,205,0.112) 45%,rgba(20,76,205,0.188) 50%,rgba(20,76,205,0.277) 55%,rgba(23,79,207,0.382) 60%,rgba(28,83,210,0.502) 65%,rgba(33,87,213,0.620) 70%,rgba(36,90,215,0.728) 75%,rgba(39,93,217,0.817) 80%,rgba(41,95,218,0.886) 85%,rgba(43,96,219,0.933) 90%,rgba(73,120,226,0.973) 95%,rgba(92,135,231,0.988) 100%)}
 .end .glow::after{display:none}
 .end.red .glow{background:linear-gradient(180deg,rgba(168,28,52,0) 0%,rgba(168,28,52,0) 30%,rgba(168,28,52,0.014) 35%,rgba(168,28,52,0.053) 40%,rgba(168,28,52,0.112) 45%,rgba(168,28,52,0.188) 50%,rgba(168,28,52,0.277) 55%,rgba(171,30,54,0.382) 60%,rgba(176,34,58,0.502) 65%,rgba(181,38,61,0.620) 70%,rgba(185,41,64,0.728) 75%,rgba(188,43,66,0.817) 80%,rgba(191,45,67,0.886) 85%,rgba(192,46,68,0.933) 90%,rgba(205,76,95,0.973) 95%,rgba(213,96,113,0.988) 100%)}
-.end{overflow:visible;box-shadow:0 30px 90px -30px rgba(10,130,249,.55)}
-.end.red{box-shadow:0 30px 90px -30px rgba(229,54,79,.5)}
 .end p{color:rgba(255,255,255,.72)}
 .end .btn.ghost{background:rgba(255,255,255,.16)}
 .end>*{position:relative;z-index:1}
@@ -277,7 +281,6 @@ html.ny .kicker{background:rgba(229,54,79,.16)}
 html.ny .step .n{background:rgba(229,54,79,.18)}
 html.ny .picon{filter:drop-shadow(0 18px 30px rgba(229,54,79,.35))}
 html.ny .end .glow{background:linear-gradient(180deg,rgba(168,28,52,0) 0%,rgba(168,28,52,0) 30%,rgba(168,28,52,0.014) 35%,rgba(168,28,52,0.053) 40%,rgba(168,28,52,0.112) 45%,rgba(168,28,52,0.188) 50%,rgba(168,28,52,0.277) 55%,rgba(171,30,54,0.382) 60%,rgba(176,34,58,0.502) 65%,rgba(181,38,61,0.620) 70%,rgba(185,41,64,0.728) 75%,rgba(188,43,66,0.817) 80%,rgba(191,45,67,0.886) 85%,rgba(192,46,68,0.933) 90%,rgba(205,76,95,0.973) 95%,rgba(213,96,113,0.988) 100%)}
-html.ny .end{box-shadow:0 30px 90px -30px rgba(229,54,79,.5)}
 
 /* footer */
 footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:32px}
@@ -442,11 +445,14 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     </div>
     <h3 class="psub rv" data-t="premT"></h3>
     <p class="lead rv" data-t="premP"></p>
-    <div class="pgroups rv">
-      <div class="pg"><h4 data-t="pgUse"></h4><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p6"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p7"></span></div></div>
-      <div class="pg"><h4 data-t="pgLook"></h4><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p1"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p3"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p4"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div></div>
+    <div class="plist rv">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p6"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p7"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p1"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p3"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div>
     </div>
-    <p class="price rv" data-t="premPrice"></p>
     <div class="cta rv"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468" data-t="premBtn"></a></div>
     <p class="note rv" data-t="premNote"></p>
   </section>
@@ -455,11 +461,11 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <p class="kicker rv" data-t="faqK"></p>
     <h2 class="rv" data-t="faqT" style="margin-left:auto;margin-right:auto"></h2>
     <div class="qs">
-      <details class="rv"><summary data-t="q1"></summary><p data-t="a1"></p></details>
-      <details class="rv"><summary data-t="q2"></summary><p data-t="a2"></p></details>
-      <details class="rv"><summary data-t="q3"></summary><p data-t="a3"></p></details>
-      <details class="rv"><summary data-t="q4"></summary><p data-t="a4"></p></details>
-      <details class="rv"><summary data-t="q5"></summary><p data-t="a5"></p></details>
+      <details class="rv"><summary><span data-t="q1"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><p data-t="a1"></p></details>
+      <details class="rv"><summary><span data-t="q2"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><p data-t="a2"></p></details>
+      <details class="rv"><summary><span data-t="q3"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><p data-t="a3"></p></details>
+      <details class="rv"><summary><span data-t="q4"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><p data-t="a4"></p></details>
+      <details class="rv"><summary><span data-t="q5"></span><svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg></summary><p data-t="a5"></p></details>
     </div>
   </section>
 
@@ -528,8 +534,8 @@ const T = {
     nHow: "Як працює", nLook: "Екрани", nRooms: "Кімнати", nFeats: "Можливості", nGifts: "Подарунки", nFaq: "Питання", snowT: "Сніг",
     get: "Завантажити", getIos: "Завантажити в App Store", orTg: "або відкрити в Telegram", openTg: "Відкрити в Telegram",
     fGuides: "Гайди",
-    title: "Вішлист, де ніхто не подарує двічі те саме", titleA: "Вішлист, де ніхто не подарує", titleB: "двічі те саме", tag: "Безкоштовно назавжди · iPhone і Telegram",
-    sub: "Ділись бажаннями в кімнатах з друзями, парою чи на день народження. Друзі бронюють подарунки потай, а ти не бачиш, хто що дарує.",
+    title: "Місце для бажань, подарунків і сюрпризів", titleA: "Місце для бажань, подарунків і", titleB: "сюрпризів", tag: "Безкоштовно назавжди · iPhone і Telegram",
+    sub: "Вішлисти для друзів, пари та днів народження. Подарунки бронюються потай, без повторів.",
     hint: "Перетягни в папку",
     howK: "Як це працює", howT: "Додай. Поділись. Даруй.",
     s1T: "Додай бажання", s1P: "Встав посилання з магазину, і фото з ціною підтягнуться самі. Або просто надішли посилання боту.",
@@ -553,10 +559,10 @@ const T = {
     premT: "Якщо хочеться, щоб було красиво",
     premP: "Кімнати, друзі, бронь подарунків і Таємний Санта безкоштовні й такими лишаться. Premium знімає ліміт з Wishpool AI і додає красу.",
     premBtn: "Відкрити в App Store",
-    premNote: "Перший тиждень на річній підписці безкоштовно. В Україні дешевше, точну ціну видно в застосунку. У Telegram Premium оформлюється за зірки.",
+    premNote: "Перший тиждень на річній підписці безкоштовно. У Telegram Premium оформлюється за зірки.",
     p1: "Папки зі шкіри, хутра, вельвету і ще десятка матеріалів",
     p2: "Своє фото на обкладинці кімнати",
-    p3: "Кольори застосунку",
+    p3: "Кольори та іконки застосунку",
     p4: "Іконка «Сяйво» на домашньому екрані",
     p5: "Преміум-стікери",
     faqK: "Питання", faqT: "Часті питання",
@@ -586,8 +592,8 @@ const T = {
     nHow: "Как работает", nLook: "Экраны", nRooms: "Комнаты", nFeats: "Возможности", nGifts: "Подарки", nFaq: "Вопросы", snowT: "Снег",
     get: "Скачать", getIos: "Скачать в App Store", orTg: "или открыть в Telegram", openTg: "Открыть в Telegram",
     fGuides: "Гайды",
-    title: "Вишлист, где никто не подарит дважды одно и то же", titleA: "Вишлист, где никто не подарит", titleB: "дважды одно и то же", tag: "Бесплатно навсегда · iPhone и Telegram",
-    sub: "Делись желаниями в комнатах с друзьями, парой или на день рождения. Друзья бронируют подарки втайне, а ты не видишь, кто что дарит.",
+    title: "Место для желаний, подарков и сюрпризов", titleA: "Место для желаний, подарков и", titleB: "сюрпризов", tag: "Бесплатно навсегда · iPhone и Telegram",
+    sub: "Вишлисты для друзей, пары и дней рождения. Подарки бронируются втайне, без повторов.",
     hint: "Перетащи в папку",
     howK: "Как это работает", howT: "Добавь. Поделись. Дари.",
     s1T: "Добавь желание", s1P: "Вставь ссылку из магазина, и фото с ценой подтянутся сами. Или просто пришли ссылку боту.",
@@ -611,10 +617,10 @@ const T = {
     premT: "Если хочется, чтобы было красиво",
     premP: "Комнаты, друзья, бронь подарков и Тайный Санта бесплатны и останутся такими. Premium снимает лимит с Wishpool AI и добавляет красоты.",
     premBtn: "Открыть в App Store",
-    premNote: "Первая неделя на годовой подписке бесплатно. В Украине дешевле, точную цену видно в приложении. В Telegram Premium оформляется за звёзды.",
+    premNote: "Первая неделя на годовой подписке бесплатно. В Telegram Premium оформляется за звёзды.",
     p1: "Папки из кожи, меха, вельвета и ещё десятка материалов",
     p2: "Своё фото на обложке комнаты",
-    p3: "Цвета приложения",
+    p3: "Цвета и иконки приложения",
     p4: "Иконка «Сияние» на домашнем экране",
     p5: "Премиум-стикеры",
     faqK: "Вопросы", faqT: "Частые вопросы",
@@ -644,8 +650,8 @@ const T = {
     nHow: "How it works", nLook: "Screens", nRooms: "Rooms", nFeats: "Features", nGifts: "Gift ideas", nFaq: "FAQ", snowT: "Snow",
     get: "Download", getIos: "Download on the App Store", orTg: "or open in Telegram", openTg: "Open in Telegram",
     fGuides: "Guides",
-    title: "The wishlist where nobody gives the same gift twice", titleA: "The wishlist where nobody gives", titleB: "the same gift twice", tag: "Free forever · iPhone and Telegram",
-    sub: "Share wishes in rooms for friends, your partner or a birthday. Friends reserve gifts in secret, and you never see who gives what.",
+    title: "A place for wishes, gifts and surprises", titleA: "A place for wishes, gifts and", titleB: "surprises", tag: "Free forever · iPhone and Telegram",
+    sub: "Wishlists for friends, couples and birthdays. Gifts are reserved in secret, with no duplicates.",
     hint: "Drag into the folder",
     howK: "How it works", howT: "Add. Share. Gift.",
     s1T: "Add a wish", s1P: "Paste a shop link and the photo and price fill in. Or just send the link to the bot.",
@@ -669,10 +675,10 @@ const T = {
     premT: "If you want it to look special",
     premP: "Rooms, friends, gift reservations and Secret Santa are free and will stay free. Premium makes Wishpool AI unlimited and adds the looks.",
     premBtn: "Open in the App Store",
-    premNote: "The first week of the yearly plan is free. Prices are lower in some countries, the app shows yours. In Telegram, Premium is paid in Stars.",
+    premNote: "The first week of the yearly plan is free. In Telegram, Premium is paid in Stars.",
     p1: "Folders in leather, fur, corduroy and a dozen more materials",
     p2: "Your own photo on a room cover",
-    p3: "App colours",
+    p3: "App colours and icons",
     p4: "The Glow icon on your home screen",
     p5: "Premium stickers",
     faqK: "FAQ", faqT: "Questions people ask",
