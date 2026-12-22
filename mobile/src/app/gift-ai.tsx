@@ -38,6 +38,16 @@ type Msg =
   | { id: number; from: "ai"; text?: string; ideas?: AiIdea[]; set?: AiSet | null; mode?: Mode; error?: boolean };
 
 let seq = 0;
+// the chat lives in memory while the app runs: leave the screen and come back,
+// it's all there; close the app for good and it starts fresh (like her Ago assistant)
+const keep: {
+  msgs: Msg[];
+  ctx: Ctx | null;
+  talk: { role: "user" | "ai"; text: string }[];
+  seen: string[];
+  chips: string[];
+  added: string[];
+} = { msgs: [], ctx: null, talk: [], seen: [], chips: [], added: [] };
 
 export default function GiftAi() {
   useAccent(); // re-render in place when the app colour changes
@@ -63,12 +73,12 @@ export default function GiftAi() {
     return out.slice(0, 24);
   }, [friends, rooms, user?.id]);
 
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [msgs, setMsgs] = useState<Msg[]>(keep.msgs);
   const [text, setText] = useState("");
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<number | null | undefined>(undefined);
-  const [added, setAdded] = useState<string[]>([]);
-  const ctx = useRef<Ctx | null>(null);
+  const [added, setAdded] = useState<string[]>(keep.added);
+  const ctx = useRef<Ctx | null>(keep.ctx);
   const scroll = useRef<ScrollView>(null);
 
   useEffect(() => {
@@ -83,9 +93,18 @@ export default function GiftAi() {
   };
 
   // the talk of the current person, sent with every ask so the AI can follow up
-  const talk = useRef<{ role: "user" | "ai"; text: string }[]>([]);
-  const seen = useRef<string[]>([]);
-  const [chipsAi, setChipsAi] = useState<string[]>([]);
+  const talk = useRef<{ role: "user" | "ai"; text: string }[]>(keep.talk);
+  const seen = useRef<string[]>(keep.seen);
+  const [chipsAi, setChipsAi] = useState<string[]>(keep.chips);
+  // copy everything back into memory as it changes
+  useEffect(() => {
+    keep.msgs = msgs;
+    keep.added = added;
+    keep.chips = chipsAi;
+    keep.ctx = ctx.current;
+    keep.talk = talk.current;
+    keep.seen = seen.current;
+  }, [msgs, added, chipsAi]);
 
   const run = async (c: Ctx, said: string, fresh: boolean) => {
     if (busy) return;
@@ -157,7 +176,8 @@ export default function GiftAi() {
     }
   };
 
-  const status = left == null ? t("aiStatusPremium") : left > 0 ? t("aiLeft", { n: left }) : t("aiLeftNone");
+  // only the free version says how many are left; Premium says nothing
+  const status = left == null ? "" : left > 0 ? t("aiLeft", { n: left }) : t("aiLeftNone");
   // the quick asks over the field: people first, then ideas for me; after an answer, "more" leads
   const cap = (x: string) => x.charAt(0).toUpperCase() + x.slice(1);
   const chips: { key: string; label: string; onPress: () => void; avatar?: Member; ai?: boolean }[] = [
@@ -190,7 +210,7 @@ export default function GiftAi() {
           <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92 }} contentFit="contain" />
           <Txt className="mt-6 text-center font-m800 text-[20px]">{t("aiHello")}</Txt>
           <Txt className="mt-2 text-center text-[15px] leading-[21px] text-t2">{t("aiHelloSub")}</Txt>
-          <Txt className="mt-3 text-center text-[12.5px] text-t3">{status}</Txt>
+          {status ? <Txt className="mt-3 text-center text-[12.5px] text-t3">{status}</Txt> : null}
         </View>
       ) : (
         <ScrollView
@@ -279,7 +299,7 @@ export default function GiftAi() {
               </View>
             </Animated.View>
           ) : null}
-          {!busy && msgs.length ? <Txt className="text-center text-[12.5px] text-t3">{status}</Txt> : null}
+          {!busy && msgs.length && status ? <Txt className="text-center text-[12.5px] text-t3">{status}</Txt> : null}
         </ScrollView>
       )}
 

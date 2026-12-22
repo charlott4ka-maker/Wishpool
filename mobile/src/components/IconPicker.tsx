@@ -11,7 +11,8 @@ import { useT } from "../i18n";
 import { haptic } from "../lib/haptics";
 import { nySeason } from "../lib/dates";
 import { useRemoteConfig } from "../lib/remoteConfig";
-import { APP_ICONS, changeAppIcon, currentAppIcon, type AppIconName } from "../subscription/appIcon";
+import { APP_ICONS, changeAppIcon, currentAppIcon, GLOW_IMAGES, glowFor, isGlow, type AppIconName } from "../subscription/appIcon";
+import { useAccent } from "../theme/accent";
 import { C } from "../theme/tokens";
 import { Txt } from "./ui";
 import { track } from "../lib/track";
@@ -19,7 +20,9 @@ import { track } from "../lib/track";
 export function IconPicker({ unlocked }: { unlocked: boolean }) {
   const { t } = useT();
   const router = useRouter();
-  const [icon, setIcon] = useState<AppIconName>(currentAppIcon());
+  const acc = useAccent().id;
+  // every Glow colour counts as the one Glow tile, which shows the icon in the app colour
+  const [icon, setIcon] = useState<AppIconName>(isGlow(currentAppIcon()) ? "Glow" : currentAppIcon());
   const { season } = useRemoteConfig();
   const icons = APP_ICONS.filter((o) => !o.season || o.name === icon || (season.newYear && nySeason()));
   const pick = async (name: AppIconName) => {
@@ -40,7 +43,7 @@ export function IconPicker({ unlocked }: { unlocked: boolean }) {
           return (
             <Pressable key={o.name || "default"} onPress={() => pick(o.name)} className="items-center" accessibilityLabel={t(o.titleKey)}>
               <View style={{ width: 72, height: 72 }}>
-                <Image source={o.image} style={{ width: 72, height: 72, borderRadius: 16 }} contentFit="cover" />
+                <Image source={o.name === "Glow" ? GLOW_IMAGES[glowFor(acc) || "Glow"] : o.image} style={{ width: 72, height: 72, borderRadius: 16 }} contentFit="cover" />
                 {on ? (
                   <View style={{ position: "absolute", right: -4, bottom: -4, width: 24, height: 24, borderRadius: 12, backgroundColor: C.blue, borderWidth: 2, borderColor: C.raised, alignItems: "center", justifyContent: "center" }}>
                     <Check size={12} color="#fff" strokeWidth={3} />

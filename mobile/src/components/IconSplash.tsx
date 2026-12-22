@@ -13,7 +13,7 @@ import { Image, StyleSheet, View } from "react-native";
 import Animated, { Easing, FadeOut, useAnimatedStyle, useSharedValue, withDelay, withTiming } from "react-native-reanimated";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
 
-import { currentAppIcon, type AppIconName } from "../subscription/appIcon";
+import { currentAppIcon, isGlow, type AppIconName } from "../subscription/appIcon";
 
 // every icon brings its own star and its own glow behind it
 const LOOK: Record<string, { size: { width: number; height: number }; glow: [string, string]; sharp: number; blur: number }> = {
@@ -36,7 +36,7 @@ const LOOK: Record<string, { size: { width: number; height: number }; glow: [str
     blur: require("../../assets/splash-icon-blur.png"),
   },
 };
-const look = (icon: AppIconName) => LOOK[icon || "classic"] || LOOK.classic;
+const look = (icon: AppIconName) => LOOK[isGlow(icon) ? "Glow" : icon || "classic"] || LOOK.classic;
 
 let release: (() => void) | null = null;
 let released = false;
@@ -85,19 +85,7 @@ export function IconSplash() {
       // drawn: now the native splash (just the page colour) can go
       onLayout={() => SplashScreen.hideAsync().catch(() => {})}
     >
-      {/* the soft blue glow rising behind the star */}
-      <Animated.View style={[{ position: "absolute", width: 360, height: 360 }, halo]}>
-        <Svg width={360} height={360}>
-          <Defs>
-            <RadialGradient id="splashGlow" cx="50%" cy="50%" r="50%">
-              <Stop offset="0" stopColor={art.glow[0]} stopOpacity={0.42} />
-              <Stop offset="0.5" stopColor={art.glow[1]} stopOpacity={0.15} />
-              <Stop offset="1" stopColor={art.glow[1]} stopOpacity={0} />
-            </RadialGradient>
-          </Defs>
-          <Rect width={360} height={360} fill="url(#splashGlow)" />
-        </Svg>
-      </Animated.View>
+      {/* no glow behind the star any more (she took it off, 2026-12-22) */}
       <View style={size}>
         {/* first a blurred star (the blurred picture is 1.5x wider: room for the blur) */}
         <Animated.View style={[{ position: "absolute", left: -size.width * 0.25, top: -size.height * 0.25, width: size.width * 1.5, height: size.height * 1.5 }, soft]}>

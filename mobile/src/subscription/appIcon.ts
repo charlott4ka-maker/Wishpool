@@ -5,7 +5,24 @@ import { requireOptionalNativeModule } from "expo";
 
 import type { ImageSourcePropType } from "react-native";
 
-export type AppIconName = "Glow" | "NewYear" | null;
+import { accent } from "../theme/accent";
+
+/** "Glow" is the blue one; the others are the same icon in each app colour (build 46+) */
+export type AppIconName = "Glow" | "GlowViolet" | "GlowPink" | "GlowCoral" | "GlowGreen" | "GlowTeal" | "NewYear" | null;
+
+const GLOW_BY_ACCENT: Record<string, AppIconName> = { blue: "Glow", violet: "GlowViolet", pink: "GlowPink", coral: "GlowCoral", green: "GlowGreen", teal: "GlowTeal" };
+export const isGlow = (n: AppIconName | string | null | undefined) => !!n && String(n).startsWith("Glow");
+/** the Glow icon in the app colour (blue for anything unknown) */
+export const glowFor = (accentId: string): AppIconName => GLOW_BY_ACCENT[accentId] || "Glow";
+/** the picture of the Glow icon in each colour, for the picker */
+export const GLOW_IMAGES: Record<string, ImageSourcePropType> = {
+  Glow: require("../../assets/icons/glow.png"),
+  GlowViolet: require("../../assets/icons/glow-violet.png"),
+  GlowPink: require("../../assets/icons/glow-pink.png"),
+  GlowCoral: require("../../assets/icons/glow-coral.png"),
+  GlowGreen: require("../../assets/icons/glow-green.png"),
+  GlowTeal: require("../../assets/icons/glow-teal.png"),
+};
 
 export type AppIconOption = {
   /** null = the default icon. */
@@ -55,8 +72,19 @@ export function currentAppIcon(): AppIconName {
 export async function changeAppIcon(name: AppIconName, isPremium: boolean): Promise<boolean> {
   if (name && !isPremium) return false; // going back to the default icon is always allowed
   if (!appIconsSupported()) return false;
-  await icons()!.setAlternateAppIcon(name);
+  // "Glow" means the Glow icon in the current app colour
+  await icons()!.setAlternateAppIcon(isGlow(name) ? glowFor(accent().id) : name);
   return true;
+}
+
+/** A new app colour picked while on Glow: the icon follows it. Only on a pick
+ *  (iOS shows its own alert on every icon change), never by itself. */
+export async function glowFollowAccent(accentId: string) {
+  try {
+    const cur = currentAppIcon();
+    const want = glowFor(accentId);
+    if (isGlow(cur) && cur !== want && appIconsSupported()) await icons()!.setAlternateAppIcon(want);
+  } catch {}
 }
 
 /** "i=glow" for links people share, so the link preview shows the icon they use

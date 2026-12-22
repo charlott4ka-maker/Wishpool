@@ -102,6 +102,46 @@
               "foregroundImage": "./assets/icons/newyear-fg.png",
               "backgroundColor": "#3A0E17"
             }
+          },
+          {
+            "name": "GlowViolet",
+            "ios": "./assets/icons/glow-violet.png",
+            "android": {
+              "foregroundImage": "./assets/icons/glow-violet-fg.png",
+              "backgroundColor": "#0E163A"
+            }
+          },
+          {
+            "name": "GlowPink",
+            "ios": "./assets/icons/glow-pink.png",
+            "android": {
+              "foregroundImage": "./assets/icons/glow-pink-fg.png",
+              "backgroundColor": "#0E163A"
+            }
+          },
+          {
+            "name": "GlowCoral",
+            "ios": "./assets/icons/glow-coral.png",
+            "android": {
+              "foregroundImage": "./assets/icons/glow-coral-fg.png",
+              "backgroundColor": "#0E163A"
+            }
+          },
+          {
+            "name": "GlowGreen",
+            "ios": "./assets/icons/glow-green.png",
+            "android": {
+              "foregroundImage": "./assets/icons/glow-green-fg.png",
+              "backgroundColor": "#0E163A"
+            }
+          },
+          {
+            "name": "GlowTeal",
+            "ios": "./assets/icons/glow-teal.png",
+            "android": {
+              "foregroundImage": "./assets/icons/glow-teal-fg.png",
+              "backgroundColor": "#0E163A"
+            }
           }
         ]
       ],
