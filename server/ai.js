@@ -17,6 +17,7 @@
 // Env on Vercel: CF_AI_ACCOUNT_ID, CF_AI_TOKEN (a Workers AI Read/Write token).
 
 import { premiumGift } from "./premium.js";
+import { previewLink } from "./preview.js";
 
 export const AI_FREE = 3; // a month (the last 30 days), her call 2026-12-22
 const MONTH = 30 * 86400000;
@@ -33,6 +34,12 @@ const MODELS = [
   { id: "@cf/mistralai/mistral-small-3.1-24b-instruct", timeout: 12000 },
 ];
 const LANGS = { uk: "Ukrainian", ru: "Russian", en: "English" };
+// what the free version answers to a Premium ask (a link, "add this to my list", "what do you think of…")
+const LOCKED = {
+  uk: "Створювати бажання, читати посилання й оцінювати подарунки вміє Premium. У безкоштовній версії я підбираю ідеї подарунків.",
+  ru: "Создавать желания, читать ссылки и оценивать подарки умеет Premium. В бесплатной версии я подбираю идеи подарков.",
+  en: "Making wishes, reading links and rating gifts come with Premium. The free version picks gift ideas.",
+};
 const clean = (x, n) => (typeof x === "string" ? x.replace(/\s+/g, " ").trim().slice(0, n) : "");
 const fail = (code, info = {}) => Object.assign(new Error(code), { code, ...info });
 
@@ -92,7 +99,7 @@ async function runModels(messages, rid) {
   for (const m of MODELS) {
     try {
       const a = parseAnswer(await callModel(m, messages, rid));
-      if (a.ideas.length || a.set || (a.reply && a.question)) return a;
+      if (a.ideas.length || a.set || a.wish || (a.reply && a.question)) return a;
       console.error(`ai ${rid} parse ${m.id} no ideas`);
       last = fail("ai_invalid");
     } catch (e) {
@@ -134,14 +141,17 @@ export function parseAnswer(text) {
     if (items.length >= 2) set = { title: clean(st.title, 60), items, total: clean(st.total, 30) };
   }
   const chips = (Array.isArray(data.chips) ? data.chips : []).map((c) => clean(c, 32)).filter(Boolean).slice(0, 4);
+  const w = data.wish && typeof data.wish === "object" ? { title: clean(data.wish.title, 70), price: clean(data.wish.price, 30), note: clean(data.wish.note, 160) } : null;
+  const action = ["wish", "review"].includes(data.action) && w && w.title ? data.action : null;
   // the prompt bans dashes, the model still slips one in now and then
   const nodash = (x) => x.replace(/\s*[—–]\s*/g, ", ");
   ideas.forEach((x) => { x.title = nodash(x.title); x.why = nodash(x.why); });
-  return { reply: nodash(clean(data.reply, 400)), question: !!data.question && !ideas.length && !set, ideas, set, chips };
+  if (w) { w.title = nodash(w.title); w.note = nodash(w.note); }
+  return { action, wish: action ? w : null, reply: nodash(clean(data.reply, 600)), question: !!data.question && !ideas.length && !set, ideas, set, chips };
 }
 
 /** the chat: who it is for, what we know, the talk so far -> one JSON answer */
-function chatPrompt({ lang, mode, name, wishes, history, seen }) {
+function chatPrompt({ lang, mode, name, wishes, history, seen, link }) {
   const L = LANGS[lang] || LANGS.en;
   const sys = [
     "You are a warm, sharp gift adviser chatting inside a wishlist app. You talk like a thoughtful friend, briefly.",
@@ -152,7 +162,8 @@ function chatPrompt({ lang, mode, name, wishes, history, seen }) {
     "When the user gives a budget, also make a 'set': 2 to 4 things that go well together and fit the budget in total, with a title and the total. Ideas then fit the budget too.",
     "Prices are realistic current shop prices as a short range with the currency sign, e.g. '500-900 ₴'. Use the currency the user named; otherwise hryvnias (₴) for Ukrainian and Russian, dollars ($) for English.",
     "reply: 1 or 2 short sentences in your own words for this moment (react to what they said), and when useful end with a short question that narrows the choice. chips: 2 to 4 short next steps or answers the user might tap (e.g. cheaper, collect a set, something unusual, an experience instead of a thing), in the user's language, each under 25 characters.",
-    'Reply with JSON only: {"reply":"...","question":false,"ideas":[{"title":"2 to 5 words","price":"range","why":"one short sentence why it fits, only from known facts","query":"what to type into a shop search"}],"set":{"title":"...","items":[{"title":"...","price":"..."}],"total":"..."} or null,"chips":["..."]}',
+    "Two more things you can do, both about the USER'S OWN wishlist: (1) action 'wish': when they ask you to add or create something for their own list ('add headphones to my wishlist', 'make a wish for a yellow raincoat', or a link they want on their list), give a wish draft (a short clear title, a price if known, a one-line note with what matters: size, colour, model), no ideas, and a reply saying it is ready to add. (2) action 'review': when they ask what you think of a gift, or send a link without saying what to do, give an honest, kind opinion in the reply (3 or 4 short sentences: who it suits, one real plus, one thing to check, whether the price looks fair), plus a wish draft of it so they can save it, no ideas. Otherwise action is 'ideas' (or a question as above).",
+    'Reply with JSON only: {"action":"ideas","wish":null or {"title":"...","price":"...","note":"..."},"reply":"...","question":false,"ideas":[{"title":"2 to 5 words","price":"range","why":"one short sentence why it fits, only from known facts","query":"what to type into a shop search"}],"set":{"title":"...","items":[{"title":"...","price":"..."}],"total":"..."} or null,"chips":["..."]}',
   ].join(" ");
   const who = mode === "me"
     ? "The user wants ideas for their OWN wishlist. Talk to them directly and informally (ты / ти / you), and never guess their gender (no gendered verb forms or adjectives about them)."
@@ -161,6 +172,7 @@ function chatPrompt({ lang, mode, name, wishes, history, seen }) {
     who,
     wishes.length ? `${mode === "me" ? "Their" : "This person's"} wishlist: ${wishes.join("; ")}.` : "There is no wishlist to go on.",
     seen.length ? `Already suggested (do not repeat): ${seen.join("; ")}.` : "",
+    link ? (link.title ? `The user's last message has a shop link. The page says: "${link.title}"${link.price ? `, price ${link.price}` : ""}.` : "The user's last message has a link, but the page could not be read: say so kindly and ask what it is.") : "",
   ].filter(Boolean).join("\n");
   const msgs = [{ role: "system", content: sys }, { role: "user", content: facts }];
   for (const h of history) msgs.push({ role: h.role === "ai" ? "assistant" : "user", content: h.text });
@@ -228,12 +240,25 @@ export function aiRoutes(api, store, isAdmin) {
       }
       if (mode === "friend" && !b.friendId && !about && !history.length) return res.status(400).json({ error: "about_required", rid });
 
+      // a shop link in the last message: reading it, adding it and an opinion on it are Premium
+      const lastUser = [...history].reverse().find((h) => h.role === "user");
+      const url = lastUser && (lastUser.text.match(/https?:\/\/\S+/) || [])[0];
+      const locked = () => res.json({ reply: LOCKED[lang] || LOCKED.en, locked: true, action: null, wish: null, question: false, ideas: [], set: null, chips: [], left: Math.max(0, AI_FREE - used), rid });
+      if (url && !unlimited) return locked();
+      let link = null;
+      if (url) {
+        link = await previewLink(url).catch((e) => (console.error(`ai ${rid} link ${e.message}`), { title: "" }));
+      }
+
       // older apps send about/budget only: turn them into the first user line
       if (!history.length) history.push({ role: "user", text: [about, budget && `Budget: ${budget}`].filter(Boolean).join(". ") || (mode === "me" ? "Ideas for me" : `Gift ideas for ${name || "them"}`) });
-      const a = await runModels(chatPrompt({ lang, mode, name, wishes, history, seen: seenTitles }), rid);
+      const a = await runModels(chatPrompt({ lang, mode, name, wishes, history, seen: seenTitles, link }), rid);
+      // making a wish and an opinion on a gift are Premium; the free version only picks gifts
+      if (a.action && !unlimited) return locked();
+      if (a.wish && link) Object.assign(a.wish, { image: link.image || null, url: link.url || url, price: a.wish.price || link.price || "" });
       // a try is spent only when ideas came back; a clarifying question is free (capped per day)
-      const gave = a.ideas.length > 0 || !!a.set;
-      await store.logEvents(me, gave ? ["ai_ideas", mode === "me" ? "ai_ideas_me" : "ai_ideas_friend"] : ["ai_ask"], now);
+      const gave = a.ideas.length > 0 || !!a.set || !!a.action;
+      await store.logEvents(me, gave ? ["ai_ideas", a.action ? "ai_" + a.action : mode === "me" ? "ai_ideas_me" : "ai_ideas_friend"] : ["ai_ask"], now);
       res.json({ ...a, left: unlimited ? null : Math.max(0, AI_FREE - used - (gave ? 1 : 0)), rid });
     } catch (e) {
       if (e.code) return res.status(e.code === "ai_off" || e.code === "ai_config" || e.code === "ai_quota" ? 503 : 502).json({ error: e.code, rid });

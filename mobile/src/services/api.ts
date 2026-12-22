@@ -91,7 +91,8 @@ export type FriendsData = {
 // waiting / exclusions come only to the room's owner
 export type AiIdea = { title: string; price: string; why: string; query: string };
 export type AiSet = { title: string; items: { title: string; price: string }[]; total: string };
-export type AiAnswer = { reply: string; question: boolean; ideas: AiIdea[]; set: AiSet | null; chips: string[]; left: number | null };
+export type AiWish = { title: string; price: string; note: string; image?: string | null; url?: string };
+export type AiAnswer = { reply: string; question: boolean; ideas: AiIdea[]; set: AiSet | null; chips: string[]; left: number | null; action?: "wish" | "review" | null; wish?: AiWish | null; locked?: boolean };
 
 export type DrawData = { drawn: boolean; budget?: string | null; target: Member | null; wishes?: Wish[]; waiting?: number; exclusions?: [string, string][] };
 

@@ -23,7 +23,7 @@ export default function GiftAiInfo() {
       </View>
       <Txt className="mt-4 text-[15px] leading-[21px] text-t2">{t("aiInfoSub")}</Txt>
       <View className="mt-4 gap-2">
-        {(["aiInfo1", "aiInfo2", "aiInfo3", "aiInfo4"] as const).map((k) => (
+        {(["aiInfo1", "aiInfo2", "aiInfo3", "aiInfo4", "aiInfo5"] as const).map((k) => (
           <View key={k} className="flex-row gap-3 rounded-[20px] bg-raised px-4 py-3">
             <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: C.blue, marginTop: 7 }} />
             <Txt className="flex-1 text-[15px] leading-[21px]">{t(k)}</Txt>

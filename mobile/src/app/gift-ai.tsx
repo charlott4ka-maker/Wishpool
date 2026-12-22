@@ -9,7 +9,7 @@ import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { ArrowUp, Check, ChevronLeft, Gift, Info, Plus, Search, Sparkles } from "lucide-react-native";
+import { ArrowUp, Check, ChevronLeft, Crown, Gift, Info, Plus, Search, Sparkles } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
@@ -23,7 +23,7 @@ import { Avatar, GlassCircle, Pill, Txt } from "../components/ui";
 import { useT } from "../i18n";
 import { haptic } from "../lib/haptics";
 import { track } from "../lib/track";
-import { api, ApiError, type AiIdea, type AiSet } from "../services/api";
+import { api, ApiError, type AiIdea, type AiSet, type AiWish } from "../services/api";
 import { useWishpool } from "../store/WishpoolContext";
 import { useSubscription } from "../subscription/SubscriptionContext";
 import { useAccent } from "../theme/accent";
@@ -35,7 +35,7 @@ type Mode = "friend" | "me";
 type Ctx = { mode: Mode; friendId?: string; name?: string };
 type Msg =
   | { id: number; from: "me"; text: string }
-  | { id: number; from: "ai"; text?: string; ideas?: AiIdea[]; set?: AiSet | null; mode?: Mode; error?: boolean };
+  | { id: number; from: "ai"; text?: string; ideas?: AiIdea[]; set?: AiSet | null; wish?: AiWish | null; locked?: boolean; mode?: Mode; error?: boolean };
 
 let seq = 0;
 // the chat lives in memory while the app runs: leave the screen and come back,
@@ -127,7 +127,8 @@ export default function GiftAi() {
       // what the AI said goes back into the talk, with the titles, so "cheaper" knows what it's about
       talk.current = [...talk.current, { role: "ai" as const, text: [r.reply, titles.join("; ")].filter(Boolean).join(" ") }].slice(-10);
       setChipsAi(r.chips || []);
-      setMsgs((m) => [...m, { id: ++seq, from: "ai", ideas: r.ideas, set: r.set, mode: c.mode, text: r.reply || t(c.mode === "me" ? "aiReplyMe" : c.name ? "aiReplyFor" : "aiReplyFriend", { name: c.name || "" }) }]);
+      if (r.locked) track("ai_locked");
+      setMsgs((m) => [...m, { id: ++seq, from: "ai", ideas: r.ideas, set: r.set, wish: r.wish, locked: r.locked, mode: c.mode, text: r.reply || t(c.mode === "me" ? "aiReplyMe" : c.name ? "aiReplyFor" : "aiReplyFriend", { name: c.name || "" }) }]);
     } catch (e) {
       const code = e instanceof ApiError ? e.message : "";
       haptic("error");
@@ -161,6 +162,20 @@ export default function GiftAi() {
     const url = "https://www.google.com/search?tbm=shop&q=" + encodeURIComponent(q);
     if (Platform.OS === "web") Linking.openURL(url).catch(() => {});
     else WebBrowser.openBrowserAsync(url).catch(() => {});
+  };
+  // a wish the AI drafted (Premium): photo and link from the shop page when it read one
+  const saveWish = async (w: AiWish) => {
+    if (added.includes(w.title)) return;
+    try {
+      await addWish({ emoji: "stk:gift", image: w.image || null, images: w.image ? [w.image] : [], link: w.url || null, title: w.title, price: w.price, note: w.note || "", rooms: [] });
+      setAdded((a) => [...a, w.title]);
+      track("ai_wish_add");
+      haptic("success");
+      toast.success(t("aiAdded"));
+    } catch {
+      haptic("error");
+      toast.error(t("toastError"));
+    }
   };
   const toList = async (x: AiIdea) => {
     if (added.includes(x.title)) return;
@@ -238,6 +253,36 @@ export default function GiftAi() {
                       <Txt className={`text-[15.5px] leading-[21px] ${m.error ? "text-t2" : "text-t1"}`}>{m.text}</Txt>
                     </View>
                   </View>
+                ) : null}
+                {m.locked ? (
+                  <View style={{ marginLeft: 36, alignSelf: "flex-start" }}>
+                    <Pill size="sm" icon={<Crown size={14} color="#fff" />} onPress={paywall}>{t("aiUnlock")}</Pill>
+                  </View>
+                ) : null}
+                {m.wish ? (
+                  <Animated.View entering={FadeIn.duration(250).delay(100)} style={{ marginLeft: 36 }}>
+                    <View className="flex-row gap-3 rounded-[20px] bg-raised p-3">
+                      {m.wish.image ? (
+                        <Image source={{ uri: m.wish.image }} style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: "#252B36" }} contentFit="cover" />
+                      ) : (
+                        <View style={{ width: 72, height: 72, borderRadius: 14, backgroundColor: "#252B36", alignItems: "center", justifyContent: "center" }}>
+                          <Gift size={28} color={C.t2} strokeWidth={1.5} absoluteStrokeWidth />
+                        </View>
+                      )}
+                      <View className="flex-1">
+                        <Txt className="font-m700 text-[15px]" numberOfLines={2}>{m.wish.title}</Txt>
+                        {m.wish.price ? <Txt className="mt-0.5 font-m600 text-[13.5px] text-blueText">{m.wish.price}</Txt> : null}
+                        {m.wish.note ? <Txt className="mt-0.5 text-[13px] text-t2" numberOfLines={2}>{m.wish.note}</Txt> : null}
+                        <View className="mt-2 flex-row">
+                          {added.includes(m.wish.title) ? (
+                            <Pill size="sm" kind="soft" icon={<Check size={14} color={C.blueText} />}>{t("aiInList")}</Pill>
+                          ) : (
+                            <Pill size="sm" icon={<Plus size={14} color="#fff" />} onPress={() => saveWish(m.wish!)}>{t("aiToList")}</Pill>
+                          )}
+                        </View>
+                      </View>
+                    </View>
+                  </Animated.View>
                 ) : null}
                 {m.set ? (
                   <Animated.View entering={FadeIn.duration(250).delay(100)} style={{ marginLeft: 36 }}>

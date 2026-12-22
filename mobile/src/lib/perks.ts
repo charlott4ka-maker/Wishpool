@@ -2,9 +2,10 @@
 // each, the paywall as short rows.
 import { WIDGETS_ENABLED } from "../subscription/featureFlags";
 import { IN_TG } from "./telegram";
-import { Folder, ImagePlus, LayoutGrid, type LucideIcon, Palette, Smartphone, Sticker, Wallpaper } from "lucide-react-native";
+import { Sparkles, Folder, ImagePlus, LayoutGrid, type LucideIcon, Palette, Smartphone, Sticker, Wallpaper } from "lucide-react-native";
 
 export const PERKS: { icon: LucideIcon; tint: string; title: string; sub: string }[] = [
+  { icon: Sparkles, tint: "#0A82F9", title: "perkAi", sub: "perkAiSub" },
   { icon: Folder, tint: "#0A82F9", title: "perkFolders", sub: "perkFoldersSub" },
   { icon: ImagePlus, tint: "#FF4D8D", title: "perkCover", sub: "perkCoverSub" },
   { icon: Sticker, tint: "#FF9500", title: "perkStickers", sub: "perkStickersSub" },
