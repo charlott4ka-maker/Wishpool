@@ -11,7 +11,7 @@ import { C } from "../theme/tokens";
 import { Press } from "./Press";
 import { Txt } from "./ui";
 
-const APP_STORE = "https://apps.apple.com/app/id6825104468";
+const APP_STORE = "https://apps.apple.com/ua/app/id6825104468";
 
 export const showAppStoreCard = () => IN_TG && tgPlatform() !== "android";
 

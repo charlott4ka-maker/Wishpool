@@ -94,7 +94,7 @@ body{padding:0 0 140px}
     <a class="btn" id="tg">
       <span data-l="uk">Відкрити в Telegram</span><span data-l="ru">Открыть в Telegram</span><span data-l="en">Open in Telegram</span>
     </a>
-    <p class="small" id="iosNote"><a href="https://apps.apple.com/app/id6825104468" target="_blank" rel="noopener">
+    <p class="small" id="iosNote"><a href="https://apps.apple.com/ua/app/id6825104468" target="_blank" rel="noopener">
       <span data-l="uk">Є застосунок для iPhone в App Store</span><span data-l="ru">Есть приложение для iPhone в App Store</span><span data-l="en">There's an iPhone app on the App Store</span>
     </a></p>
     <p class="small"><a id="tgSmall">
@@ -127,7 +127,7 @@ body{padding:0 0 140px}
       var left = false;
       document.addEventListener("visibilitychange", function () { if (document.hidden) left = true; });
       location.href = "wishpool://join/" + id + (from ? "?from=" + from : "");
-      setTimeout(function () { if (!left) location.href = "https://apps.apple.com/app/id6825104468"; }, 1500);
+      setTimeout(function () { if (!left) location.href = "https://apps.apple.com/ua/app/id6825104468"; }, 1500);
     };
   } else {
     // no app for Android or a computer: the Mini App works everywhere

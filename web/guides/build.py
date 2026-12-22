@@ -24,7 +24,7 @@ CSS = """
 a{color:#4DA3FF}.w{max-width:720px;margin:0 auto;padding:24px 16px 64px}
 .top{display:flex;align-items:center;gap:8px;font-weight:800;color:#fff;text-decoration:none;margin-bottom:32px}.top img{width:32px;height:32px}
 h1{font-weight:800;font-size:34px;line-height:1.15;margin:0 0 16px}h2{font-weight:800;font-size:22px;margin:40px 0 12px}h3{font-weight:700;font-size:17px;margin:20px 0 4px}
-.lead{font-size:19px;color:#DDE3EE}.card{background:#1E2228;border-radius:24px;padding:16px 24px;margin:12px 0}
+.lead{font-size:19px;color:#DDE3EE}.upd{font-size:13px;color:#8B93A3;margin:-4px 0 16px}.card{background:#1E2228;border-radius:24px;padding:16px 24px;margin:12px 0}
 ol,ul{padding-left:22px}li{margin:6px 0}p{margin:0 0 12px;color:#C9D0DC}
 .cta{display:flex;flex-wrap:wrap;align-items:center;gap:16px;margin:24px 0}.btn{display:inline-flex;align-items:center;height:52px;padding:0 24px;border-radius:999px;background:#fff;color:#15181D;font-weight:700;text-decoration:none}
 .more a{display:block;margin:8px 0}.lang{margin-top:40px;color:#8B93A3;font-size:14px}.lang a{margin-right:12px}
@@ -42,15 +42,18 @@ def page(slug, lang):
         {"@context": "https://schema.org", "@type": "HowTo", "name": p["h1"], "inLanguage": lang, "description": p["lead"],
          "tool": {"@type": "SoftwareApplication", "name": "Wishpool"},
          "step": [{"@type": "HowToStep", "position": i + 1, "text": s} for i, s in enumerate(steps)]},
-        {"@context": "https://schema.org", "@type": "MobileApplication", "name": "Wishpool: Wishlist & Gifts", "operatingSystem": "iOS",
+        {"@context": "https://schema.org", "@type": "MobileApplication", "name": "Wishpool: Wishlist & Gifts", "operatingSystem": "iOS, Telegram",
          "applicationCategory": "LifestyleApplication", "url": f"{SITE}/about", "downloadUrl": APP,
          "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}},
+        {"@context": "https://schema.org", "@type": "Article", "headline": p["h1"], "description": p["desc"], "inLanguage": lang, "url": url,
+         "dateModified": TODAY, "image": f"{SITE}/about/og3.jpg",
+         "author": {"@type": "Organization", "name": "Wishpool", "url": f"{SITE}/about"}, "publisher": {"@type": "Organization", "name": "Wishpool", "url": f"{SITE}/about", "logo": {"@type": "ImageObject", "url": f"{SITE}/about/logo.png"}}},
         {"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [
             {"@type": "ListItem", "position": 1, "name": "Wishpool", "item": f"{SITE}/about?lang={lang}"},
             {"@type": "ListItem", "position": 2, "name": ui["names"][slug], "item": url}]},
     ]
     body = [f'<a class="top" href="/about?lang={lang}"><img src="/about/logo.png" alt="" />Wishpool</a>',
-            f"<h1>{e(p['h1'])}</h1>", f'<p class="lead">{e(p["lead"])}</p>',
+            f"<h1>{e(p['h1'])}</h1>", f'<p class="lead">{e(p["lead"])}</p>', f'<p class="upd">{ {"uk": "Оновлено", "ru": "Обновлено", "en": "Updated"}[lang]} <time datetime="{TODAY}">{TODAY[8:10]}.{TODAY[5:7]}.{TODAY[:4]}</time></p>',
             f'<div class="cta"><a class="btn" href="{APP}">{e(ui["get"])}</a><a href="{TG}">{e(ui["tg"])}</a></div>']
     for i, (h, items) in enumerate(p["sections"]):
         tag = "ol" if i == 0 else "ul"
@@ -108,3 +111,5 @@ for p in ["support", "privacy", "terms"]:
 sm.append("</urlset>")
 open(os.path.join(OUT, "sitemap.xml"), "w").write("\n".join(sm) + "\n")
 print(len(urls), "pages")
+import landing_static
+landing_static.run()

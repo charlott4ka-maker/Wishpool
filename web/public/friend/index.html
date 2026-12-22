@@ -36,7 +36,7 @@ body{min-height:100vh;display:flex;align-items:center}
       <a class="btn" id="ios">
         <span data-l="uk">Відкрити в Wishpool</span><span data-l="ru">Открыть в Wishpool</span><span data-l="en">Open in Wishpool</span>
       </a>
-      <a class="btn ghost" href="https://apps.apple.com/app/id6825104468">
+      <a class="btn ghost" href="https://apps.apple.com/ua/app/id6825104468">
         <span data-l="uk">Завантажити в App Store</span><span data-l="ru">Скачать в App Store</span><span data-l="en">Get it on the App Store</span>
       </a>
     </div>
@@ -54,7 +54,7 @@ body{min-height:100vh;display:flex;align-items:center}
       var left = false;
       document.addEventListener("visibilitychange", function () { if (document.hidden) left = true; });
       location.href = "wishpool://friend/" + code;
-      setTimeout(function () { if (!left) location.href = "https://apps.apple.com/app/id6825104468"; }, 1500);
+      setTimeout(function () { if (!left) location.href = "https://apps.apple.com/ua/app/id6825104468"; }, 1500);
     };
   } else ios.style.display = "none";
 })();

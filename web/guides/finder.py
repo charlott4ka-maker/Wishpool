@@ -4,7 +4,7 @@
 # Built by build.py, which also lists the pages in sitemap.xml.
 import html, json, os, datetime
 from gifts import WHO, OCC, INTEREST, BUDGET, TIER, IDEAS, FACETS, H1
-from content import APP, TG, SITE
+from content import APP, TG, SITE, PAGES as GPAGES, UI as GUI
 
 e = html.escape
 LANGS = ["uk", "ru", "en"]
@@ -262,6 +262,7 @@ def page(lang, facet=None):
             "ideas": ideas}
 
     who_links = "".join(f'<a href="/{lang}/gifts/{f}">{e(H1[f][lang])}</a>' for f, (k, _) in FACETS.items() if k == "who" and f != facet)
+    guide_links = "".join(f'<a href="/{lang}/{s}">{e(GUI[lang]["names"][s])}</a>' for s in GPAGES)
     occ_links = "".join(f'<a href="/{lang}/gifts/{f}">{e(H1[f][lang])}</a>' for f, (k, _) in FACETS.items() if k == "occ" and f != facet)
     crumb_html = f'<div class="crumbs"><a href="/about?lang={lang}">Wishpool</a> › ' + (
         f'<a href="/{lang}/gifts">{e(t["finder"])}</a> › {e(h1)}' if facet else e(t["finder"])) + "</div>"
@@ -307,6 +308,7 @@ def page(lang, facet=None):
 {season_html}
 <h2>{e(t["faq"])}</h2><div class="faq">{"".join(f"<h3>{e(q)}</h3><p>{e(a)}</p>" for q, a in t["qa"])}</div>
 <div class="links"><div><h2>{e(t["byWho"])}</h2>{who_links}</div><div><h2>{e(t["byOcc"])}</h2>{occ_links}</div></div>
+<div class="links"><div><h2>{e(GUI[lang]["more"])}</h2>{guide_links}</div></div>
 </main>
 <div class="toast" id="toast"></div>
 <script>window.WPG={json.dumps(data, ensure_ascii=False)};</script>

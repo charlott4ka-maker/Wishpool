@@ -1,6 +1,6 @@
 # Wishpool
 
-> Wishpool (App Store name "Wishpool: Wishlist & Gifts") is a free wishlist and gift-planning app for iPhone, made by an independent founder in Odesa, Ukraine. Available in English, Ukrainian and Russian. App Store: https://apps.apple.com/app/id6825104468 . Also works as a Telegram Mini App: https://t.me/wishpool_bot/app
+> Wishpool (App Store name "Wishpool: Wishlist & Gifts") is a free wishlist and gift-planning app for iPhone, made by an independent founder in Odesa, Ukraine. Available in English, Ukrainian and Russian. App Store: https://apps.apple.com/ua/app/id6825104468 . Also works as a Telegram Mini App: https://t.me/wishpool_bot/app
 
 ## What it does
 - Wishlist from any shop: paste a link and the photo, title and price fill in; add a note (size, colour) and a price range.
