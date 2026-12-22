@@ -5,7 +5,7 @@
 import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
-import { Check, Folder, ImagePlus, LayoutGrid, Palette, X } from "lucide-react-native";
+import { Check, Folder, ImagePlus, LayoutGrid, Palette, Sparkles, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -36,6 +36,8 @@ const ORDER: Record<string, number> = { annual: 0, monthly: 1 };
 // from the Premium page. No blue tile here, it would sink into the
 // glow; folders take the purple one.
 const PERK_ROWS = [
+  // Wishpool AI first (her call, 2026-12-22)
+  { icon: Sparkles, tint: "#FF9500", key: "pwPerkAi" },
   // folders and stickers share a row: with the widgets added, five rows was a
   // list to read rather than four things to want (her call, 2026-12-17)
   { icon: Folder, tint: "#AF52DE", key: "pwPerkLooks" },

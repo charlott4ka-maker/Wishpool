@@ -167,6 +167,7 @@ export const MOBILE_STRINGS = {
   perkIcon: { uk: "Іконка «Сяйво»", ru: "Иконка «Сияние»", en: "The Glow icon" },
   perkIconSub: { uk: "Скляна зірка на екрані «Додому» в кольорі застосунку.", ru: "Стеклянная звезда на экране «Домой» в цвете приложения.", en: "A glass star on your Home Screen, in your app colour." },
   // the paywall's own perk lines: one line each, no second line under them
+  pwPerkAi: { uk: "Wishpool AI без обмежень", ru: "Wishpool AI без ограничений", en: "Unlimited Wishpool AI" },
   pwPerkLooks: { uk: "Свої папки й ексклюзивні 3D‑стікери", ru: "Свои папки и эксклюзивные 3D‑стикеры", en: "Your own folders and exclusive 3D stickers" },
   pwPerkPhotos: { uk: "До {n} фото до кожного бажання", ru: "До {n} фото к каждому желанию", en: "Up to {n} photos on every wish" },
   pwPerkWidgets: { uk: "Віджети на екрані «Додому»", ru: "Виджеты на экране «Домой»", en: "Widgets on your Home Screen" },

@@ -18,9 +18,6 @@ import { X } from "lucide-react-native";
 import Svg, { Path } from "react-native-svg";
 import { Txt } from "./ui";
 
-// two looks for the bubble's corner (2026-12-22, she disliked the diamond tail): 1 a sharp
-// bottom-right corner, 2 an iMessage-style curved tail; the web build reads ?tipv=
-const TIP_V: number = Platform.OS === "web" && typeof location !== "undefined" ? Number(new URLSearchParams(location.search).get("tipv") || 1) : 1;
 
 
 const TIP_KEY = "wp_ai_tip";
@@ -116,9 +113,9 @@ export function AiStar() {
           {/* the blue bubble coming out of the star (her pick of four, 2026-12-22) */}
           <Animated.View
             entering={FadeIn.duration(260).delay(120).easing(Easing.out(Easing.cubic))}
-            style={{ position: "absolute", right: (at ? win.width - at.x - STAR : 16) + STAR / 2 - (TIP_V === 1 ? 4 : 2), bottom: (at ? win.height - at.y : bottom + STAR) + (TIP_V === 1 ? 6 : 10), maxWidth: 290, marginLeft: 16 }}
+            style={{ position: "absolute", right: (at ? win.width - at.x - STAR : 16) + STAR / 2 - 2, bottom: (at ? win.height - at.y : bottom + STAR) + 10, maxWidth: 290, marginLeft: 16 }}
           >
-            <Pressable onPress={() => {}} style={{ borderRadius: 22, borderBottomRightRadius: TIP_V === 1 ? 4 : 22, overflow: "hidden" }}>
+            <Pressable onPress={() => {}} style={{ borderRadius: 22, borderBottomRightRadius: 6, overflow: "hidden" }}>
               <LinearGradient colors={["#0A82F9", "#3B9BFF"]} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ position: "absolute", left: 0, right: 0, top: 0, bottom: 0 }} />
               <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 16 }}>
                 <Pressable onPress={closeTip} hitSlop={10} accessibilityLabel={t("aiTipLater")} style={{ position: "absolute", right: 10, top: 10, width: 24, height: 24, borderRadius: 12, backgroundColor: "rgba(255,255,255,0.22)", alignItems: "center", justifyContent: "center" }}>
@@ -132,12 +129,11 @@ export function AiStar() {
                 </View>
               </View>
             </Pressable>
-            {/* look 2: a curved tail off the bottom right corner, toward the star */}
-            {TIP_V === 2 ? (
-              <Svg width={20} height={20} style={{ position: "absolute", right: -7, bottom: -4 }} viewBox="0 0 20 20">
-                <Path d="M0 0 H13 C13 9 15 15 20 20 C11 20 5 17 0 12 Z" fill="#3B9BFF" />
-              </Svg>
-            ) : null}
+            {/* an iMessage-style tail off the bottom right, toward the star (her pick) */}
+            {/* the corner above it is nearly square, so the tail grows out of a straight edge */}
+            <Svg width={20} height={24} style={{ position: "absolute", right: -7, bottom: -4 }} viewBox="0 0 20 24">
+              <Path d="M0 0 H13 V4 C13 13 15 19 20 24 C11 24 5 21 0 16 Z" fill="#3B9BFF" />
+            </Svg>
           </Animated.View>
         </Pressable>
       </Modal>
