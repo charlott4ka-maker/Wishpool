@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1280" />
 <meta property="og:image:height" content="720" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"MobileApplication","name":"Wishpool: Wishlist & Gifts","alternateName":["Wishpool","Вішлист Wishpool","Вишлист Wishpool"],"operatingSystem":"iOS","applicationCategory":"LifestyleApplication","url":"https://wishpool.clickbrickk.com/about","downloadUrl":"https://apps.apple.com/app/id6825104468","installUrl":"https://apps.apple.com/app/id6825104468","sameAs":["https://apps.apple.com/app/id6825104468","https://t.me/wishpool_bot"],"image":"https://wishpool.clickbrickk.com/about/logo.png","inLanguage":["uk","ru","en"],"description":"Wishpool is a free wishlist app for iPhone. Save wishes from any shop with a link, photo and price, share them in rooms for friends, a couple or a birthday, quietly reserve gifts or chip in together so nobody buys the same present twice, and run a Secret Santa draw in one tap. Wishpool AI suggests gift ideas from a friend's wishlist and builds a set for a budget (3 picks a month free). Optional Premium adds unlimited AI, folder looks, app colours and an icon.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Wishlist from any shop link","Shared rooms for friends, couples and birthdays","Secret gift reservations, no duplicate gifts","Chip in together for a bigger gift","Secret Santa draw with exclusions","Birthday reminders","Wishpool AI gift helper: ideas from a friend's wishlist, a gift set for a budget"]}
+{"@context":"https://schema.org","@type":"MobileApplication","name":"Wishpool: Wishlist & Gifts","alternateName":["Wishpool","Вішлист Wishpool","Вишлист Wishpool"],"operatingSystem":"iOS","applicationCategory":"LifestyleApplication","url":"https://wishpool.clickbrickk.com/about","downloadUrl":"https://apps.apple.com/app/id6825104468","installUrl":"https://apps.apple.com/app/id6825104468","sameAs":["https://apps.apple.com/app/id6825104468","https://t.me/wishpool_bot"],"image":"https://wishpool.clickbrickk.com/about/logo.png","inLanguage":["uk","ru","en"],"description":"Wishpool is a free wishlist app for iPhone. Save wishes from any shop with a link, photo and price, share them in rooms for friends, a couple or a birthday, quietly reserve gifts so nobody buys the same present twice, and run a Secret Santa draw in one tap. Wishpool AI suggests gift ideas from a friend's wishlist and builds a set for a budget (3 picks a month free). Optional Premium adds unlimited AI, folder looks, app colours and an icon.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Wishlist from any shop link","Shared rooms for friends, couples and birthdays","Secret gift reservations, no duplicate gifts","Choose which rooms see each wish","Secret Santa draw with exclusions","Birthday reminders","Wishpool AI gift helper: ideas from a friend's wishlist, a gift set for a budget"]}
 </script>
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#15181D" />
@@ -425,7 +425,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <p class="kicker rv" data-t="featK"></p>
     <h2 class="rv" data-t="featT"></h2>
     <div class="feats">
-      <div class="card feat rv"><img src="/stickers/piggy.webp" alt="" /><h3 data-t="f1T"></h3><p data-t="f1P"></p></div>
+      <div class="card feat rv"><img src="/stickers/eyes.webp" alt="" /><h3 data-t="f1T"></h3><p data-t="f1P"></p></div>
       <div class="card feat rv d1"><img src="/stickers/cake.webp" alt="" /><h3 data-t="f2T"></h3><p data-t="f2P"></p></div>
       <div class="card feat rv d2"><img src="/stickers/gift.webp" alt="" /><h3 data-t="f3T"></h3><p data-t="f3P"></p></div>
       <div class="card feat rv"><img src="/stickers/plane.webp" alt="" /><h3 data-t="f4T"></h3><p data-t="f4P"></p></div>
@@ -547,12 +547,12 @@ const T = {
     l1T: "Твої бажання", l1P: "Усі бажання в одному місці: фото, ціна і позначка, хто їх бачить.",
     l2T: "Кімната з друзями", l2P: "Списки друзів поруч. Позначив «Беру», і решта бачить, що подарунок зайнятий.",
     roomsK: "Кімнати", roomsT: "Одні бажання, різні люди",
-    r1T: "Друзі", r1P: "Для компанії. Обирайте подарунки одне одному або скидайтеся разом.",
+    r1T: "Друзі", r1P: "Для компанії. Обирайте подарунки одне одному й бронюйте потай.",
     r2T: "Пара", r2P: "Тільки для двох. Бачите вішлисти одне одного й обираєте потай.",
     r3T: "День народження", r3P: "Подарунки для одного іменинника. Для себе або сюрпризом для друга.",
     r4T: "Таємний Санта", r4P: "Жеребкування в один тап. Кожен бачить тільки свою людину.",
     featK: "Можливості", featT: "Все, щоб подарунок був влучним",
-    f1T: "Скинутися разом", f1P: "На дорогий подарунок можна зібратися компанією.",
+    f1T: "Хто бачить", f1P: "Кожне бажання показуй лише потрібним кімнатам або залиш тільки для себе.",
     f2T: "Нагадування", f2P: "Бот нагадає друзям про твій день народження за тиждень і за день.",
     f3T: "Мені подарували", f3P: "Отримав подарунок? Бажання зникне з кімнат і перейде в архів «Подарували».",
     f4T: "Запрошення", f4P: "Одне посилання, і друзі вже у твоїй кімнаті.",
@@ -569,7 +569,7 @@ const T = {
     p5: "Преміум-стікери",
     faqK: "Питання", faqT: "Часті питання",
     q1: "Чи побачить іменинник, хто що дарує?", a1: "Ні. Бронь потаємна: друзі бачать, що подарунок уже взяли, а власник списку не бачить ні броні, ні того, хто її зробив.",
-    q2: "Що безкоштовно, а що в Premium?", a2: "Безкоштовно назавжди і без лімітів: бажання, кімнати, друзі, бронь, складчина, Таємний Санта, нагадування і 3 добірки Wishpool AI на місяць. Premium знімає ліміт з AI, додає бажання з посилання й оцінку подарунка, а ще папки з матеріалів, своє фото на обкладинці, кольори та іконку.",
+    q2: "Що безкоштовно, а що в Premium?", a2: "Безкоштовно назавжди і без лімітів: бажання, кімнати, друзі, бронь, Таємний Санта, нагадування і 3 добірки Wishpool AI на місяць. Premium знімає ліміт з AI, додає бажання з посилання й оцінку подарунка, а ще папки з матеріалів, своє фото на обкладинці, кольори та іконку.",
     q3: "Чим відрізняються iPhone і Telegram?", a3: "Це той самий Wishpool. У Telegram нічого не треба встановлювати, вхід через Telegram. На iPhone є пуші, нагадування, віджети та іконки. Акаунти в Telegram і на iPhone окремі.",
     q4: "Що Wishpool AI знає про мого друга?", a4: "Лише назви бажань, які друг відкрив у вашій спільній кімнаті, та його ім'я. Пошта, Apple ID і контакти не передаються, а провайдер AI не навчає на цьому моделі.",
     q5: "Чи можна подивитися вішлист без застосунку?", a5: "Так. Посилання на кімнату відкриває вішлист у браузері. Щоб бронювати подарунки, потрібен застосунок або Telegram.",
@@ -605,12 +605,12 @@ const T = {
     l1T: "Твои желания", l1P: "Все желания в одном месте: фото, цена и пометка, кто их видит.",
     l2T: "Комната с друзьями", l2P: "Списки друзей рядом. Отметил «Беру», и остальные видят, что подарок занят.",
     roomsK: "Комнаты", roomsT: "Одни желания, разные люди",
-    r1T: "Друзья", r1P: "Для компании. Выбирайте подарки друг другу или скидывайтесь вместе.",
+    r1T: "Друзья", r1P: "Для компании. Выбирайте подарки друг другу и бронируйте втайне.",
     r2T: "Пара", r2P: "Только для двоих. Видите вишлисты друг друга и выбираете втайне.",
     r3T: "День рождения", r3P: "Подарки для одного именинника. Для себя или сюрпризом для друга.",
     r4T: "Тайный Санта", r4P: "Жеребьёвка в один тап. Каждый видит только своего человека.",
     featK: "Возможности", featT: "Всё, чтобы подарок попал в точку",
-    f1T: "Скинуться вместе", f1P: "На дорогой подарок можно собраться компанией.",
+    f1T: "Кто видит", f1P: "Каждое желание показывай только нужным комнатам или оставь только для себя.",
     f2T: "Напоминания", f2P: "Бот напомнит друзьям о твоём дне рождения за неделю и за день.",
     f3T: "Мне подарили", f3P: "Получил подарок? Желание пропадёт из комнат и уйдёт в архив «Подарили».",
     f4T: "Приглашения", f4P: "Одна ссылка, и друзья уже в твоей комнате.",
@@ -627,7 +627,7 @@ const T = {
     p5: "Премиум-стикеры",
     faqK: "Вопросы", faqT: "Частые вопросы",
     q1: "Увидит ли именинник, кто что дарит?", a1: "Нет. Бронь тайная: друзья видят, что подарок уже взяли, а владелец списка не видит ни брони, ни того, кто её сделал.",
-    q2: "Что бесплатно, а что в Premium?", a2: "Бесплатно навсегда и без лимитов: желания, комнаты, друзья, бронь, складчина, Тайный Санта, напоминания и 3 подборки Wishpool AI в месяц. Premium снимает лимит с AI, добавляет желание из ссылки и оценку подарка, а ещё папки из материалов, своё фото на обложке, цвета и иконку.",
+    q2: "Что бесплатно, а что в Premium?", a2: "Бесплатно навсегда и без лимитов: желания, комнаты, друзья, бронь, Тайный Санта, напоминания и 3 подборки Wishpool AI в месяц. Premium снимает лимит с AI, добавляет желание из ссылки и оценку подарка, а ещё папки из материалов, своё фото на обложке, цвета и иконку.",
     q3: "Чем отличаются iPhone и Telegram?", a3: "Это тот же Wishpool. В Telegram ничего не нужно устанавливать, вход через Telegram. На iPhone есть пуши, напоминания, виджеты и иконки. Аккаунты в Telegram и на iPhone отдельные.",
     q4: "Что Wishpool AI знает о моём друге?", a4: "Только названия желаний, которые друг открыл в вашей общей комнате, и его имя. Почта, Apple ID и контакты не передаются, а провайдер AI не обучает на этом модели.",
     q5: "Можно ли посмотреть вишлист без приложения?", a5: "Да. Ссылка на комнату открывает вишлист в браузере. Чтобы бронировать подарки, нужно приложение или Telegram.",
@@ -663,12 +663,12 @@ const T = {
     l1T: "Your wishes", l1P: "Every wish in one place: photo, price and who gets to see it.",
     l2T: "A room with friends", l2P: "Your friends' lists side by side. Tap \u00abI'll get it\u00bb and the others see the gift is taken.",
     roomsK: "Rooms", roomsT: "One wishlist, different people",
-    r1T: "Friends", r1P: "For a group. Pick gifts for each other or chip in together.",
+    r1T: "Friends", r1P: "For a group. Pick gifts for each other and reserve them in secret.",
     r2T: "Couple", r2P: "Just the two of you. See each other's wishlists and pick in secret.",
     r3T: "Birthday", r3P: "Gifts for one birthday person. For yourself or as a surprise.",
     r4T: "Secret Santa", r4P: "A draw in one tap. Everyone sees only their own person.",
     featK: "Features", featT: "Everything for the right gift",
-    f1T: "Chip in together", f1P: "Team up with friends for a bigger present.",
+    f1T: "Who sees it", f1P: "Show each wish only to the rooms you choose, or keep it just for you.",
     f2T: "Reminders", f2P: "The bot reminds your friends about your birthday a week and a day before.",
     f3T: "I got it", f3P: "Got the gift? The wish leaves your rooms and moves to the Gifted archive.",
     f4T: "Invites", f4P: "One link and your friends are in your room.",
@@ -685,7 +685,7 @@ const T = {
     p5: "Premium stickers",
     faqK: "FAQ", faqT: "Questions people ask",
     q1: "Will the birthday person see who gives what?", a1: "No. Reservations are secret: friends see that a gift is taken, the list owner sees neither the reservation nor who made it.",
-    q2: "What is free and what is Premium?", a2: "Free forever with no limits: wishes, rooms, friends, reservations, chipping in, Secret Santa, reminders and 3 Wishpool AI picks a month. Premium makes AI unlimited, adds a wish from a link and a take on a gift, plus folder materials, your own cover photo, app colours and an icon.",
+    q2: "What is free and what is Premium?", a2: "Free forever with no limits: wishes, rooms, friends, reservations, Secret Santa, reminders and 3 Wishpool AI picks a month. Premium makes AI unlimited, adds a wish from a link and a take on a gift, plus folder materials, your own cover photo, app colours and an icon.",
     q3: "How do iPhone and Telegram differ?", a3: "It's the same Wishpool. In Telegram there's nothing to install and you sign in with Telegram. The iPhone app adds push notifications, reminders, widgets and app icons. Telegram and iPhone accounts are separate.",
     q4: "What does Wishpool AI know about my friend?", a4: "Only the titles of wishes your friend shared into a room you are both in, and their first name. No e-mail, Apple ID or contacts are sent, and the AI provider doesn't train models on it.",
     q5: "Can people see a wishlist without the app?", a5: "Yes. A room link opens the wishlist in any browser. To reserve gifts they need the app or Telegram.",
