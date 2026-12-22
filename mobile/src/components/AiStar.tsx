@@ -37,8 +37,9 @@ export function AiStar() {
     router.push(status === "signedIn" ? "/gift-ai" : "/sign-in-options");
   };
 
-  // above the tab bar (49 on iOS, the web bar is about the same) and the home indicator
-  const bottom = insets.bottom + (Platform.OS === "web" ? 64 : 49) + 8;
+  // just above the tab bar: native tabs already count the bar in insets.bottom,
+  // and on the web the screen ends at the bar (the same spot as Добірки's chips)
+  const bottom = Platform.OS === "web" ? 16 : insets.bottom + 12;
   return (
     <View pointerEvents="box-none" style={{ position: "absolute", right: 16 - (BOX - STAR) / 2, bottom: bottom - (BOX - STAR) / 2, width: BOX, height: BOX }}>
       <Pressable

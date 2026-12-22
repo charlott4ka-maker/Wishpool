@@ -39,7 +39,8 @@ export function CategoryCard({ c, lang, onPress }: { c: BrandCategory; lang: str
           <Image source={{ uri: pics[0] }} contentFit="contain" style={{ position: "absolute", left: -8, right: -8, top: -8, bottom: 4 }} />
         ) : null}
       </View>
-      <Txt numberOfLines={1} className="mt-1 font-m500 text-[12.5px] leading-[18px] text-t2">{lt(c.kicker, lang)}</Txt>
+      {/* see-through white, so it reads the same on every card colour (grey sank into red) */}
+      <Txt numberOfLines={1} className="mt-1 font-m500 text-[12.5px] leading-[18px] text-white" style={{ opacity: 0.6 }}>{lt(c.kicker, lang)}</Txt>
       <Txt numberOfLines={2} className="mt-1 font-m700 text-[18px] leading-6">{lt(c.title, lang)}</Txt>
     </Press>
   );

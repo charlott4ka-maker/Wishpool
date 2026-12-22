@@ -1,6 +1,7 @@
 // Edit your name and photo (tap the avatar on the profile). A guest keeps them
 // on the phone in prefs; with an account they go to the server (PATCH /me).
 
+import { sheetBottom } from "../components/SheetBody";
 import * as ImageManipulator from "expo-image-manipulator";
 import * as ImagePicker from "expo-image-picker";
 import { useRouter } from "expo-router";
@@ -92,7 +93,7 @@ export default function ProfileEdit() {
   };
 
   return (
-    <View className="bg-card px-4 pt-6" style={{ paddingBottom: insets.bottom + 16 }}>
+    <View className="bg-card px-4 pt-6" style={{ paddingBottom: sheetBottom(insets.bottom) }}>
       <SheetHeader title={t("editProfile")} />
       <View className="mb-6 items-center">
         <View>

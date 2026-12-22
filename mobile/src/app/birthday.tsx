@@ -2,6 +2,7 @@
 // the iOS inline calendar. Kept on the phone in prefs; with an account it goes
 // to the server too, so friends in your rooms get reminded.
 
+import { sheetBottom } from "../components/SheetBody";
 import DateTimePicker from "@react-native-community/datetimepicker";
 import { useRouter } from "expo-router";
 import { useState } from "react";
@@ -38,7 +39,7 @@ export default function BirthdaySheet() {
     if (v) toast.success(t("myBdaySaved"), { root: true });
   };
   return (
-    <View className="bg-card px-4 pt-6" style={{ paddingBottom: insets.bottom + 16 }}>
+    <View className="bg-card px-4 pt-6" style={{ paddingBottom: sheetBottom(insets.bottom) }}>
       <SheetHeader title={t("myBday")} />
       {Platform.OS !== "web" ? (
         <DateTimePicker

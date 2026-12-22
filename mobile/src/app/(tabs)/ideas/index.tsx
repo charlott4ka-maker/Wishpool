@@ -109,7 +109,7 @@ export default function IdeasScreen() {
       {web ? null : <TabBarFade />}
       {/* the floating controls above the tab bar */}
       {mixing ? null : (
-        <Animated.View entering={FadeIn.duration(160)} style={{ position: "absolute", left: 0, right: 0, bottom: web ? 16 : insets.bottom + 78, flexDirection: "row", justifyContent: "center", gap: 8 }}>
+        <Animated.View entering={FadeIn.duration(160)} style={{ position: "absolute", left: 0, right: 0, bottom: web ? 16 : insets.bottom + 12 /* native tabs count the bar in insets.bottom */, flexDirection: "row", justifyContent: "center", gap: 8 }}>
           <Press onPress={shuffle} className="h-sm flex-row items-center gap-2 rounded-full px-4" style={{ backgroundColor: C.blue }}>
             <RefreshCw size={16} color="#fff" strokeWidth={1.5} absoluteStrokeWidth />
             <Txt className="font-m600 text-sm text-white">{t("ideasShuffle")}</Txt>

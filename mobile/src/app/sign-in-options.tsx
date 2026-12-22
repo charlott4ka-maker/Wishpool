@@ -1,6 +1,7 @@
 // "Sign in" sheet from the welcome screen: Sign in with Apple, or e-mail.
 // Signing in for the first time creates the account, so there is no separate "register".
 
+import { sheetBottom } from "../components/SheetBody";
 import * as AppleAuthentication from "expo-apple-authentication";
 import { Mail } from "lucide-react-native";
 import { useRouter } from "expo-router";
@@ -53,7 +54,7 @@ export default function SignInOptions() {
   };
 
   return (
-    <View className="bg-card px-4 pt-6" style={{ paddingBottom: insets.bottom + 16 }}>
+    <View className="bg-card px-4 pt-6" style={{ paddingBottom: sheetBottom(insets.bottom) }}>
       <SheetHeader title={t("signInHow")} />
       <Txt className="-mt-2 mb-6 text-[14.5px] leading-5 text-t2">{t("signInHowSub")}</Txt>
       <View className="gap-3">
