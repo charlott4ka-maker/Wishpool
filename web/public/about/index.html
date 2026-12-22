@@ -201,7 +201,10 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 #premium,#ai{position:relative;text-align:center;overflow-x:clip}
 #ai h2{font-size:clamp(32px,4.6vw,52px);max-width:760px;margin:16px auto 0}
 #ai .lead{max-width:640px;margin:16px auto 0;font-size:18px}
-#ai .feats{text-align:left}
+#premium .feats{text-align:left}
+#premium .psub{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:-.02em;margin:64px auto 0}
+#premium .anchor{position:absolute;top:-80px}
+#premium .plist{margin-top:32px}
 #ai .note{color:var(--t2);font-size:14px;line-height:1.5}
 #ai .picon{border-radius:0}
 .picon{display:block;width:112px;height:112px;border-radius:26px;margin:0 auto 24px;filter:drop-shadow(0 18px 30px rgba(10,130,249,.35))}
@@ -412,9 +415,10 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     </div>
   </section>
 
-  <section id="ai">
-    <img class="picon rv" src="/about/ai-star.webp" alt="" width="96" height="96" />
-    <p class="kicker rv">Wishpool AI</p>
+  <section id="premium">
+    <span id="ai" class="anchor"></span>
+    <img class="picon rv" src="/about/ai-star.webp" alt="" width="112" height="112" style="border-radius:0" />
+    <p class="kicker rv">Wishpool AI · Premium</p>
     <h2 class="rv" data-t="aiT"></h2>
     <p class="lead rv" data-t="aiP"></p>
     <div class="feats">
@@ -422,16 +426,8 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
       <div class="card feat rv d1"><img src="/stickers/piggy.webp" alt="" /><h3 data-t="a2T"></h3><p data-t="a2P"></p></div>
       <div class="card feat rv d2"><img src="/stickers/bag.webp" alt="" /><h3 data-t="a3T"></h3><p data-t="a3P"></p></div>
     </div>
-    <p class="note rv" data-t="aiNote" style="margin-top:24px"></p>
-  </section>
-
-  <section id="premium">
-    <img class="picon rv" src="/about/icon-glow.png" alt="" />
-    <p class="kicker rv">Premium</p>
-    <h2 class="rv" data-t="premT"></h2>
+    <h3 class="psub rv" data-t="premT"></h3>
     <p class="lead rv" data-t="premP"></p>
-    <div class="cta rv"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468" data-t="premBtn"></a></div>
-    <p class="note rv" data-t="premNote"></p>
     <div class="plist rv">
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p1"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div>
@@ -440,6 +436,8 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p6"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div>
     </div>
+    <div class="cta rv"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468" data-t="premBtn"></a></div>
+    <p class="note rv" data-t="premNote"></p>
   </section>
 
   <section id="get">
@@ -530,7 +528,7 @@ const T = {
     f5T: "Коментар", f5P: "Розмір, колір чи «будь-який з цих двох». Щоб не гадати.",
     f6T: "Ціна від і до", f6P: "Вкажи точну ціну або діапазон, який тобі ок.",
     premT: "Якщо хочеться, щоб було красиво",
-    premP: "Кімнати, друзі, бронь подарунків і Таємний Санта безкоштовні й такими лишаться. Premium про вигляд.",
+    premP: "Кімнати, друзі, бронь подарунків і Таємний Санта безкоштовні й такими лишаться. Premium знімає ліміт з Wishpool AI і додає красу.",
     premBtn: "Відкрити в App Store",
     premNote: "Перший тиждень безкоштовно на річній підписці. Ціну для своєї країни видно в застосунку.",
     p1: "Папки зі шкіри, хутра, вельвету і ще десятка матеріалів",
@@ -579,7 +577,7 @@ const T = {
     f5T: "Комментарий", f5P: "Размер, цвет или «любой из этих двух». Чтобы не гадать.",
     f6T: "Цена от и до", f6P: "Укажи точную цену или диапазон, который тебе ок.",
     premT: "Если хочется, чтобы было красиво",
-    premP: "Комнаты, друзья, бронь подарков и Тайный Санта бесплатны и останутся такими. Premium про внешний вид.",
+    premP: "Комнаты, друзья, бронь подарков и Тайный Санта бесплатны и останутся такими. Premium снимает лимит с Wishpool AI и добавляет красоты.",
     premBtn: "Открыть в App Store",
     premNote: "Первая неделя бесплатно на годовой подписке. Цену для своей страны видно в приложении.",
     p1: "Папки из кожи, меха, вельвета и ещё десятка материалов",
@@ -628,7 +626,7 @@ const T = {
     f5T: "Notes", f5P: "Size, colour or \u00abeither of these two\u00bb. No guessing.",
     f6T: "Price range", f6P: "Set an exact price or a range you're happy with.",
     premT: "If you want it to look special",
-    premP: "Rooms, friends, gift reservations and Secret Santa are free and will stay free. Premium is about the looks.",
+    premP: "Rooms, friends, gift reservations and Secret Santa are free and will stay free. Premium makes Wishpool AI unlimited and adds the looks.",
     premBtn: "Open in the App Store",
     premNote: "The first week is free on the yearly plan. Your country's price is shown in the app.",
     p1: "Folders in leather, fur, corduroy and a dozen more materials",
