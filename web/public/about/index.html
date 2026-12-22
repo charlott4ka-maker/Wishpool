@@ -212,6 +212,22 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 #premium .lead{max-width:640px;margin:16px auto 0;font-size:18px}
 #premium .cta{margin-top:32px}
 #premium .note{color:var(--t2);font-size:14px;line-height:1.5;max-width:520px;margin:24px auto 0}
+.pgroups{display:grid;grid-template-columns:1fr 1fr;gap:16px;max-width:880px;margin:40px auto 0;text-align:left;align-items:start}
+.pg{display:grid;gap:12px}
+.pg h4{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--t2);margin:0 0 4px 4px}
+.pg div{display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:var(--hi);border-radius:20px;padding:16px;font-size:15px;font-weight:600;line-height:1.35}
+.pg svg{width:20px;height:20px;flex-shrink:0;color:var(--blueT)}
+#premium .price{font-size:20px;font-weight:700;margin-top:32px}
+@media (max-width:700px){.pgroups{grid-template-columns:1fr}}
+#faq .qs{max-width:760px;margin:40px auto 0;display:grid;gap:12px}
+#faq details{background:var(--card);box-shadow:var(--hi);border-radius:20px;padding:20px 24px}
+#faq summary{cursor:pointer;font-size:17px;font-weight:700;list-style:none;display:flex;justify-content:space-between;gap:16px}
+#faq summary::-webkit-details-marker{display:none}
+#faq summary::after{content:"+";color:var(--blueT);font-size:22px;line-height:1}
+#faq details[open] summary::after{content:"\2212"}
+#faq details p{color:var(--t2);font-size:15px;line-height:1.55;margin-top:12px}
+#faq{text-align:center}
+#faq details{text-align:left}
 .plist{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:880px;margin:40px auto 0;text-align:left}
 .plist div{display:flex;align-items:center;gap:12px;background:var(--card);box-shadow:var(--hi);border-radius:20px;padding:16px;font-size:15px;font-weight:600;line-height:1.35}
 .plist svg{width:20px;height:20px;flex-shrink:0;color:var(--blueT)}
@@ -336,11 +352,9 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <a class="logo" href="#top"><img class="st" src="/about/star.png" alt="" /><img class="wm" src="/about/wordmark.svg" alt="Wishpool" /></a>
     <nav class="main">
       <a href="#how" data-t="nHow"></a>
-      <a href="#look" data-t="nLook"></a>
-      <a href="#rooms" data-t="nRooms"></a>
-      <a href="#feats" data-t="nFeats"></a>
       <a href="#ai">AI</a>
       <a href="#premium">Premium</a>
+      <a href="#faq" data-t="nFaq"></a>
       <a href="/ru/gifts" data-gifts data-t="nGifts"></a>
     </nav>
     <button type="button" class="snowbtn" id="snowBtn" aria-pressed="false" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/></svg><i></i></button>
@@ -428,16 +442,25 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     </div>
     <h3 class="psub rv" data-t="premT"></h3>
     <p class="lead rv" data-t="premP"></p>
-    <div class="plist rv">
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p1"></span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p3"></span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p4"></span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p6"></span></div>
-        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div>
+    <div class="pgroups rv">
+      <div class="pg"><h4 data-t="pgUse"></h4><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p6"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p7"></span></div></div>
+      <div class="pg"><h4 data-t="pgLook"></h4><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p1"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p3"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p4"></span></div><div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div></div>
     </div>
+    <p class="price rv" data-t="premPrice"></p>
     <div class="cta rv"><a class="btn lg blue" href="https://apps.apple.com/app/id6825104468" data-t="premBtn"></a></div>
     <p class="note rv" data-t="premNote"></p>
+  </section>
+
+  <section id="faq">
+    <p class="kicker rv" data-t="faqK"></p>
+    <h2 class="rv" data-t="faqT" style="margin-left:auto;margin-right:auto"></h2>
+    <div class="qs">
+      <details class="rv"><summary data-t="q1"></summary><p data-t="a1"></p></details>
+      <details class="rv"><summary data-t="q2"></summary><p data-t="a2"></p></details>
+      <details class="rv"><summary data-t="q3"></summary><p data-t="a3"></p></details>
+      <details class="rv"><summary data-t="q4"></summary><p data-t="a4"></p></details>
+      <details class="rv"><summary data-t="q5"></summary><p data-t="a5"></p></details>
+    </div>
   </section>
 
   <section id="get">
@@ -502,11 +525,11 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
 <script>
 const T = {
   uk: {
-    nHow: "Як працює", nLook: "Екрани", nRooms: "Кімнати", nFeats: "Можливості", nGifts: "Подарунки", snowT: "Сніг",
+    nHow: "Як працює", nLook: "Екрани", nRooms: "Кімнати", nFeats: "Можливості", nGifts: "Подарунки", nFaq: "Питання", snowT: "Сніг",
     get: "Завантажити", getIos: "Завантажити в App Store", orTg: "або відкрити в Telegram", openTg: "Відкрити в Telegram",
     fGuides: "Гайди",
-    title: "Місце для бажань, подарунків і сюрпризів", titleA: "Місце для бажань, подарунків і", titleB: "сюрпризів", tag: "Безкоштовно для iPhone і Telegram",
-    sub: "Вішлисти для друзів, пари та днів народження",
+    title: "Вішлист, де ніхто не подарує двічі те саме", titleA: "Вішлист, де ніхто не подарує", titleB: "двічі те саме", tag: "Безкоштовно назавжди · iPhone і Telegram",
+    sub: "Ділись бажаннями в кімнатах з друзями, парою чи на день народження. Друзі бронюють подарунки потай, а ти не бачиш, хто що дарує.",
     hint: "Перетягни в папку",
     howK: "Як це працює", howT: "Додай. Поділись. Даруй.",
     s1T: "Додай бажання", s1P: "Встав посилання з магазину, і фото з ціною підтягнуться самі. Або просто надішли посилання боту.",
@@ -530,13 +553,22 @@ const T = {
     premT: "Якщо хочеться, щоб було красиво",
     premP: "Кімнати, друзі, бронь подарунків і Таємний Санта безкоштовні й такими лишаться. Premium знімає ліміт з Wishpool AI і додає красу.",
     premBtn: "Відкрити в App Store",
-    premNote: "Перший тиждень безкоштовно на річній підписці. Ціну для своєї країни видно в застосунку.",
+    premNote: "Перший тиждень на річній підписці безкоштовно. В Україні дешевше, точну ціну видно в застосунку. У Telegram Premium оформлюється за зірки.",
     p1: "Папки зі шкіри, хутра, вельвету і ще десятка матеріалів",
     p2: "Своє фото на обкладинці кімнати",
     p3: "Кольори застосунку",
     p4: "Іконка «Сяйво» на домашньому екрані",
     p5: "Преміум-стікери",
+    faqK: "Питання", faqT: "Часті питання",
+    q1: "Чи побачить іменинник, хто що дарує?", a1: "Ні. Бронь потаємна: друзі бачать, що подарунок уже взяли, а власник списку не бачить ні броні, ні того, хто її зробив.",
+    q2: "Що безкоштовно, а що в Premium?", a2: "Безкоштовно назавжди і без лімітів: бажання, кімнати, друзі, бронь, складчина, Таємний Санта, нагадування і 3 добірки Wishpool AI на місяць. Premium знімає ліміт з AI, додає бажання з посилання й оцінку подарунка, а ще папки з матеріалів, своє фото на обкладинці, кольори та іконку.",
+    q3: "Чим відрізняються iPhone і Telegram?", a3: "Це той самий Wishpool. У Telegram нічого не треба встановлювати, вхід через Telegram. На iPhone є пуші, нагадування, віджети та іконки. Акаунти в Telegram і на iPhone окремі.",
+    q4: "Що Wishpool AI знає про мого друга?", a4: "Лише назви бажань, які друг відкрив у вашій спільній кімнаті, та його ім'я. Пошта, Apple ID і контакти не передаються, а провайдер AI не навчає на цьому моделі.",
+    q5: "Чи можна подивитися вішлист без застосунку?", a5: "Так. Посилання на кімнату відкриває вішлист у браузері. Щоб бронювати подарунки, потрібен застосунок або Telegram.",
     p6: "Wishpool AI без обмежень",
+    p7: "Бажання з посилання й чесна оцінка подарунка від AI",
+    pgUse: "Корисне", pgLook: "Красиве",
+    premPrice: "4,99 $ на місяць або 24,99 $ на рік",
     aiT: "Не знаєш, що подарувати? Спитай Wishpool AI",
     aiP: "Помічник у застосунку дивиться на вішлист друга й вашу розмову та пропонує конкретні ідеї з цінами, а не загальні поради.",
     a1T: "Ідеї за вішлистом друга", a1P: "Бачить бажання друга з ваших спільних кімнат і пропонує те, чого в списку ще немає.",
@@ -551,11 +583,11 @@ const T = {
     channel: "Telegram-канал авторки", short: "Укр",
   },
   ru: {
-    nHow: "Как работает", nLook: "Экраны", nRooms: "Комнаты", nFeats: "Возможности", nGifts: "Подарки", snowT: "Снег",
+    nHow: "Как работает", nLook: "Экраны", nRooms: "Комнаты", nFeats: "Возможности", nGifts: "Подарки", nFaq: "Вопросы", snowT: "Снег",
     get: "Скачать", getIos: "Скачать в App Store", orTg: "или открыть в Telegram", openTg: "Открыть в Telegram",
     fGuides: "Гайды",
-    title: "Место для желаний, подарков и сюрпризов", titleA: "Место для желаний, подарков и", titleB: "сюрпризов", tag: "Бесплатно для iPhone и Telegram",
-    sub: "Вишлисты для друзей, пары и дней рождения",
+    title: "Вишлист, где никто не подарит дважды одно и то же", titleA: "Вишлист, где никто не подарит", titleB: "дважды одно и то же", tag: "Бесплатно навсегда · iPhone и Telegram",
+    sub: "Делись желаниями в комнатах с друзьями, парой или на день рождения. Друзья бронируют подарки втайне, а ты не видишь, кто что дарит.",
     hint: "Перетащи в папку",
     howK: "Как это работает", howT: "Добавь. Поделись. Дари.",
     s1T: "Добавь желание", s1P: "Вставь ссылку из магазина, и фото с ценой подтянутся сами. Или просто пришли ссылку боту.",
@@ -579,13 +611,22 @@ const T = {
     premT: "Если хочется, чтобы было красиво",
     premP: "Комнаты, друзья, бронь подарков и Тайный Санта бесплатны и останутся такими. Premium снимает лимит с Wishpool AI и добавляет красоты.",
     premBtn: "Открыть в App Store",
-    premNote: "Первая неделя бесплатно на годовой подписке. Цену для своей страны видно в приложении.",
+    premNote: "Первая неделя на годовой подписке бесплатно. В Украине дешевле, точную цену видно в приложении. В Telegram Premium оформляется за звёзды.",
     p1: "Папки из кожи, меха, вельвета и ещё десятка материалов",
     p2: "Своё фото на обложке комнаты",
     p3: "Цвета приложения",
     p4: "Иконка «Сияние» на домашнем экране",
     p5: "Премиум-стикеры",
+    faqK: "Вопросы", faqT: "Частые вопросы",
+    q1: "Увидит ли именинник, кто что дарит?", a1: "Нет. Бронь тайная: друзья видят, что подарок уже взяли, а владелец списка не видит ни брони, ни того, кто её сделал.",
+    q2: "Что бесплатно, а что в Premium?", a2: "Бесплатно навсегда и без лимитов: желания, комнаты, друзья, бронь, складчина, Тайный Санта, напоминания и 3 подборки Wishpool AI в месяц. Premium снимает лимит с AI, добавляет желание из ссылки и оценку подарка, а ещё папки из материалов, своё фото на обложке, цвета и иконку.",
+    q3: "Чем отличаются iPhone и Telegram?", a3: "Это тот же Wishpool. В Telegram ничего не нужно устанавливать, вход через Telegram. На iPhone есть пуши, напоминания, виджеты и иконки. Аккаунты в Telegram и на iPhone отдельные.",
+    q4: "Что Wishpool AI знает о моём друге?", a4: "Только названия желаний, которые друг открыл в вашей общей комнате, и его имя. Почта, Apple ID и контакты не передаются, а провайдер AI не обучает на этом модели.",
+    q5: "Можно ли посмотреть вишлист без приложения?", a5: "Да. Ссылка на комнату открывает вишлист в браузере. Чтобы бронировать подарки, нужно приложение или Telegram.",
     p6: "Wishpool AI без ограничений",
+    p7: "Желание из ссылки и честная оценка подарка от AI",
+    pgUse: "Полезное", pgLook: "Красивое",
+    premPrice: "4,99 $ в месяц или 24,99 $ в год",
     aiT: "Не знаешь, что подарить? Спроси Wishpool AI",
     aiP: "Помощник в приложении смотрит на вишлист друга и ваш разговор и предлагает конкретные идеи с ценами, а не общие советы.",
     a1T: "Идеи по вишлисту друга", a1P: "Видит желания друга из ваших общих комнат и предлагает то, чего в списке ещё нет.",
@@ -600,11 +641,11 @@ const T = {
     channel: "Telegram-канал автора", short: "Рус",
   },
   en: {
-    nHow: "How it works", nLook: "Screens", nRooms: "Rooms", nFeats: "Features", nGifts: "Gift ideas", snowT: "Snow",
+    nHow: "How it works", nLook: "Screens", nRooms: "Rooms", nFeats: "Features", nGifts: "Gift ideas", nFaq: "FAQ", snowT: "Snow",
     get: "Download", getIos: "Download on the App Store", orTg: "or open in Telegram", openTg: "Open in Telegram",
     fGuides: "Guides",
-    title: "A place for wishes, gifts and surprises", titleA: "A place for wishes, gifts and", titleB: "surprises", tag: "Free on iPhone and Telegram",
-    sub: "Wishlists for friends, couples and birthdays",
+    title: "The wishlist where nobody gives the same gift twice", titleA: "The wishlist where nobody gives", titleB: "the same gift twice", tag: "Free forever · iPhone and Telegram",
+    sub: "Share wishes in rooms for friends, your partner or a birthday. Friends reserve gifts in secret, and you never see who gives what.",
     hint: "Drag into the folder",
     howK: "How it works", howT: "Add. Share. Gift.",
     s1T: "Add a wish", s1P: "Paste a shop link and the photo and price fill in. Or just send the link to the bot.",
@@ -628,13 +669,22 @@ const T = {
     premT: "If you want it to look special",
     premP: "Rooms, friends, gift reservations and Secret Santa are free and will stay free. Premium makes Wishpool AI unlimited and adds the looks.",
     premBtn: "Open in the App Store",
-    premNote: "The first week is free on the yearly plan. Your country's price is shown in the app.",
+    premNote: "The first week of the yearly plan is free. Prices are lower in some countries, the app shows yours. In Telegram, Premium is paid in Stars.",
     p1: "Folders in leather, fur, corduroy and a dozen more materials",
     p2: "Your own photo on a room cover",
     p3: "App colours",
     p4: "The Glow icon on your home screen",
     p5: "Premium stickers",
+    faqK: "FAQ", faqT: "Questions people ask",
+    q1: "Will the birthday person see who gives what?", a1: "No. Reservations are secret: friends see that a gift is taken, the list owner sees neither the reservation nor who made it.",
+    q2: "What is free and what is Premium?", a2: "Free forever with no limits: wishes, rooms, friends, reservations, chipping in, Secret Santa, reminders and 3 Wishpool AI picks a month. Premium makes AI unlimited, adds a wish from a link and a take on a gift, plus folder materials, your own cover photo, app colours and an icon.",
+    q3: "How do iPhone and Telegram differ?", a3: "It's the same Wishpool. In Telegram there's nothing to install and you sign in with Telegram. The iPhone app adds push notifications, reminders, widgets and app icons. Telegram and iPhone accounts are separate.",
+    q4: "What does Wishpool AI know about my friend?", a4: "Only the titles of wishes your friend shared into a room you are both in, and their first name. No e-mail, Apple ID or contacts are sent, and the AI provider doesn't train models on it.",
+    q5: "Can people see a wishlist without the app?", a5: "Yes. A room link opens the wishlist in any browser. To reserve gifts they need the app or Telegram.",
     p6: "Unlimited Wishpool AI",
+    p7: "A wish from a link and an honest take on a gift from AI",
+    pgUse: "Useful", pgLook: "Beautiful",
+    premPrice: "$4.99 a month or $24.99 a year",
     aiT: "Stuck on a gift? Ask Wishpool AI",
     aiP: "The helper in the app looks at your friend's wishlist and your chat and suggests concrete ideas with prices, not generic tips.",
     a1T: "Ideas from a friend's wishlist", a1P: "It sees your friend's wishes from the rooms you share and suggests what isn't on the list yet.",
@@ -669,6 +719,8 @@ const META = {
 function apply() {
   document.documentElement.lang = lang;
   document.title = META[lang][0];
+  { let el = document.getElementById("faqLd"); if (!el) { el = document.createElement("script"); el.type = "application/ld+json"; el.id = "faqLd"; document.head.appendChild(el); }
+    const L0 = T[lang]; el.textContent = JSON.stringify({"@context":"https://schema.org","@type":"FAQPage","inLanguage":lang,"mainEntity":[1,2,3,4,5].map(i => ({"@type":"Question","name":L0["q"+i],"acceptedAnswer":{"@type":"Answer","text":L0["a"+i]}}))}); }
   const md = document.querySelector('meta[name="description"]'); if (md) md.content = META[lang][1];
   const L = T[lang];
   document.querySelectorAll("[data-t]").forEach(el => {
