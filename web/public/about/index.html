@@ -113,6 +113,12 @@ section{max-width:1120px;margin:0 auto;padding:80px 16px}
 .tag img{width:20px;height:20px;object-fit:contain}
 .hero .cta{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:12px}
 .phones{position:relative;max-width:680px;height:680px;margin:56px auto 0}
+/* the light sits behind the two phones, a soft blurred ellipse (no hard ring) */
+.hero .glow::after{display:none}
+.phones::before{content:"";position:absolute;left:50%;top:46%;width:760px;height:620px;transform:translate(-50%,-50%);border-radius:50%;z-index:-1;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(60,150,255,.75) 0%,rgba(30,120,240,.55) 30%,rgba(20,100,230,.28) 55%,rgba(20,100,230,.1) 75%,rgba(20,100,230,0) 100%);filter:blur(60px)}
+html.ny .phones::before{filter:blur(60px) hue-rotate(140deg) saturate(1.1)}
+@media (max-width:600px){.phones::before{width:460px;height:420px;filter:blur(40px)}}
 .phones img{position:absolute;height:auto;filter:drop-shadow(0 28px 40px rgba(0,0,0,.5))}
 .phones .p1{width:272px;left:calc(50% - 292px);top:72px;transform:rotate(-7deg)}
 .phones .p2{width:312px;left:calc(50% - 8px);top:0;transform:rotate(4deg)}
