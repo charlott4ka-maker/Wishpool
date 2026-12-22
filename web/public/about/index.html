@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1280" />
 <meta property="og:image:height" content="720" />
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"MobileApplication","name":"Wishpool: Wishlist & Gifts","alternateName":["Wishpool","Вішлист Wishpool","Вишлист Wishpool"],"operatingSystem":"iOS","applicationCategory":"LifestyleApplication","url":"https://wishpool.clickbrickk.com/about","downloadUrl":"https://apps.apple.com/app/id6825104468","installUrl":"https://apps.apple.com/app/id6825104468","sameAs":["https://apps.apple.com/app/id6825104468","https://t.me/wishpool_bot"],"image":"https://wishpool.clickbrickk.com/about/logo.png","inLanguage":["uk","ru","en"],"description":"Wishpool is a free wishlist app for iPhone. Save wishes from any shop with a link, photo and price, share them in rooms for friends, a couple or a birthday, quietly reserve gifts or chip in together so nobody buys the same present twice, and run a Secret Santa draw in one tap. Optional Premium adds folder looks, app colours and an icon.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Wishlist from any shop link","Shared rooms for friends, couples and birthdays","Secret gift reservations, no duplicate gifts","Chip in together for a bigger gift","Secret Santa draw with exclusions","Birthday reminders"]}
+{"@context":"https://schema.org","@type":"MobileApplication","name":"Wishpool: Wishlist & Gifts","alternateName":["Wishpool","Вішлист Wishpool","Вишлист Wishpool"],"operatingSystem":"iOS","applicationCategory":"LifestyleApplication","url":"https://wishpool.clickbrickk.com/about","downloadUrl":"https://apps.apple.com/app/id6825104468","installUrl":"https://apps.apple.com/app/id6825104468","sameAs":["https://apps.apple.com/app/id6825104468","https://t.me/wishpool_bot"],"image":"https://wishpool.clickbrickk.com/about/logo.png","inLanguage":["uk","ru","en"],"description":"Wishpool is a free wishlist app for iPhone. Save wishes from any shop with a link, photo and price, share them in rooms for friends, a couple or a birthday, quietly reserve gifts or chip in together so nobody buys the same present twice, and run a Secret Santa draw in one tap. Wishpool AI suggests gift ideas from a friend's wishlist and builds a set for a budget (3 picks a month free). Optional Premium adds unlimited AI, folder looks, app colours and an icon.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Wishlist from any shop link","Shared rooms for friends, couples and birthdays","Secret gift reservations, no duplicate gifts","Chip in together for a bigger gift","Secret Santa draw with exclusions","Birthday reminders","Wishpool AI gift helper: ideas from a friend's wishlist, a gift set for a budget"]}
 </script>
 <meta name="twitter:card" content="summary_large_image" />
 <meta name="theme-color" content="#15181D" />
@@ -198,7 +198,12 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 .feat p{color:var(--t2);font-size:15px;line-height:1.5;margin-top:8px}
 
 /* premium: centred, no glow (she took it off 2026-12-20) */
-#premium{position:relative;text-align:center;overflow-x:clip}
+#premium,#ai{position:relative;text-align:center;overflow-x:clip}
+#ai h2{font-size:clamp(32px,4.6vw,52px);max-width:760px;margin:16px auto 0}
+#ai .lead{max-width:640px;margin:16px auto 0;font-size:18px}
+#ai .feats{text-align:left}
+#ai .note{color:var(--t2);font-size:14px;line-height:1.5}
+#ai .picon{border-radius:0}
 .picon{display:block;width:112px;height:112px;border-radius:26px;margin:0 auto 24px;filter:drop-shadow(0 18px 30px rgba(10,130,249,.35))}
 #premium h2{font-size:clamp(32px,4.6vw,52px);max-width:720px;margin:16px auto 0}
 #premium .lead{max-width:640px;margin:16px auto 0;font-size:18px}
@@ -331,6 +336,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
       <a href="#look" data-t="nLook"></a>
       <a href="#rooms" data-t="nRooms"></a>
       <a href="#feats" data-t="nFeats"></a>
+      <a href="#ai">AI</a>
       <a href="#premium">Premium</a>
       <a href="/ru/gifts" data-gifts data-t="nGifts"></a>
     </nav>
@@ -406,6 +412,19 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     </div>
   </section>
 
+  <section id="ai">
+    <img class="picon rv" src="/about/ai-star.webp" alt="" width="96" height="96" />
+    <p class="kicker rv">Wishpool AI</p>
+    <h2 class="rv" data-t="aiT"></h2>
+    <p class="lead rv" data-t="aiP"></p>
+    <div class="feats">
+      <div class="card feat rv"><img src="/stickers/headphones.webp" alt="" /><h3 data-t="a1T"></h3><p data-t="a1P"></p></div>
+      <div class="card feat rv d1"><img src="/stickers/piggy.webp" alt="" /><h3 data-t="a2T"></h3><p data-t="a2P"></p></div>
+      <div class="card feat rv d2"><img src="/stickers/bag.webp" alt="" /><h3 data-t="a3T"></h3><p data-t="a3P"></p></div>
+    </div>
+    <p class="note rv" data-t="aiNote" style="margin-top:24px"></p>
+  </section>
+
   <section id="premium">
     <img class="picon rv" src="/about/icon-glow.png" alt="" />
     <p class="kicker rv">Premium</p>
@@ -418,6 +437,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p2"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p3"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p4"></span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p6"></span></div>
         <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg><span data-t="p5"></span></div>
     </div>
   </section>
@@ -442,6 +462,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <div class="fcol" data-glang="uk">
       <h4 data-t="fGuides">Українською</h4>
       <a href="/uk/gifts">Підбір подарунка</a>
+      <a href="/uk/ai-gift-ideas">Подарунок за допомогою ШІ</a>
       <a href="/uk/wishlist">Як зробити вішлист</a>
       <a href="/uk/secret-santa">Таємний Санта онлайн</a>
       <a href="/uk/birthday-wishlist">Вішлист на день народження</a>
@@ -451,6 +472,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <div class="fcol" data-glang="ru">
       <h4 data-t="fGuides">Русский</h4>
       <a href="/ru/gifts">Подбор подарка</a>
+      <a href="/ru/ai-gift-ideas">Подарок с помощью ИИ</a>
       <a href="/ru/wishlist">Как сделать вишлист</a>
       <a href="/ru/secret-santa">Тайный Санта онлайн</a>
       <a href="/ru/birthday-wishlist">Вишлист на день рождения</a>
@@ -460,6 +482,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <div class="fcol" data-glang="en">
       <h4 data-t="fGuides">English</h4>
       <a href="/en/gifts">Gift finder</a>
+      <a href="/en/ai-gift-ideas">Gift ideas with AI</a>
       <a href="/en/wishlist">How to make a wishlist</a>
       <a href="/en/secret-santa">Secret Santa online</a>
       <a href="/en/birthday-wishlist">Birthday wishlist</a>
@@ -515,6 +538,13 @@ const T = {
     p3: "Кольори застосунку",
     p4: "Іконка «Сяйво» на домашньому екрані",
     p5: "Преміум-стікери",
+    p6: "Wishpool AI без обмежень",
+    aiT: "Не знаєш, що подарувати? Спитай Wishpool AI",
+    aiP: "Помічник у застосунку дивиться на вішлист друга й вашу розмову та пропонує конкретні ідеї з цінами, а не загальні поради.",
+    a1T: "Ідеї за вішлистом друга", a1P: "Бачить бажання друга з ваших спільних кімнат і пропонує те, чого в списку ще немає.",
+    a2T: "Набір під бюджет", a2P: "Назви суму, і помічник складе набір із 2-4 речей, що разом у неї вкладаються.",
+    a3T: "Бажання з посилання", a3P: "Встав посилання з магазину: помічник створить бажання з фото й ціною і чесно скаже, чи вдалий це подарунок. З Premium.",
+    aiNote: "3 добірки ідей на місяць безкоштовно, без обмежень з Premium.",
     endK: "З чого почати", endT: "Два способи відкрити Wishpool", endP: "На iPhone це застосунок, у Telegram те саме просто в чаті.",
     e1T: "iPhone", e1P: "Застосунок з App Store, зі сповіщеннями і нагадуваннями про дні народження.",
     e2T: "Telegram", e2P: "Відкривається просто в месенджері, встановлювати нічого не треба.",
@@ -557,6 +587,13 @@ const T = {
     p3: "Цвета приложения",
     p4: "Иконка «Сияние» на домашнем экране",
     p5: "Премиум-стикеры",
+    p6: "Wishpool AI без ограничений",
+    aiT: "Не знаешь, что подарить? Спроси Wishpool AI",
+    aiP: "Помощник в приложении смотрит на вишлист друга и ваш разговор и предлагает конкретные идеи с ценами, а не общие советы.",
+    a1T: "Идеи по вишлисту друга", a1P: "Видит желания друга из ваших общих комнат и предлагает то, чего в списке ещё нет.",
+    a2T: "Набор под бюджет", a2P: "Назови сумму, и помощник соберёт набор из 2-4 вещей, которые вместе в неё укладываются.",
+    a3T: "Желание из ссылки", a3P: "Вставь ссылку из магазина: помощник создаст желание с фото и ценой и честно скажет, удачный ли это подарок. С Premium.",
+    aiNote: "3 подборки идей в месяц бесплатно, без ограничений с Premium.",
     endK: "С чего начать", endT: "Два способа открыть Wishpool", endP: "На iPhone это приложение, в Telegram то же самое прямо в чате.",
     e1T: "iPhone", e1P: "Приложение из App Store, с уведомлениями и напоминаниями о днях рождения.",
     e2T: "Telegram", e2P: "Открывается прямо в мессенджере, ставить ничего не нужно.",
@@ -599,6 +636,13 @@ const T = {
     p3: "App colours",
     p4: "The Glow icon on your home screen",
     p5: "Premium stickers",
+    p6: "Unlimited Wishpool AI",
+    aiT: "Stuck on a gift? Ask Wishpool AI",
+    aiP: "The helper in the app looks at your friend's wishlist and your chat and suggests concrete ideas with prices, not generic tips.",
+    a1T: "Ideas from a friend's wishlist", a1P: "It sees your friend's wishes from the rooms you share and suggests what isn't on the list yet.",
+    a2T: "A set for your budget", a2P: "Name an amount and it puts together 2-4 things that fit it together.",
+    a3T: "A wish from a link", a3P: "Paste a shop link: it makes a wish with the photo and price and tells you honestly whether it's a good gift. With Premium.",
+    aiNote: "3 idea picks a month free, unlimited with Premium.",
     endK: "Where to start", endT: "Two ways into Wishpool", endP: "On iPhone it is an app, in Telegram it is the same thing right in the chat.",
     e1T: "iPhone", e1P: "The App Store app, with notifications and birthday reminders.",
     e2T: "Telegram", e2P: "Opens right in the messenger, nothing to install.",
@@ -620,9 +664,9 @@ function pickLang() {
 }
 let lang = pickLang(), inFolder = 0;
 const META = {
-  uk: ["Wishpool: вішлист, список бажань і Таємний Санта для iPhone", "Wishpool: безкоштовний застосунок-вішлист для iPhone. Збирай бажання за посиланням, ділись у кімнатах з друзями, парою чи на день народження, бронюй подарунки потай і проводь Таємного Санту онлайн."],
-  ru: ["Wishpool: вишлист, список желаний и Тайный Санта для iPhone", "Wishpool: бесплатное приложение-вишлист для iPhone. Собирай желания по ссылке, делись в комнатах с друзьями, парой или на день рождения, бронируй подарки втайне и проводи Тайного Санту онлайн."],
-  en: ["Wishpool: wishlist app and Secret Santa for iPhone", "Wishpool is a free wishlist app for iPhone. Save wishes from any shop link, share them with friends, your partner or for a birthday, reserve gifts in secret and run Secret Santa online."],
+  uk: ["Wishpool: вішлист, список бажань і Таємний Санта для iPhone", "Wishpool: безкоштовний застосунок-вішлист для iPhone з AI-помічником для подарунків. Збирай бажання за посиланням, ділись у кімнатах з друзями, парою чи на день народження, бронюй подарунки потай і проводь Таємного Санту онлайн."],
+  ru: ["Wishpool: вишлист, список желаний и Тайный Санта для iPhone", "Wishpool: бесплатное приложение-вишлист для iPhone с AI-помощником для подарков. Собирай желания по ссылке, делись в комнатах с друзьями, парой или на день рождения, бронируй подарки втайне и проводи Тайного Санту онлайн."],
+  en: ["Wishpool: wishlist app and Secret Santa for iPhone", "Wishpool is a free wishlist app for iPhone with an AI gift helper. Save wishes from any shop link, share them with friends, your partner or for a birthday, reserve gifts in secret and run Secret Santa online."],
 };
 function apply() {
   document.documentElement.lang = lang;
