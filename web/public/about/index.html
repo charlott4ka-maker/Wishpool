@@ -97,7 +97,7 @@ nav.main a:hover{background:rgba(255,255,255,.08);color:var(--t1)}
 .qr{display:block;background:#fff;border-radius:16px;padding:8px;line-height:0;transition:transform .2s}.qr:hover{transform:scale(1.04)}.qr img{width:96px;height:96px}
 .qrh{display:block;font-size:13px;font-weight:500;color:var(--t2,#8B93A3);max-width:240px;text-align:left}
 .hero .cta{align-items:center}
-.qrend{display:flex;flex-direction:column-reverse;align-items:center;gap:12px;margin-top:20px}.qrend .qrh{text-align:center}
+.qrend{display:flex;flex-direction:column-reverse;align-items:center;gap:12px;margin-top:20px;position:relative;z-index:1}.qrend .qrh{text-align:center;max-width:none}.end>p{flex:1}
 }
 
 .btn.sm{height:var(--sm);padding:0 16px;font-size:14px}
@@ -494,7 +494,7 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
     <p class="lead rv" data-t="endP">На iPhone це застосунок, у Telegram те саме просто в чаті.</p>
     <div class="ends" style="margin-top:48px">
       <div class="card end rv"><div class="glow"></div><img class="obj icon" id="iosIcon" src="/about/icon-classic.png" alt="" /><h3 data-t="e1T">iPhone</h3><p data-t="e1P">Застосунок з App Store, зі сповіщеннями і нагадуваннями про дні народження.</p><a class="btn lg blue" href="https://apps.apple.com/ua/app/id6825104468"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M16.37 12.6c-.03-2.6 2.12-3.85 2.22-3.91-1.21-1.77-3.09-2.01-3.76-2.04-1.6-.16-3.12.94-3.93.94-.81 0-2.06-.92-3.39-.89-1.74.03-3.35 1.01-4.25 2.57-1.81 3.14-.46 7.79 1.3 10.34.86 1.25 1.89 2.65 3.24 2.6 1.3-.05 1.79-.84 3.36-.84 1.57 0 2.01.84 3.38.81 1.4-.02 2.29-1.27 3.14-2.53.99-1.45 1.4-2.86 1.42-2.93-.03-.01-2.72-1.04-2.75-4.13zM13.78 4.95c.71-.86 1.19-2.06 1.06-3.25-1.02.04-2.26.68-3 1.54-.66.76-1.23 1.98-1.08 3.15 1.14.09 2.3-.58 3.02-1.44z"/></svg><span data-t="getIos">Завантажити в App Store</span></a><div class="qrend"><a class="qr" href="https://apps.apple.com/ua/app/id6825104468" data-ev="appstore_qr_end" aria-hidden="true" tabindex="-1"><img src="/about/qr-appstore.svg" alt="" width="96" height="96" /></a><span class="qrh" data-t="qrHint">Або наведи камеру iPhone на код</span></div></div>
-      <div class="card end red rv d1"><div class="glow"></div><img class="obj" src="/about/obj/plane-v2.webp" alt="" /><h3 data-t="e2T">Telegram</h3><p data-t="e2P">Відкривається просто в месенджері, встановлювати нічого не треба.</p><a class="btn lg ghost" href="https://t.me/wishpool_bot/app"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.8 19c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 12.9 1.5 11.4c-1-.3-1-1 .2-1.5l19-7.3c.9-.3 1.6.2 1.2 1.7z"/></svg><span data-t="openTg">Відкрити в Telegram</span></a></div>
+      <div class="card end red rv d1"><div class="glow"></div><img class="obj" src="/about/obj/plane-v2.webp" alt="" /><h3 data-t="e2T">Telegram</h3><p data-t="e2P">Відкривається просто в месенджері, встановлювати нічого не треба.</p><a class="btn lg ghost" href="https://t.me/wishpool_bot/app"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M21.9 4.3 18.8 19c-.2 1-.9 1.3-1.8.8l-4.9-3.6-2.4 2.3c-.3.3-.5.5-1 .5l.3-5 9.1-8.2c.4-.4-.1-.6-.6-.2L6.3 12.9 1.5 11.4c-1-.3-1-1 .2-1.5l19-7.3c.9-.3 1.6.2 1.2 1.7z"/></svg><span data-t="openTg">Відкрити в Telegram</span></a><div class="qrend"><a class="qr" href="https://t.me/wishpool_bot/app" data-ev="telegram_qr_end" aria-hidden="true" tabindex="-1"><img src="/about/qr-telegram.svg" alt="" width="96" height="96" /></a><span class="qrh" data-t="qrHintTg">Або наведи камеру телефона на код</span></div></div>
     </div>
   </section>
 </main>
@@ -608,6 +608,7 @@ const T = {
     q9: "Як не отримати два однакові подарунки?",
     a9: "Друзі тиснуть «Беру» на бажанні, яке дарують. Решта бачить, що воно зайняте, і обирає інше, а ти не бачиш, хто що взяв.",
     qrHint: "Або наведи камеру iPhone на код",
+    qrHintTg: "Або наведи камеру телефона на код",
   },
   ru: {
     nHow: "Как работает", nRooms: "Комнаты", nFeats: "Возможности", nGifts: "Подарки", nFaq: "Вопросы", snowT: "Снег",
@@ -668,6 +669,7 @@ const T = {
     q9: "Как не получить два одинаковых подарка?",
     a9: "Друзья нажимают «Беру» на желании, которое дарят. Остальные видят, что оно занято, и выбирают другое, а ты не видишь, кто что взял.",
     qrHint: "Или наведи камеру iPhone на код",
+    qrHintTg: "Или наведи камеру телефона на код",
   },
   en: {
     nHow: "How it works", nRooms: "Rooms", nFeats: "Features", nGifts: "Gift ideas", nFaq: "FAQ", snowT: "Snow",
@@ -728,6 +730,7 @@ const T = {
     q9: "How do I avoid getting the same gift twice?",
     a9: "Friends tap I'll get it on the wish they're giving. Everyone else sees it's taken and picks something else, and you never see who took what.",
     qrHint: "Or point your iPhone camera at the code",
+    qrHintTg: "Or point your phone camera at the code",
   },
 };
 
