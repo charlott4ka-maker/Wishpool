@@ -24,13 +24,13 @@ T = {
   "season": "Зараз у сезоні", "seasons": {"winter": "зима", "spring": "весна", "summer": "літо", "autumn": "осінь"},
   "aiT": "Новинка: Wishpool AI", "aiP": "У застосунку Wishpool тепер допомагає AI: підбирає ідеї за вішлистом друга і збирає набір під твій бюджет.", "aiBtn": "Спробувати",
   "pitchT": "Не вгадуй, а знай",
-  "pitch": "Попроси людину зробити вішлист у Wishpool. Бажання додаються за посиланням з будь якого магазину, ти потай бронюєш подарунок, і ніхто не подарує те саме. А на дорогу річ можна скинутися компанією.",
+  "pitch": "Попроси людину зробити вішлист у Wishpool. Бажання додаються за посиланням з будь якого магазину, ти потай бронюєш подарунок, і ніхто не подарує те саме.",
   "get": "Завантажити в App Store", "tg": "Відкрити в Telegram", "home": "Головна", "finder": "Підбір подарунка",
   "byWho": "Кому", "byOcc": "За приводом", "faq": "Часті питання",
   "qa": [
    ["Як вибрати подарунок, який точно сподобається?", "Подумай, чим людина живе зараз: хобі, плани, що вона нещодавно згадувала. Обери привід і бюджет у підборі вище. Найнадійніше попросити вішлист: у Wishpool людина сама додає бажання, а ти бачиш, що їй справді потрібно."],
    ["Як не подарувати те саме, що й інші?", "У Wishpool друзі бронюють бажання потай: заброньоване бачать усі в кімнаті, крім іменинника, тож подарунки не повторюються."],
-   ["Що подарувати, якщо бюджет невеликий?", "Постав бюджет «до 800 ₴»: книга, ароматична свічка, іменна ялинкова іграшка, настільна гра, полуниця в шоколаді. А на дорогий подарунок можна скинутися компанією в Wishpool."],
+   ["Що подарувати, якщо бюджет невеликий?", "Постав бюджет «до 800 ₴»: книга, ароматична свічка, іменна ялинкова іграшка, настільна гра, полуниця в шоколаді. А якщо хочеш влучити точно, попроси вішлист у Wishpool."],
   ],
  },
  "ru": {
@@ -46,13 +46,13 @@ T = {
   "season": "Сейчас в сезоне", "seasons": {"winter": "зима", "spring": "весна", "summer": "лето", "autumn": "осень"},
   "aiT": "Новинка: Wishpool AI", "aiP": "В приложении Wishpool теперь помогает AI: подбирает идеи по вишлисту друга и собирает набор под твой бюджет.", "aiBtn": "Попробовать",
   "pitchT": "Не угадывай, а знай",
-  "pitch": "Попроси человека сделать вишлист в Wishpool. Желания добавляются по ссылке из любого магазина, ты втайне бронируешь подарок, и никто не подарит то же самое. А на дорогую вещь можно скинуться компанией.",
+  "pitch": "Попроси человека сделать вишлист в Wishpool. Желания добавляются по ссылке из любого магазина, ты втайне бронируешь подарок, и никто не подарит то же самое.",
   "get": "Скачать в App Store", "tg": "Открыть в Telegram", "home": "Главная", "finder": "Подбор подарка",
   "byWho": "Кому", "byOcc": "По поводу", "faq": "Частые вопросы",
   "qa": [
    ["Как выбрать подарок, который точно понравится?", "Подумай, чем человек живёт сейчас: хобби, планы, что он недавно упоминал. Выбери повод и бюджет в подборе выше. Надёжнее всего попросить вишлист: в Wishpool человек сам добавляет желания, а ты видишь, что ему правда нужно."],
    ["Как не подарить то же самое, что и другие?", "В Wishpool друзья бронируют желания втайне: забронированное видят все в комнате, кроме именинника, поэтому подарки не повторяются."],
-   ["Что подарить, если бюджет маленький?", "Поставь бюджет «до 20 $»: книга, ароматическая свеча, именная ёлочная игрушка, настольная игра, клубника в шоколаде. А на дорогой подарок можно скинуться компанией в Wishpool."],
+   ["Что подарить, если бюджет маленький?", "Поставь бюджет «до 20 $»: книга, ароматическая свеча, именная ёлочная игрушка, настольная игра, клубника в шоколаде. А чтобы попасть точно, попроси вишлист в Wishpool."],
   ],
  },
  "en": {
@@ -68,13 +68,13 @@ T = {
   "season": "In season now", "seasons": {"winter": "winter", "spring": "spring", "summer": "summer", "autumn": "autumn"},
   "aiT": "New: Wishpool AI", "aiP": "The Wishpool app now has an AI helper: it suggests ideas from your friend's wishlist and builds a set for your budget.", "aiBtn": "Try it",
   "pitchT": "Skip the guessing",
-  "pitch": "Ask them to make a wishlist in Wishpool. They add wishes from any shop by link, you reserve a gift in secret, and nobody gives the same thing twice. For something pricey, friends can chip in together.",
+  "pitch": "Ask them to make a wishlist in Wishpool. They add wishes from any shop by link, you reserve a gift in secret, and nobody gives the same thing twice.",
   "get": "Download on the App Store", "tg": "Open in Telegram", "home": "Home", "finder": "Gift finder",
   "byWho": "By person", "byOcc": "By occasion", "faq": "FAQ",
   "qa": [
    ["How do I pick a gift they will really like?", "Think about what they are into right now: hobbies, plans, things they mentioned lately. Set the occasion and budget in the finder above. The surest way is to ask for a wishlist: in Wishpool they add their own wishes, so you see what they actually want."],
    ["How do I avoid giving the same gift as someone else?", "In Wishpool friends reserve wishes in secret: everyone in the room sees what is taken except the person whose birthday it is, so gifts never repeat."],
-   ["What can I give on a small budget?", "Set the budget to under $20: a book, a scented candle, a personalised ornament, a board game, chocolate strawberries. For something pricey, chip in together in Wishpool."],
+   ["What can I give on a small budget?", "Set the budget to under $20: a book, a scented candle, a personalised ornament, a board game, chocolate strawberries. To get it exactly right, ask for their Wishpool wishlist."],
   ],
  },
 }
