@@ -9,7 +9,7 @@
 //     ai_timeout, ai_network, ai_provider, ai_invalid
 // Two modes: ideas for a friend (their wishes shared into rooms we are both in,
 // plus a few words about them) or more ideas for my own wishlist.
-// Three tries free for everyone, then Premium, checked here and never taken
+// Three tries a month (the last 30 days) free for everyone, then Premium, checked here and never taken
 // from the app's word: RevenueCat's webhook events (sub_events), admin gifts and
 // Stars (premium_grants), admins. A try is counted only when ideas came back,
 // so a Cloudflare hiccup never eats one. A daily cap (day_cap) is ours; an
@@ -18,7 +18,8 @@
 
 import { premiumGift } from "./premium.js";
 
-export const AI_FREE = 3;
+export const AI_FREE = 3; // a month (the last 30 days), her call 2026-12-22
+const MONTH = 30 * 86400000;
 const DAY_CAP = 25;
 const ASK_CAP = 40; // clarifying questions a day (they spend no free try)
 // Models compared on uk/ru/en asks (2026-12-22): gpt-oss-120b gives the most
@@ -206,7 +207,7 @@ export function aiRoutes(api, store, isAdmin) {
 
       const now = Date.now();
       const unlimited = await hasPremium(store, isAdmin, me, now);
-      const [used, today, asks] = await Promise.all([store.countEvents(me, "ai_ideas"), store.countEvents(me, "ai_ideas", now - 86400000), store.countEvents(me, "ai_ask", now - 86400000)]);
+      const [used, today, asks] = await Promise.all([store.countEvents(me, "ai_ideas", now - MONTH), store.countEvents(me, "ai_ideas", now - 86400000), store.countEvents(me, "ai_ask", now - 86400000)]);
       if (!unlimited && used >= AI_FREE) return res.status(402).json({ error: "premium", left: 0, rid });
       if (today >= DAY_CAP || asks >= ASK_CAP) return res.status(429).json({ error: "day_cap", rid });
 
@@ -247,7 +248,7 @@ export function aiRoutes(api, store, isAdmin) {
       const me = req.user.id;
       if (me === "demo") return res.json({ left: AI_FREE });
       const unlimited = await hasPremium(store, isAdmin, me);
-      res.json({ left: unlimited ? null : Math.max(0, AI_FREE - (await store.countEvents(me, "ai_ideas"))) });
+      res.json({ left: unlimited ? null : Math.max(0, AI_FREE - (await store.countEvents(me, "ai_ideas", Date.now() - MONTH))) });
     } catch (e) { next(e); }
   });
 }
