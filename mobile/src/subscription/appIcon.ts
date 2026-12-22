@@ -14,13 +14,12 @@ const GLOW_BY_ACCENT: Record<string, AppIconName> = { blue: "Glow", violet: "Glo
 export const isGlow = (n: AppIconName | string | null | undefined) => !!n && String(n).startsWith("Glow");
 /** the Glow icon in the app colour (blue for anything unknown) */
 export const glowFor = (accentId: string): AppIconName => (colourIcons() && GLOW_BY_ACCENT[accentId]) || "Glow";
-// the coloured Glow icons exist only in builds from 1.1.5 on (an OTA to 1.1.4 must not ask for them)
+// the coloured Glow icons exist only in native builds from 47 on (1.1.4 build 45 lacks them,
+// and OTAs reach both), so ask the build number; unknown means no
 function colourIcons(): boolean {
   try {
-    // runtimeVersion = the native build's app version
-    const v = (require("expo-updates") as { runtimeVersion?: string | null }).runtimeVersion || "";
-    const [a, b, c] = v.split(".").map(Number);
-    return a > 1 || (a === 1 && (b > 1 || (b === 1 && (c || 0) >= 5)));
+    const m = requireOptionalNativeModule("ExpoApplication") as { nativeBuildVersion?: string } | null;
+    return Number(m?.nativeBuildVersion || 0) >= 46;
   } catch {
     return false;
   }
@@ -84,7 +83,13 @@ export async function changeAppIcon(name: AppIconName, isPremium: boolean): Prom
   if (name && !isPremium) return false; // going back to the default icon is always allowed
   if (!appIconsSupported()) return false;
   // "Glow" means the Glow icon in the current app colour
-  await icons()!.setAlternateAppIcon(isGlow(name) ? glowFor(accent().id) : name);
+  const want = isGlow(name) ? glowFor(accent().id) : name;
+  try {
+    await icons()!.setAlternateAppIcon(want);
+  } catch (e) {
+    if (want === name) throw e;
+    await icons()!.setAlternateAppIcon("Glow");
+  }
   return true;
 }
 
