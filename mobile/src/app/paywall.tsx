@@ -163,6 +163,8 @@ function Paywall() {
         <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: screenH }}>
           <EdgeGlow side="top" />
         </View>
+        {/* pulled down past the top (the bounce), the glow's own top colour goes on up instead of the page */}
+        <View pointerEvents="none" style={{ position: "absolute", top: -screenH, left: 0, right: 0, height: screenH, backgroundColor: "#5C86E4" }} />
 
         <View style={{ width: 357, height: 168, alignSelf: "center" }}>
           {FOLDERS.map((f, i) => {
