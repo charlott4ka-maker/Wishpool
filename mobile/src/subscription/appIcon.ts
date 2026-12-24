@@ -3,7 +3,6 @@
 
 import { requireOptionalNativeModule } from "expo";
 
-import { Platform } from "react-native";
 import type { ImageSourcePropType } from "react-native";
 
 import { accent } from "../theme/accent";
@@ -65,8 +64,6 @@ function icons(): IconsModule | null {
 }
 
 export const appIconsSupported = (): boolean => {
-  // alternate icons are an iOS feature; on Android the same thing needs activity-alias
-  if (Platform.OS !== "ios") return false;
   try {
     return !!icons()?.supportsAlternateIcons;
   } catch {

@@ -215,6 +215,27 @@ export async function createApp() {
     res.set("Content-Type", "application/json").set("Cache-Control", "public, max-age=3600");
     res.send(JSON.stringify({ applinks: { apps: [], details: [{ appID, appIDs: [appID], paths: ["/join/*", "/friend/*"], components: [{ "/": "/join/*" }, { "/": "/friend/*" }] }] } }));
   });
+  // Android app links: the same two paths, verified against the app's signing
+  // certificate. Google Play signs the release, so the fingerprint comes from
+  // Play Console (App integrity › App signing) into ANDROID_CERT_SHA256; while
+  // it is unset there is nothing to verify and the file is not served.
+  app.get("/.well-known/assetlinks.json", (_req, res) => {
+    const sha = process.env.ANDROID_CERT_SHA256;
+    if (!sha) return res.status(404).end();
+    res.set("Content-Type", "application/json").set("Cache-Control", "public, max-age=3600");
+    res.send(
+      JSON.stringify([
+        {
+          relation: ["delegate_permission/common.handle_all_urls"],
+          target: {
+            namespace: "android_app",
+            package_name: process.env.ANDROID_PACKAGE || "app.wishpool.android",
+            sha256_cert_fingerprints: sha.split(",").map((f) => f.trim()).filter(Boolean),
+          },
+        },
+      ]),
+    );
+  });
   // Sign-in for the iOS app (Apple, e-mail code), before the auth below.
   app.use("/api/auth", nativeAuthRoutes(store));
   app.use("/api/admin-login", adminLoginRoute(store));

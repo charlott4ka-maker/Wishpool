@@ -51,6 +51,10 @@
       "destination": "/api/index"
     },
     {
+      "source": "/.well-known/assetlinks.json",
+      "destination": "/api/index"
+    },
+    {
       "source": "/admin/preview/:path*",
       "destination": "/admin/preview/index.html"
     },

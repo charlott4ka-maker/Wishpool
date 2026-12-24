@@ -10,7 +10,7 @@ import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Check, Info, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Platform, Pressable, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Animated, Pressable, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { toast } from "../components/Toast";
@@ -48,7 +48,7 @@ const FOLDERS = [
 
 type Row = { stk: string; t: string; s: string; star?: boolean };
 type Section = { title: string; rows: Row[] };
-// `noIcon`: no alternate app icons (Telegram, Android). `noWidgets`: no home-screen widgets (anything but iOS).
+// `noIcon`: no alternate app icons (Telegram). `noWidgets`: no home-screen widgets (anything but iOS).
 const SECTIONS = (noIcon: boolean, noWidgets: boolean): Section[] => [
   { title: "pwSecAi", rows: [{ stk: "", star: true, t: "pwAiT", s: "pwAiS" }] },
   {
@@ -186,7 +186,7 @@ function Paywall() {
         </Txt>
 
         <View style={{ marginTop: 37, gap: 12 }}>
-          {SECTIONS(IN_TG || Platform.OS !== "ios", !WIDGETS_ENABLED).map((sec) => (
+          {SECTIONS(IN_TG, !WIDGETS_ENABLED).map((sec) => (
             <View key={sec.title} style={{ backgroundColor: BLOCK, borderRadius: 26, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 6 }}>
               <Txt className="font-m700 text-[22px] leading-[28px] text-white">{t(sec.title)}</Txt>
               <View style={{ height: 8 }} />
