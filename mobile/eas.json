@@ -12,6 +12,9 @@
       },
       "env": {
         "EXPO_PUBLIC_REVENUECAT_MOCK": "1"
+      },
+      "android": {
+        "buildType": "apk"
       }
     },
     "preview": {
@@ -20,6 +23,9 @@
       "env": {
         "EXPO_PUBLIC_API_URL": "https://wishpool.clickbrickk.com",
         "EXPO_PUBLIC_PRIVACY_URL": "https://wishpool.clickbrickk.com/privacy"
+      },
+      "android": {
+        "buildType": "apk"
       }
     },
     "production": {
@@ -30,6 +36,9 @@
         "EXPO_PUBLIC_PRIVACY_URL": "https://wishpool.clickbrickk.com/privacy",
         "EXPO_PUBLIC_PREMIUM": "1",
         "EXPO_PUBLIC_REVENUECAT_IOS_KEY": "appl_iigEpoJYTsqgPDWGuEVqHLGkbBk"
+      },
+      "android": {
+        "buildType": "app-bundle"
       }
     },
     "testflight": {

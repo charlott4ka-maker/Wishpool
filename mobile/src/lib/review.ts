@@ -1,5 +1,6 @@
-// Asking for an App Store rating: the system prompt (Apple decides whether it
-// actually shows, at most 3 times a year), at moments where the app has just
+// Asking for a store rating: the system prompt (Apple, and Google's in-app
+// review on Android, decide whether it actually shows, at most 3 times a year
+// on iOS), at moments where the app has just
 // done something good, not where the person has just done work:
 //   wish    the 3rd wish added, and the 10th
 //   draw    the gift box opened and showed who you got in a Secret Santa
@@ -19,7 +20,12 @@ const ASK_AT = [3, 10];
 const MAX = 3;
 const GAP = 60 * 24 * 60 * 60 * 1000;
 const AFTER_PAYWALL = 5 * 60 * 1000;
-export const REVIEW_URL = "itms-apps://apps.apple.com/app/id6825104468?action=write-review";
+export const REVIEW_URL =
+  Platform.OS === "android"
+    ? "market://details?id=app.wishpool.android"
+    : "itms-apps://apps.apple.com/app/id6825104468?action=write-review";
+/** where the market:// link cannot open (no Play app): the web page */
+const REVIEW_URL_WEB = "https://play.google.com/store/apps/details?id=app.wishpool.android";
 
 type State = { added: number; askedAt: number; asks: number; used: string[] };
 
@@ -36,7 +42,7 @@ const allowed = (s: State, moment: string) =>
   !s.used.includes(moment) && s.asks < MAX && Date.now() - s.askedAt > (s.asks ? GAP : 0) && Date.now() - paywallAt > AFTER_PAYWALL;
 
 async function prompt(moment: string, count: boolean) {
-  if (Platform.OS !== "ios" || !flagOn("ratePrompt")) return;
+  if (Platform.OS === "web" || !flagOn("ratePrompt")) return;
   try {
     const s = await read();
     if (count) s.added++;
@@ -69,4 +75,7 @@ export const drawRevealed = () => prompt("draw", false);
 /** Call when a room of yours has somebody else in it: the invite worked. */
 export const roomJoined = () => prompt("room", false);
 
-export const openReviewPage = () => Linking.openURL(REVIEW_URL).catch(() => {});
+export const openReviewPage = () =>
+  Linking.openURL(REVIEW_URL).catch(() => {
+    if (Platform.OS === "android") Linking.openURL(REVIEW_URL_WEB).catch(() => {});
+  });

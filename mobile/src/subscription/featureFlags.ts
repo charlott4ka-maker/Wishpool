@@ -1,6 +1,8 @@
 // What Premium unlocks. Every gate in the UI goes through these helpers, so a
 // limit changes in one place.
 
+import { Platform } from "react-native";
+
 import type { StickerName } from "../components/stickerAssets";
 
 // Premium is hidden for now: no paywall, no Premium card, no locked packs or
@@ -12,8 +14,9 @@ export const PREMIUM_ENABLED = process.env.EXPO_PUBLIC_PREMIUM === "1";
  *  @bacons/apple-targets plugin back in app.json, so the build carries the widget extension. Off, the
  *  app must not even reach for that native module (WidgetSync), or a build without the extension fails
  *  at start: never turn this on in an over-the-air update, only in a native build. The look here is
- *  still the first set; her new designs are the next pass. */
-export const WIDGETS_ENABLED = true;
+ *  still the first set; her new designs are the next pass. The widgets are SwiftUI, so there are
+ *  none on Android or on the web: the flag is false there and every row about them disappears. */
+export const WIDGETS_ENABLED = Platform.OS === "ios";
 
 export type PremiumFeature = "stickerPacks" | "extraPhotos" | "appIcons";
 

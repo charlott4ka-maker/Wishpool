@@ -1,5 +1,7 @@
 // What Premium gives, in one place: the Premium page lists them with a line
 // each, the paywall as short rows.
+import { Platform } from "react-native";
+
 import { WIDGETS_ENABLED } from "../subscription/featureFlags";
 import { IN_TG } from "./telegram";
 import { Sparkles, Folder, ImagePlus, LayoutGrid, type LucideIcon, Palette, Smartphone, Sticker, Wallpaper } from "lucide-react-native";
@@ -13,4 +15,5 @@ export const PERKS: { icon: LucideIcon; tint: string; title: string; sub: string
   { icon: Palette, tint: "#AF52DE", title: "perkAccent", sub: "perkAccentSub" },
   { icon: Smartphone, tint: "#34C759", title: "perkIcon", sub: "perkIconSub" },
   { icon: LayoutGrid, tint: "#FF3B30", title: "perkWidgets", sub: "perkWidgetsSub" },
-].filter((p) => (WIDGETS_ENABLED || p.title !== "perkWidgets") && !(IN_TG && p.title === "perkIcon")); // no app icon in Telegram
+// no widgets outside iOS, and no app icon in Telegram or on Android (alternate icons are iOS only)
+].filter((p) => (WIDGETS_ENABLED || p.title !== "perkWidgets") && !((IN_TG || Platform.OS !== "ios") && p.title === "perkIcon"));

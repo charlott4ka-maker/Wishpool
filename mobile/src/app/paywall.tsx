@@ -10,7 +10,7 @@ import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
 import { Image } from "expo-image";
 import { Check, Info, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Animated, Pressable, useWindowDimensions, View } from "react-native";
+import { ActivityIndicator, Animated, Platform, Pressable, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { toast } from "../components/Toast";
@@ -21,7 +21,7 @@ import { useT } from "../i18n";
 import { DAY_FORMS, plural } from "../lib/dates";
 import { haptic } from "../lib/haptics";
 import { FOLDER_SKINS } from "../lib/folderSkins";
-import { PLAN_LIMITS, PREMIUM_ENABLED } from "../subscription/featureFlags";
+import { PLAN_LIMITS, PREMIUM_ENABLED, WIDGETS_ENABLED } from "../subscription/featureFlags";
 import type { PremiumPackage } from "../subscription/purchases";
 import { useSubscription } from "../subscription/SubscriptionContext";
 import { EdgeGlow } from "../components/EdgeGlow";
@@ -48,7 +48,8 @@ const FOLDERS = [
 
 type Row = { stk: string; t: string; s: string; star?: boolean };
 type Section = { title: string; rows: Row[] };
-const SECTIONS = (tg: boolean): Section[] => [
+// `noIcon`: no alternate app icons (Telegram, Android). `noWidgets`: no home-screen widgets (anything but iOS).
+const SECTIONS = (noIcon: boolean, noWidgets: boolean): Section[] => [
   { title: "pwSecAi", rows: [{ stk: "", star: true, t: "pwAiT", s: "pwAiS" }] },
   {
     title: "pwSecStyle",
@@ -57,14 +58,13 @@ const SECTIONS = (tg: boolean): Section[] => [
       { stk: "stk:camera", t: "pwPhotoT", s: "pwPhotoS" },
       { stk: "stk:disco", t: "pwStkT", s: "pwStkS" },
       { stk: "stk:glassheart", t: "pwColorT", s: "pwColorS" },
-      // no alternative app icons in Telegram
-      ...(tg ? [] : [{ stk: "stk:bulb", t: "pwIconT", s: "pwIconS" }]),
+      ...(noIcon ? [] : [{ stk: "stk:bulb", t: "pwIconT", s: "pwIconS" }]),
     ],
   },
   {
     title: "pwSecEase",
     rows: [
-      ...(tg ? [] : [{ stk: "stk:cake", t: "pwWidgT", s: "pwWidgS" }]),
+      ...(noWidgets ? [] : [{ stk: "stk:cake", t: "pwWidgT", s: "pwWidgS" }]),
       { stk: "stk:picture", t: "pwPhotosT", s: "pwPhotosS" },
     ],
   },
@@ -186,7 +186,7 @@ function Paywall() {
         </Txt>
 
         <View style={{ marginTop: 37, gap: 12 }}>
-          {SECTIONS(IN_TG).map((sec) => (
+          {SECTIONS(IN_TG || Platform.OS !== "ios", !WIDGETS_ENABLED).map((sec) => (
             <View key={sec.title} style={{ backgroundColor: BLOCK, borderRadius: 26, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 6 }}>
               <Txt className="font-m700 text-[22px] leading-[28px] text-white">{t(sec.title)}</Txt>
               <View style={{ height: 8 }} />

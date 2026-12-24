@@ -196,7 +196,7 @@ export default function SettingsScreen() {
 
         <SettingsGroup title={t("setAbout")}>
           <SettingsCell icon={CircleHelp} tint="#FF9500" label={t("faq")} onPress={() => router.push("/faq")} />
-          {Platform.OS === "ios" ? <SettingsCell icon={Star} tint="#FFCC00" label={t("rateApp")} onPress={openReviewPage} /> : null}
+          {Platform.OS !== "web" ? <SettingsCell icon={Star} tint="#FFCC00" label={t("rateApp")} onPress={openReviewPage} /> : null}
           {/* sample content for App Store screenshots (see showDemo) */}
           {showDemo ? (
             <SettingsCell

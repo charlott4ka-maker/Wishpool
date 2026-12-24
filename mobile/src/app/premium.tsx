@@ -5,7 +5,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { ChevronLeft, CreditCard, LayoutGrid } from "lucide-react-native";
-import { Linking, ScrollView, View } from "react-native";
+import { Linking, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { AccentPicker } from "../components/AccentPicker";
@@ -24,6 +24,12 @@ import { purchases } from "../subscription/purchases";
 import { useEffect, useState } from "react";
 
 // 12.11.2026
+// A subscription is managed where it was bought: Apple's own page, or the app's
+// page in Google Play's subscription settings.
+const MANAGE_URL =
+  Platform.OS === "android"
+    ? "https://play.google.com/store/account/subscriptions?package=app.wishpool.android"
+    : "https://apps.apple.com/account/subscriptions";
 const fmt = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`;
 import { C } from "../theme/tokens";
 import { useAccent } from "../theme/accent";
@@ -81,7 +87,7 @@ export default function PremiumScreen() {
           {IN_TG ? null : (
             <SettingsGroup>
               {WIDGETS_ENABLED ? <SettingsCell icon={LayoutGrid} tint="#FF3B30" label={t("wgHowRow")} onPress={() => router.push("/widgets")} /> : null}
-              <SettingsCell icon={CreditCard} tint="#8E8E93" label={t("premiumManage")} onPress={() => Linking.openURL("https://apps.apple.com/account/subscriptions")} />
+              <SettingsCell icon={CreditCard} tint="#8E8E93" label={t("premiumManage")} onPress={() => Linking.openURL(MANAGE_URL)} />
             </SettingsGroup>
           )}
           {/* small, at the very bottom: it's on, and the next payment (or, once cancelled, the last day) */}

@@ -8,7 +8,8 @@
 // RevenueCat setup (dashboard):
 //   Entitlement id: "premium"
 //   Offering: "default" with monthly + annual packages
-//   Products: App Store Connect auto-renewable subscriptions, e.g.
+//   Products: App Store Connect auto-renewable subscriptions and the Google
+//     Play subscriptions with the same ids, e.g.
 //     app.wishpool.premium.monthly, app.wishpool.premium.annual
 
 import AsyncStorage from "@react-native-async-storage/async-storage";
@@ -53,6 +54,11 @@ export interface PurchasesAdapter {
 }
 
 const IOS_KEY = process.env.EXPO_PUBLIC_REVENUECAT_IOS_KEY || "";
+const ANDROID_KEY = process.env.EXPO_PUBLIC_REVENUECAT_ANDROID_KEY || "";
+// RevenueCat has one public SDK key per store ("appl_..." for the App Store,
+// "goog_..." for Google Play); the web build (Telegram) sells through Stars and
+// never gets here.
+const STORE_KEY = Platform.OS === "ios" ? IOS_KEY : Platform.OS === "android" ? ANDROID_KEY : "";
 // The store build (channel "production") never uses the pretend store, even if an update was
 // published with EXPO_PUBLIC_REVENUECAT_MOCK left on in the shell (2026-11-24: that showed the
 // test prices 24,99 $ / 4,99 $ in the real 1.0.2 build).
@@ -141,7 +147,7 @@ function createRevenueCat(): PurchasesAdapter {
     mock: false,
     async init(appUserId) {
       if (!(await Purchases.isConfigured())) {
-        Purchases.configure({ apiKey: IOS_KEY, appUserID: appUserId || undefined });
+        Purchases.configure({ apiKey: STORE_KEY, appUserID: appUserId || undefined });
       } else if (appUserId) {
         await Purchases.logIn(appUserId);
       } else if (!(await Purchases.isAnonymous())) {
@@ -268,6 +274,6 @@ function createStars(): PurchasesAdapter {
 
 export const purchases: PurchasesAdapter = IN_TG
   ? createStars()
-  : Platform.OS === "ios" && IOS_KEY && !FORCE_MOCK && !IN_EXPO_GO
+  : STORE_KEY && !FORCE_MOCK && !IN_EXPO_GO
     ? createRevenueCat()
     : createMock(__DEV__ || FORCE_MOCK);
