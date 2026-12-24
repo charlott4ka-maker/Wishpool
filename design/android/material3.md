@@ -24,12 +24,12 @@ Status bar (Android), Action sheet (Android) и пять экранов,
    таблетка 64x32 цвета segment-on под выбранной иконкой, под ней
    подпись, обе синие на выбранной вкладке, ripple на касании.
    Вместо iOS-затухания над таббаром (`TabBarFade`) панель непрозрачная.
-2. **Шапка экрана.** НУЖЕН ЕЁ ВЫБОР. Стрелка сделана: `components/BackIcon.tsx`
-   рисует lucide `arrow-left` на Android и прежний chevron на iOS, заменена
-   на 11 экранах; в Фигме это `icon/arrow-left` и Tonal circle.
-   Осталось место заголовка: компонент Top app bar (Android) собран в
-   двух вариантах, Title=center (как у нас сейчас) и Title=left (как велит
-   M3). В коде пока центр.
+2. **Шапка экрана.** СДЕЛАНО. Стрелка: `components/BackIcon.tsx` рисует
+   lucide `arrow-left` на Android и прежний chevron на iOS, заменена на
+   11 экранах; в Фигме это `icon/arrow-left` и Tonal circle. Заголовок её
+   решением 2026-12-24 остаётся по центру, как на iPhone, а не слева, как
+   предлагает M3: в коде менять нечего, в Фигме остался один компонент
+   Top app bar (Android), вариант со сдвигом влево убран.
 3. **Меню действий.** СДЕЛАНО. Макет Action sheet (Android) и экран
    «Android / меню бажання»; код `components/ActionSheetM3.tsx` плюс общий
    `lib/actionSheet.ts`: ручка, заголовок, вторая строка, строки по 56,
