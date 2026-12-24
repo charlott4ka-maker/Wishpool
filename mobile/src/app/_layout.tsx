@@ -154,6 +154,7 @@ function Gate() {
             <Stack.Screen name="birthday" options={FIT_SHEET} />
             <Stack.Screen name="profile-edit" options={FIT_SHEET} />
             <Stack.Screen name="paywall" options={{ presentation: "fullScreenModal" }} />
+            <Stack.Screen name="paywall-info" options={{ presentation: "modal" }} />
           </Stack.Protected>
           <Stack.Protected guard={!inside}>
             <Stack.Screen name="sign-in" />

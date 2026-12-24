@@ -1,21 +1,26 @@
-// Wishpool Premium, laid out like VEED's paywall: a colour glow on black, the
-// brand in the middle, plan cards at the bottom (the best one outlined, with a
-// "save N%" badge), one big button, and Terms | Privacy | Restore underneath.
+// Wishpool Premium (her Figma "вариант C", 2026-12-24, Uklon-style): four
+// premium folders fanned out on the glow, the name, then cards of perks (a
+// section title, a sticker, a title and a grey line). The plans and the button
+// sit in a block pinned to the bottom with the list scrolling under it; once
+// the name scrolls away a bar with the small star and the name takes the top.
+// Round glass X and "i" on top; "i" opens paywall-info (what's in it, the
+// terms, questions, and Terms | Privacy | Restore).
 
 import { Redirect, useRouter, useLocalSearchParams } from "expo-router";
-import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
-import { Check, Folder, ImagePlus, LayoutGrid, Palette, Sparkles, X } from "lucide-react-native";
+import { Check, Info, X } from "lucide-react-native";
 import { useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, View } from "react-native";
+import { ActivityIndicator, Animated, Pressable, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { toast } from "../components/Toast";
-import { Pill, Txt } from "../components/ui";
+import { GlassCircle, Pill, Txt } from "../components/ui";
+import { Sticker } from "../components/Sticker";
 import { IN_TG } from "../lib/telegram";
 import { useT } from "../i18n";
 import { DAY_FORMS, plural } from "../lib/dates";
 import { haptic } from "../lib/haptics";
+import { FOLDER_SKINS } from "../lib/folderSkins";
 import { PLAN_LIMITS, PREMIUM_ENABLED } from "../subscription/featureFlags";
 import type { PremiumPackage } from "../subscription/purchases";
 import { useSubscription } from "../subscription/SubscriptionContext";
@@ -26,25 +31,44 @@ import { useAccent } from "../theme/accent";
 import { paywallShown } from "../lib/review";
 import { track } from "../lib/track";
 
-// Our terms (they point to Apple's standard EULA too).
-const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || "https://wishpool.clickbrickk.com/terms";
-const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || "https://wishpool.clickbrickk.com/privacy";
+const BLOCK = "#15181D";
+const LINE = "#343C49"; // the edge of the pinned blocks, lighter than them
+const LIGHT_BLUE = "#8FC4FF";
 
 const ORDER: Record<string, number> = { annual: 0, monthly: 1 };
 
-// What Premium gives, a line each, the strongest first: the tiles are the ones
-// from the Premium page. No blue tile here, it would sink into the
-// glow; folders take the purple one.
-const PERK_ROWS = [
-  // Wishpool AI first (her call, 2026-12-22)
-  { icon: Sparkles, tint: "#FF9500", key: "pwPerkAi" },
-  // folders and stickers share a row: with the widgets added, five rows was a
-  // list to read rather than four things to want (her call, 2026-12-17)
-  { icon: Folder, tint: "#AF52DE", key: "pwPerkLooks" },
-  { icon: LayoutGrid, tint: "#FF3B30", key: "pwPerkWidgets" },
-  { icon: ImagePlus, tint: "#FF4D8D", key: "pwPerkPhotos" },
-  { icon: Palette, tint: "#34C759", key: "pwPerkTheme" },
-] as const;
+// The four folders on top, as placed in her Figma (centre x/y in a 357x168
+// box, width, rotation; Figma turns the other way round).
+const FOLDERS = [
+  { src: require("../../assets/paywall/fawn.webp"), cx: 62.7, cy: 97.5, w: 118, rot: -14 },
+  { src: require("../../assets/paywall/wishful.webp"), cx: 296, cy: 97.5, w: 118, rot: 14 },
+  { src: require("../../assets/paywall/gummy.webp"), cx: 139.3, cy: 73.1, w: 139, rot: -5 },
+  { src: require("../../assets/paywall/sky.webp"), cx: 219.4, cy: 73.1, w: 139, rot: 5 },
+];
+
+type Row = { stk: string; t: string; s: string; star?: boolean };
+type Section = { title: string; rows: Row[] };
+const SECTIONS = (tg: boolean): Section[] => [
+  { title: "pwSecAi", rows: [{ stk: "", star: true, t: "pwAiT", s: "pwAiS" }] },
+  {
+    title: "pwSecStyle",
+    rows: [
+      { stk: "stk:bow", t: "pwFoldT", s: "pwFoldS" },
+      { stk: "stk:camera", t: "pwPhotoT", s: "pwPhotoS" },
+      { stk: "stk:disco", t: "pwStkT", s: "pwStkS" },
+      { stk: "stk:glassheart", t: "pwColorT", s: "pwColorS" },
+      // no alternative app icons in Telegram
+      ...(tg ? [] : [{ stk: "stk:bulb", t: "pwIconT", s: "pwIconS" }]),
+    ],
+  },
+  {
+    title: "pwSecEase",
+    rows: [
+      ...(tg ? [] : [{ stk: "stk:cake", t: "pwWidgT", s: "pwWidgS" }]),
+      { stk: "stk:picture", t: "pwPhotosT", s: "pwPhotosS" },
+    ],
+  },
+];
 
 export default function PaywallRoute() {
   useAccent(); // re-render in place when the app colour changes
@@ -78,7 +102,6 @@ function Paywall() {
 
   const annual = plans.find((p) => p.kind === "annual");
   const monthly = plans.find((p) => p.kind === "monthly");
-  const stars = sel?.currencyCode === "XTR"; // Telegram: Premium for Stars
   const save = annual && monthly && monthly.price > 0 ? Math.round((1 - annual.price / (monthly.price * 12)) * 100) : 0;
 
   const days = (n: number) => (lang === "en" ? `${n}-day` : `${n} ${plural(lang, n, DAY_FORMS[lang])}`);
@@ -113,69 +136,128 @@ function Paywall() {
     }
   };
 
-  const onRestore = async () => {
-    if (busy) return;
-    setBusy(true);
-    try {
-      if (await restore()) {
-        haptic("success");
-        toast.success(t("premiumRestored"));
-      } else {
-        toast.info(t("premiumNothing"));
-      }
-    } catch {
-      toast.error(t("premiumUnavailable"));
-    } finally {
-      setBusy(false);
-    }
-  };
+  const { height: screenH } = useWindowDimensions();
+  const scrollY = useRef(new Animated.Value(0)).current;
+  const [panelH, setPanelH] = useState(300);
+  // the bar shows once the name has gone under it
+  const titleBottom = insets.top + 37 + 168 + 13 + 38;
+  const barOpacity = scrollY.interpolate({ inputRange: [titleBottom - insets.top - 70, titleBottom - insets.top - 50], outputRange: [0, 1], extrapolate: "clamp" });
+  const n = { n: FOLDER_SKINS.length };
+  const photos = PLAN_LIMITS.premium.photosPerWish;
 
+  const ctaSub = !sel
+    ? ""
+    : sel.trialDays
+      ? t("ctaFreeSub", { days: lang === "en" ? `${sel.trialDays} days` : days(sel.trialDays), price: sel.priceString })
+      : t(sel.kind === "monthly" ? "ctaMonthSub" : "ctaYearSub", { price: sel.priceString });
 
   return (
     <View className="flex-1 bg-bg">
-      {/* the Profile card's glow, coming down from the top edge */}
-      <EdgeGlow side="top" />
-
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: insets.top + 8, paddingBottom: insets.bottom + 4, paddingHorizontal: 16 }} showsVerticalScrollIndicator={false}>
-        <Pressable onPress={() => router.back()} className="h-sm w-sm items-center justify-center rounded-full bg-white/15" accessibilityLabel={t("back")}>
-          <X size={20} color="#fff" />
-        </Pressable>
-
-        {/* our glass star on top, then the product's own name: Wishpool white and
-            Premium in the light blue she picked, #8FC4FF: the accent blue sank
-            into the deep blue glow behind the headline.
-            No line under it, the perks say what it gives. */}
-        <View className="items-center pt-8">
-          <Image source={require("../../assets/premium-star.png")} style={{ width: 96, height: 92, marginBottom: 16 }} contentFit="contain" />
-          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[34px] leading-[38px] text-white" style={{ letterSpacing: -1 }}>Wishpool</Txt>
-          <Txt numberOfLines={1} adjustsFontSizeToFit className="text-center font-m800 text-[34px] leading-[38px]" style={{ letterSpacing: -1, color: "#8FC4FF" }}>Premium</Txt>
+      <Animated.ScrollView
+        onScroll={Animated.event([{ nativeEvent: { contentOffset: { y: scrollY } } }], { useNativeDriver: true })}
+        scrollEventThrottle={16}
+        contentContainerStyle={{ paddingTop: insets.top + 37, paddingBottom: panelH + 20, paddingHorizontal: 16 }}
+        showsVerticalScrollIndicator={false}
+      >
+        {/* the Profile card's glow, coming down from the top edge and scrolling with the page */}
+        <View pointerEvents="none" style={{ position: "absolute", top: 0, left: 0, right: 0, height: screenH }}>
+          <EdgeGlow side="top" />
         </View>
 
-        {/* what Premium gives: centred in the space left, so the gap up to the
-            title and the gap down to the plans are the same */}
-        <View className="flex-1 justify-center py-8">
-          <View className="gap-4">
-            {PERK_ROWS.map(({ icon: Icon, tint, key }) => (
-              <View key={key} className="flex-row items-center gap-4">
-                <View className="items-center justify-center" style={{ width: 34, height: 34, borderRadius: 10, backgroundColor: tint }}>
-                  <Icon size={19} color="#fff" strokeWidth={2.2} />
+        <View style={{ width: 357, height: 168, alignSelf: "center" }}>
+          {FOLDERS.map((f, i) => {
+            const h = f.w * (327 / 420);
+            return (
+              <Image
+                key={i}
+                source={f.src}
+                contentFit="contain"
+                style={{ position: "absolute", width: f.w, height: h, left: f.cx - f.w / 2, top: f.cy - h / 2, transform: [{ rotate: `${f.rot}deg` }] }}
+              />
+            );
+          })}
+        </View>
+
+        {/* the product's own name: Wishpool white, Premium in the light blue she picked */}
+        <Txt numberOfLines={1} adjustsFontSizeToFit className="mt-[13px] text-center font-m800 text-[32px] leading-[38px] text-white" style={{ letterSpacing: -1 }}>
+          Wishpool <Txt className="font-m800 text-[32px] leading-[38px]" style={{ color: LIGHT_BLUE, letterSpacing: -1 }}>Premium</Txt>
+        </Txt>
+
+        <View style={{ marginTop: 37, gap: 12 }}>
+          {SECTIONS(IN_TG).map((sec) => (
+            <View key={sec.title} style={{ backgroundColor: BLOCK, borderRadius: 26, paddingTop: 20, paddingHorizontal: 20, paddingBottom: 6 }}>
+              <Txt className="font-m700 text-[22px] leading-[28px] text-white">{t(sec.title)}</Txt>
+              <View style={{ height: 8 }} />
+              {sec.rows.map((r, i) => (
+                <View key={r.t}>
+                  {i > 0 ? <View style={{ height: 1, marginLeft: 62, backgroundColor: "rgba(255,255,255,0.1)" }} /> : null}
+                  <View className="flex-row items-center" style={{ paddingVertical: 14, gap: 14 }}>
+                    <View style={{ width: 48, height: 48, alignItems: "center", justifyContent: "center" }}>
+                      {r.star ? (
+                        <Image source={require("../../assets/premium-star.png")} style={{ width: 44, height: 42 }} contentFit="contain" />
+                      ) : (
+                        <Sticker emoji={r.stk} size={38} />
+                      )}
+                    </View>
+                    <View className="flex-1" style={{ gap: 3 }}>
+                      <Txt className="font-m600 text-[16px] leading-[21px] text-white">{t(r.t, { n: photos })}</Txt>
+                      <Txt className="font-m500 text-[14px] leading-[19px] text-t2">{t(r.s, n)}</Txt>
+                    </View>
+                  </View>
                 </View>
-                <Txt className="flex-1 font-m600 text-[16px] leading-[21px]">{t(key, { n: PLAN_LIMITS.premium.photosPerWish })}</Txt>
-              </View>
-            ))}
-          </View>
+              ))}
+            </View>
+          ))}
         </View>
+      </Animated.ScrollView>
 
+      {/* scrolled: a bar with the small star and the name, edged on three sides */}
+      <Animated.View
+        pointerEvents="none"
+        style={{
+          position: "absolute", top: 0, left: 0, right: 0, height: insets.top + 60, opacity: barOpacity,
+          backgroundColor: BLOCK, borderBottomLeftRadius: 26, borderBottomRightRadius: 26,
+          borderLeftWidth: 2, borderRightWidth: 2, borderBottomWidth: 2, borderColor: LINE,
+          flexDirection: "row", alignItems: "center", justifyContent: "center", paddingTop: insets.top, gap: 6,
+        }}
+      >
+        <Image source={require("../../assets/premium-star.png")} style={{ width: 30, height: 29 }} contentFit="contain" />
+        <Txt className="font-m800 text-[19px] text-white">
+          Wishpool <Txt className="font-m800 text-[19px]" style={{ color: LIGHT_BLUE }}>Premium</Txt>
+        </Txt>
+      </Animated.View>
+
+      <View style={{ position: "absolute", top: insets.top + 8, left: 16 }}>
+        <GlassCircle size={44} onPress={() => router.back()} label={t("back")}>
+          <X size={20} color="#fff" strokeWidth={1.5} absoluteStrokeWidth />
+        </GlassCircle>
+      </View>
+      <View style={{ position: "absolute", top: insets.top + 8, right: 16 }}>
+        <GlassCircle size={44} onPress={() => router.push("/paywall-info")} label={t("pwInfoTitle")}>
+          <Info size={20} color="#fff" strokeWidth={1.5} absoluteStrokeWidth />
+        </GlassCircle>
+      </View>
+
+      {/* pinned: the plans and the button, edged on three sides, the list scrolls under it */}
+      <View
+        onLayout={(e) => setPanelH(e.nativeEvent.layout.height)}
+        style={{
+          position: "absolute", left: 0, right: 0, bottom: 0,
+          backgroundColor: BLOCK, borderTopLeftRadius: 32, borderTopRightRadius: 32,
+          borderTopWidth: 2, borderLeftWidth: 2, borderRightWidth: 2, borderColor: LINE,
+          paddingTop: 20, paddingHorizontal: 14, paddingBottom: insets.bottom + 16,
+        }}
+      >
         {isPremium ? (
-          <View className="mb-4 h-lg flex-row items-center justify-center gap-2 rounded-full bg-greenSoft">
+          <View className="h-lg flex-row items-center justify-center gap-2 rounded-full bg-greenSoft">
             <Check size={18} color={C.greenText} />
             <Txt className="font-m600 text-base text-greenText">{t("premiumActive")}</Txt>
           </View>
         ) : loading ? (
-          <ActivityIndicator color={C.t2} className="mb-8" />
+          <ActivityIndicator color={C.t2} style={{ marginVertical: 24 }} />
         ) : (
           <>
-            <View className="gap-3">
+            <View style={{ gap: 10 }}>
               {plans.map((p) => {
                 const on = p.id === sel?.id;
                 return (
@@ -185,19 +267,22 @@ function Paywall() {
                       if (!on) haptic("select");
                       setSelId(p.id);
                     }}
-                    className="flex-row items-center justify-between rounded-[24px] px-6 py-5"
-                    style={{ backgroundColor: on ? "rgba(10,130,249,0.12)" : "rgba(255,255,255,0.07)", borderWidth: 2, borderColor: on ? C.blue : "transparent" }}
+                    className="flex-row items-center"
+                    style={{ height: 76, borderRadius: 22, paddingLeft: 16, paddingRight: 18, gap: 14, backgroundColor: on ? "rgba(10,130,249,0.14)" : "#222831", borderWidth: 2, borderColor: on ? C.blue : "transparent" }}
                   >
+                    <View style={{ width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center", backgroundColor: on ? C.blue : "transparent", borderWidth: on ? 0 : 2, borderColor: "rgba(255,255,255,0.35)" }}>
+                      {on ? <View style={{ width: 10, height: 10, borderRadius: 5, backgroundColor: "#fff" }} /> : null}
+                    </View>
                     {/* App Review 3.1.2(c): the billed amount is the biggest price on the screen;
                         no price a month, and the free week only as a small line under the plan */}
-                    <View>
-                      <Txt className="font-m700 text-[17px]">{planName(p)}</Txt>
-                      {p.trialDays ? <Txt className="mt-0.5 text-[13px] text-t2">{t("trialShort", { days: lang === "en" ? `${p.trialDays} days` : days(p.trialDays) })}</Txt> : null}
+                    <View className="flex-1">
+                      <Txt className="font-m700 text-[17px] leading-[22px] text-white">{planName(p)}</Txt>
+                      {p.trialDays ? <Txt className="mt-0.5 font-m500 text-[13px] leading-[18px]" style={{ color: LIGHT_BLUE }}>{t("trialShort", { days: lang === "en" ? `${p.trialDays} days` : days(p.trialDays) })}</Txt> : null}
                     </View>
-                    <Txt className="font-m800 text-[22px]">{p.priceString}<Txt className="font-m600 text-[15px] text-t2">{p.kind === "annual" ? t("perYearUnit") : p.kind === "monthly" ? t("perMonthUnit") : ""}</Txt></Txt>
+                    <Txt className="font-m800 text-[22px] text-white">{p.priceString}<Txt className="font-m600 text-[15px] text-t2">{p.kind === "annual" ? t("perYearUnit") : p.kind === "monthly" ? t("perMonthUnit") : ""}</Txt></Txt>
                     {p.kind === "annual" && save > 0 ? (
-                      <View className="absolute -top-3 right-6 rounded-full bg-blue px-3 py-1">
-                        <Txt className="font-m700 text-[12px] text-white" style={{ letterSpacing: 0.6 }}>{t("saveBadge", { n: save })}</Txt>
+                      <View className="absolute rounded-full bg-blue" style={{ top: -13, right: 18, paddingHorizontal: 10, height: 24, justifyContent: "center" }}>
+                        <Txt className="font-m700 text-[11.5px] text-white" style={{ letterSpacing: 0.6 }}>{t("saveBadge", { n: save })}</Txt>
                       </View>
                     ) : null}
                   </Pressable>
@@ -205,45 +290,22 @@ function Paywall() {
               })}
             </View>
 
-            <View className="mt-6">
-              {/* no greyed-out button: it spins while the store is working */}
+            <View style={{ marginTop: 14 }}>
+              {/* no greyed-out button: it spins while the store is working; two lines like Uklon's */}
               <Pill full disabled={!sel} loading={busy} onPress={buy}>
-                {!sel ? t("premiumUnavailable") : t("ctaContinue")}
+                {!sel ? (
+                  t("premiumUnavailable")
+                ) : (
+                  <View className="items-center">
+                    <Txt className="font-m600 text-[17px] leading-[21px] text-white">{sel.trialDays ? t("ctaFree") : t("ctaContinue")}</Txt>
+                    <Txt className="font-m500 text-[13px] leading-[17px] text-white" style={{ opacity: 0.8 }}>{ctaSub}</Txt>
+                  </View>
+                )}
               </Pill>
-            </View>
-            {/* one line under the button for every plan, in a box of fixed height, so nothing jumps */}
-            <View style={{ minHeight: 40, marginTop: 12 }}>
-              {sel ? (
-                <Txt className="text-center text-[14px] leading-[20px] text-t2">
-                  {sel.trialDays
-                    ? t(sel.kind === "monthly" ? "trialThenMonth" : "trialThenYear", { price: sel.priceString })
-                    : t(sel.kind === "monthly" ? (stars ? "planNoteMonthStars" : "planNoteMonth") : stars ? "planNoteYearStars" : "planNoteYear", { price: sel.priceString })}
-                </Txt>
-              ) : null}
             </View>
           </>
         )}
-
-        <View className="mt-3 flex-row items-center justify-center gap-3">
-          <FooterLink label={t("legalTerms")} onPress={() => WebBrowser.openBrowserAsync(TERMS_URL)} />
-          {PRIVACY_URL ? (
-            <>
-              <Txt className="text-t3">|</Txt>
-              <FooterLink label={t("legalPrivacy")} onPress={() => WebBrowser.openBrowserAsync(PRIVACY_URL)} />
-            </>
-          ) : null}
-          <Txt className="text-t3">|</Txt>
-          <FooterLink label={t("restoreShort")} onPress={onRestore} />
-        </View>
-      </ScrollView>
+      </View>
     </View>
-  );
-}
-
-function FooterLink({ label, onPress }: { label: string; onPress: () => void }) {
-  return (
-    <Pressable onPress={onPress} className="h-sm justify-center">
-      <Txt className="text-sm text-t2">{label}</Txt>
-    </Pressable>
   );
 }
