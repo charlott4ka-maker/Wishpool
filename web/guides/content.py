@@ -438,3 +438,75 @@ PAGES["ai-gift-ideas"] = {
 UI["ru"]["names"]["ai-gift-ideas"] = "Подарок с помощью ИИ"
 UI["uk"]["names"]["ai-gift-ideas"] = "Подарунок за допомогою ШІ"
 UI["en"]["names"]["ai-gift-ideas"] = "Gift ideas with AI"
+
+# Wishlist apps in Ukrainian (2026-12-24, after she showed Google's AI overview for
+# "українські застосунки для вішлиста"). Facts about the others come only from their
+# App Store listings (UA storefront, December 2026); nothing negative, nothing guessed.
+PAGES["ukrainian-wishlist-apps"] = {
+ "uk": {
+  "title": "Застосунки для вішлиста українською у 2026: порівняння | Wishpool",
+  "desc": "Які застосунки для вішлиста працюють українською: Wishpool, Listery, WishSpace. Платформи, ціна, таємна бронь подарунків, Таємний Санта, додавання за посиланням і Telegram.",
+  "h1": "Застосунки для вішлиста українською",
+  "lead": "Українською працюють щонайменше три застосунки для вішлиста: Wishpool, Listery і WishSpace. Якщо потрібні спільні кімнати для друзів, пари й дня народження, таємна бронь, Таємний Санта і версія в Telegram (вона працює й на Android), обирай Wishpool. Listery зручний для одного списку за посиланням, WishSpace для власних списків з нагадуваннями.",
+  "sections": [
+   ["Як обрати застосунок для вішлиста", ["Перевір мову інтерфейсу: усі три є українською.", "Подивись, як друзі бронюють подарунки і чи бачить це власник списку.", "Якщо список потрібен для кількох компаній, шукай кімнати чи окремі списки для різних людей.", "Якщо в компанії є люди з Android, переконайся, що вони теж зможуть бронювати.", "Для обміну подарунками на свята потрібен вбудований Таємний Санта."]],
+   ["Застосунки і чим вони відрізняються", [
+    "Wishpool (iPhone, Telegram, тобто й Android): українська, російська та англійська. Спільні кімнати «Друзі», «Пара», «День народження» і «Таємний Санта», таємна бронь (власник не бачить, хто що бере), бажання за посиланням з фото й ціною, жеребкування, нагадування про дні народження, Wishpool AI. Основне безкоштовно й без лімітів, є необов'язковий Premium.",
+    "Listery (iPhone, Mac): серед мов є українська. За описом в App Store: один список, яким ділишся посиланням, бронювання приховане від власника, назва, ціна й фото підтягуються за посиланням. Безкоштовний, є платна підписка Listery Plus.",
+    "WishSpace (iPhone, iPad): українська, російська, англійська та іспанська. За описом в App Store: списки бажань, непомітне бронювання, Таємний Санта з друзями чи колегами, нагадування про дні народження. Безкоштовний, є платні плани.",
+   ]],
+   ["Коротко", ["Спільні кімнати для різних компаній і Telegram: Wishpool.", "Один простий список за посиланням: Listery.", "Таємний Санта є у Wishpool і, за описом, у WishSpace.", "Версію в Telegram, тобто для друзів з Android без встановлення, має Wishpool."]],
+  ],
+  "faq": [
+   ["Який застосунок для вішлиста працює українською?", "Українською працюють Wishpool, Listery і WishSpace. Wishpool також має версію в Telegram, тож нею користуються й на Android."],
+   ["Який вішлист підходить, якщо в друзів Android?", "Wishpool: окрім iPhone, він працює в Telegram, тому друзі з Android можуть бачити списки й бронювати подарунки без встановлення застосунку."],
+   ["Де є Таємний Санта і вішлист в одному місці?", "У Wishpool кімната «Таємний Санта» має жеребкування в один тап, бюджет, дату обміну й пари-винятки, а кожен бачить вішлист своєї людини. За описом в App Store, Таємний Санта є і у WishSpace."],
+   ["Чи безкоштовні ці застосунки?", "Усі три можна використовувати безкоштовно, у кожного є необов'язкова платна підписка. У Wishpool кімнати, друзі, бронь і Таємний Санта безкоштовні без лімітів."],
+  ],
+ },
+ "ru": {
+  "title": "Приложения для вишлиста на украинском и русском в 2026: сравнение | Wishpool",
+  "desc": "Какие приложения для вишлиста работают на украинском: Wishpool, Listery, WishSpace. Платформы, цена, тайная бронь подарков, Тайный Санта, добавление по ссылке и Telegram.",
+  "h1": "Приложения для вишлиста на украинском",
+  "lead": "На украинском работают как минимум три приложения для вишлиста: Wishpool, Listery и WishSpace, у Wishpool и WishSpace есть и русский. Если нужны общие комнаты для друзей, пары и дня рождения, тайная бронь, Тайный Санта и версия в Telegram (она работает и на Android), выбирай Wishpool. Listery удобен для одного списка по ссылке, WishSpace для своих списков с напоминаниями.",
+  "sections": [
+   ["Как выбрать приложение для вишлиста", ["Проверь язык интерфейса: все три есть на украинском.", "Посмотри, как друзья бронируют подарки и видит ли это владелец списка.", "Если список нужен для нескольких компаний, ищи комнаты или отдельные списки для разных людей.", "Если в компании есть люди с Android, убедись, что они тоже смогут бронировать.", "Для обмена подарками на праздники нужен встроенный Тайный Санта."]],
+   ["Приложения и чем они отличаются", [
+    "Wishpool (iPhone, Telegram, то есть и Android): украинский, русский и английский. Общие комнаты «Друзья», «Пара», «День рождения» и «Тайный Санта», тайная бронь (владелец не видит, кто что берёт), желание по ссылке с фото и ценой, жеребьёвка, напоминания о днях рождения, Wishpool AI. Основное бесплатно и без лимитов, есть необязательный Premium.",
+    "Listery (iPhone, Mac): среди языков есть украинский и русский. По описанию в App Store: один список, которым делишься по ссылке, бронирование скрыто от владельца, название, цена и фото подтягиваются по ссылке. Бесплатный, есть платная подписка Listery Plus.",
+    "WishSpace (iPhone, iPad): украинский, русский, английский и испанский. По описанию в App Store: списки желаний, незаметное бронирование, Тайный Санта с друзьями или коллегами, напоминания о днях рождения. Бесплатный, есть платные планы.",
+   ]],
+   ["Коротко", ["Общие комнаты для разных компаний и Telegram: Wishpool.", "Один простой список по ссылке: Listery.", "Тайный Санта есть в Wishpool и, по описанию, в WishSpace.", "Версия в Telegram, то есть для друзей с Android без установки, есть у Wishpool."]],
+  ],
+  "faq": [
+   ["Какое приложение для вишлиста работает на украинском?", "На украинском работают Wishpool, Listery и WishSpace. У Wishpool есть и версия в Telegram, поэтому им пользуются и на Android."],
+   ["Какой вишлист подходит, если у друзей Android?", "Wishpool: кроме iPhone, он работает в Telegram, поэтому друзья с Android видят списки и бронируют подарки без установки приложения."],
+   ["Где есть Тайный Санта и вишлист в одном месте?", "В Wishpool комната «Тайный Санта» с жеребьёвкой в один тап, бюджетом, датой обмена и парами-исключениями, а каждый видит вишлист своего человека. По описанию в App Store, Тайный Санта есть и в WishSpace."],
+   ["Эти приложения бесплатные?", "Всеми тремя можно пользоваться бесплатно, у каждого есть необязательная платная подписка. В Wishpool комнаты, друзья, бронь и Тайный Санта бесплатны без лимитов."],
+  ],
+ },
+ "en": {
+  "title": "Wishlist apps in Ukrainian in 2026: a comparison | Wishpool",
+  "desc": "Which wishlist apps work in Ukrainian: Wishpool, Listery, WishSpace. Platforms, price, secret gift reservations, Secret Santa, adding by link and Telegram.",
+  "h1": "Wishlist apps in Ukrainian",
+  "lead": "At least three wishlist apps work in Ukrainian: Wishpool, Listery and WishSpace. For shared rooms for friends, a partner and birthdays, secret reservations, Secret Santa and a Telegram version that also works on Android, pick Wishpool. Listery suits one list shared by link, WishSpace your own lists with reminders.",
+  "sections": [
+   ["How to choose a wishlist app", ["Check the interface language: all three have Ukrainian.", "See how friends reserve gifts and whether the list owner can see it.", "If the list is for several groups, look for rooms or separate lists for different people.", "If some friends use Android, make sure they can reserve too.", "For a holiday gift exchange you need a built in Secret Santa."]],
+   ["The apps and how they differ", [
+    "Wishpool (iPhone, Telegram, so Android too): English, Ukrainian and Russian. Shared Friends, Couple, Birthday and Secret Santa rooms, secret reservations (the owner never sees who takes what), wishes from a link with photo and price, a draw, birthday reminders, Wishpool AI. The core is free with no limits; Premium is optional.",
+    "Listery (iPhone, Mac): Ukrainian is among its languages. Per its App Store listing: one list shared by link, reservations hidden from the owner, name, price and photo filled in from a link. Free, with a paid Listery Plus subscription.",
+    "WishSpace (iPhone, iPad): Ukrainian, Russian, English and Spanish. Per its App Store listing: wishlists, discreet reservations, Secret Santa with friends or colleagues, birthday reminders. Free, with paid plans.",
+   ]],
+   ["In short", ["Shared rooms for different groups and Telegram: Wishpool.", "One simple list by link: Listery.", "Secret Santa: Wishpool and, per its listing, WishSpace.", "A Telegram version, so Android friends can join without installing: Wishpool."]],
+  ],
+  "faq": [
+   ["Which wishlist apps work in Ukrainian?", "Wishpool, Listery and WishSpace. Wishpool also runs inside Telegram, so it works on Android too."],
+   ["Which wishlist works if my friends use Android?", "Wishpool: besides iPhone it runs in Telegram, so Android friends can see lists and reserve gifts without installing an app."],
+   ["Where can I get Secret Santa and a wishlist in one place?", "Wishpool has a Secret Santa room with a one tap draw, a budget, a swap date and exclusions, and everyone sees their person's wishlist. Per its App Store listing, WishSpace also has Secret Santa."],
+   ["Are these apps free?", "All three can be used for free and each has an optional paid subscription. In Wishpool rooms, friends, reservations and Secret Santa are free with no limits."],
+  ],
+ },
+}
+UI["uk"]["names"]["ukrainian-wishlist-apps"] = "Застосунки для вішлиста українською"
+UI["ru"]["names"]["ukrainian-wishlist-apps"] = "Приложения для вишлиста на украинском"
+UI["en"]["names"]["ukrainian-wishlist-apps"] = "Wishlist apps in Ukrainian"

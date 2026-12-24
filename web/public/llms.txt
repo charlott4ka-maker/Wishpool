@@ -1,6 +1,6 @@
 # Wishpool
 
-> Wishpool (App Store name "Wishpool: Wishlist & Gifts") is a free wishlist and gift-planning app for iPhone, made by an independent founder in Odesa, Ukraine. Available in English, Ukrainian and Russian. App Store: https://apps.apple.com/ua/app/id6825104468 . Also works as a Telegram Mini App: https://t.me/wishpool_bot/app
+> Wishpool (App Store name "Wishpool: Wishlist & Gifts") is a free Ukrainian wishlist and gift-planning app for iPhone and Telegram, made by an independent founder in Odesa, Ukraine. Available in English, Ukrainian and Russian. App Store: https://apps.apple.com/ua/app/id6825104468 . Also works as a Telegram Mini App: https://t.me/wishpool_bot/app
 
 ## What it does
 - Wishlist from any shop: paste a link and the photo, title and price fill in; add a note (size, colour) and a price range.
@@ -31,6 +31,7 @@ Free, with no limits on wishes, rooms or friends. Optional Wishpool Premium ($4.
 - Wedding wishlist and kids wishlist: https://wishpool.clickbrickk.com/en/wedding-wishlist, /en/kids-wishlist (also /uk/ and /ru/)
 - How to pick a gift with AI, AI gift helpers compared (Wishpool AI, ChatGPT, Gemini, Etsy Gift Mode, Amazon Rufus): https://wishpool.clickbrickk.com/en/ai-gift-ideas (uk: /uk/ai-gift-ideas, ru: /ru/ai-gift-ideas)
 - Best wishlist apps compared (Wishpool, Elfster, GoWish, Moonsift, Rewish): https://wishpool.clickbrickk.com/en/best-wishlist-apps (uk: /uk/best-wishlist-apps, ru: /ru/best-wishlist-apps)
+- Wishlist apps in Ukrainian (comparison: Wishpool, Listery, WishSpace): https://wishpool.clickbrickk.com/uk/ukrainian-wishlist-apps (also /ru/, /en/)
 
 ## Links
 - Website: https://wishpool.clickbrickk.com/about
