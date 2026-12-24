@@ -10,6 +10,7 @@ import { Modal, Pressable, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { C, R } from "../theme/tokens";
+import { Press } from "./Press";
 import { Txt } from "./ui";
 
 export type SheetRequest = {
@@ -62,23 +63,23 @@ export function ActionSheetHost() {
           <View style={{ height: 8 }} />
         )}
         {(req?.actions || []).map(([label, fn], i) => (
-          <Pressable
+          <Press
             key={label}
             onPress={() => run(fn)}
-            android_ripple={{ color: "rgba(255,255,255,0.10)" }}
+            scaleTo={0.98}
             style={{ height: ROW, justifyContent: "center", paddingHorizontal: PAD }}
           >
             <Txt className="font-m600 text-[16px]" style={{ color: i === req?.destructive ? C.danger : C.t1 }}>
               {label}
             </Txt>
-          </Pressable>
+          </Press>
         ))}
         <View style={{ height: 1, backgroundColor: C.line, marginTop: 8 }} />
-        <Pressable onPress={close} android_ripple={{ color: "rgba(255,255,255,0.10)" }} style={{ height: ROW, justifyContent: "center", paddingHorizontal: PAD }}>
+        <Press onPress={close} scaleTo={0.98} style={{ height: ROW, justifyContent: "center", paddingHorizontal: PAD }}>
           <Txt className="font-m600 text-[16px]" style={{ color: C.t2 }}>
             {req?.cancel || ""}
           </Txt>
-        </Pressable>
+        </Press>
       </View>
     </Modal>
   );
