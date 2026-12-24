@@ -202,7 +202,6 @@ h2{font-size:clamp(30px,4.4vw,52px);font-weight:700;letter-spacing:-.04em;line-h
 .mini .ph svg{position:absolute;inset:0;overflow:visible}
 .mini .fr{position:absolute;inset:0;z-index:3;-webkit-backdrop-filter:blur(10px) saturate(150%);backdrop-filter:blur(10px) saturate(150%)}
 .mini .st{position:absolute;left:14%;top:44%;width:56px;z-index:4;transform:rotate(-8deg)}
-.santa{text-align:center;margin-top:24px;font-weight:600}.santa a{color:var(--blueT)}
 .mini .st2{position:absolute;left:40%;top:52%;width:44px;z-index:4;transform:rotate(10deg)}
 .mini .sk{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 .mini .sk.b{z-index:1}
@@ -431,7 +430,6 @@ footer{position:relative;z-index:1;border-top:1px solid var(--line);margin-top:3
       <div class="card room rv d1" data-tint="#FF4D8D" data-skin="gummy" data-stk="ring" data-stk2="kiss" data-photos="flower lipstick plane" data-people="2"><div class="mini"></div><h3 data-t="r2T">Пара</h3><p data-t="r2P">Тільки для двох: на річницю, 14 лютого чи просто так. Бачите вішлисти одне одного й обираєте потай.</p></div>
       <div class="card room rv d1" data-tint="#AF52DE" data-skin="cyano" data-stk="cake" data-stk2="bow" data-photos="gift matcha candle" data-people="3"><div class="mini"></div><h3 data-t="r3T">День народження</h3><p data-t="r3P">Для одного іменинника: для себе або сюрпризом для друга. Хто що дарує, іменинник не бачить.</p></div>
     </div>
-    <p class="santa rv"><a href="/uk/secret-santa" data-santa data-ev="rooms_santa"><span data-t="santaL">А ще кімната «Таємний Санта»: жеребкування в один тап. Як провести ›</span></a></p>
   </section>
 
   <section id="feats">
@@ -598,7 +596,6 @@ const T = {
     fAbout: "Вішлисти й подарунки для друзів, пари та днів народження.",
     fPriv: "Приватність", fTerms: "Правила", fSupport: "Підтримка",
     channel: "Telegram-канал авторки", short: "Укр",
-    santaL: "А ще кімната «Таємний Санта»: жеребкування в один тап. Як провести ›",
     q6: "Як зробити спільний вішлист з друзями?",
     a6: "Створи кімнату «Друзі», додай бажання й надішли друзям одне посилання. Кожен додає свій список, а подарунки одне одному ви бронюєте потай.",
     q7: "Як провести Таємного Санту онлайн?",
@@ -659,7 +656,6 @@ const T = {
     fAbout: "Вишлисты и подарки для друзей, пары и дней рождения.",
     fPriv: "Приватность", fTerms: "Правила", fSupport: "Поддержка",
     channel: "Telegram-канал автора", short: "Рус",
-    santaL: "А ещё комната «Тайный Санта»: жеребьёвка в один тап. Как провести ›",
     q6: "Как сделать общий вишлист с друзьями?",
     a6: "Создай комнату «Друзья», добавь желания и отправь друзьям одну ссылку. Каждый добавляет свой список, а подарки друг другу вы бронируете втайне.",
     q7: "Как провести Тайного Санту онлайн?",
@@ -720,7 +716,6 @@ const T = {
     fAbout: "Wishlists and gifts for friends, couples and birthdays.",
     fPriv: "Privacy", fTerms: "Terms", fSupport: "Support",
     channel: "The author's Telegram channel", short: "Eng",
-    santaL: "There's also a Secret Santa room with a one-tap draw. How it works ›",
     q6: "How do I make a shared wishlist with friends?",
     a6: "Create a Friends room, add your wishes and send your friends one link. Everyone adds their own list, and you reserve gifts for each other in secret.",
     q7: "How do I run Secret Santa online?",
@@ -763,7 +758,6 @@ function apply() {
     (span || el).textContent = v;
   });
   document.getElementById("langCur").textContent = L.short;
-  document.querySelectorAll("[data-santa]").forEach(x => { x.href = `/${lang}/secret-santa`; });
   document.querySelectorAll("[data-glang]").forEach(c => { c.hidden = c.dataset.glang !== lang; });
   { const b = document.getElementById("snowBtn"); b.title = T[lang].snowT; b.setAttribute("aria-label", T[lang].snowT); }
   document.querySelectorAll("[data-gifts]").forEach(a => { a.href = `/${lang}/gifts`; });
