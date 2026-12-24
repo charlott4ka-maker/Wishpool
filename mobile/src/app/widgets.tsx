@@ -6,8 +6,7 @@
 
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { ChevronLeft, Plus } from "lucide-react-native";
+import { Plus } from "lucide-react-native";
 import { useEffect, useState } from "react";
 import { ScrollView, View } from "react-native";
 import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
@@ -19,6 +18,7 @@ import { GlassCircle, Txt } from "../components/ui";
 import { useT } from "../i18n";
 import { C } from "../theme/tokens";
 import { useAccent } from "../theme/accent";
+import { BackIcon } from "../components/BackIcon";
 
 const W = 150; // the widget in the mockup: a small one, a touch bigger than life
 const PINK = "#FF4D8D"; // the demo birthday room's colour
@@ -151,7 +151,7 @@ export default function WidgetsScreen() {
     <View className="flex-1 bg-card">
       <View className="flex-row items-center px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 h-sm items-center justify-center">
           <Txt className="font-m700 text-[17px]">{t("perkWidgets")}</Txt>

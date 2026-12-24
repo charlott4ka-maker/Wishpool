@@ -4,8 +4,7 @@
 
 import { shareIconParam } from "../subscription/appIcon";
 import { useFocusEffect, useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { Check, ChevronLeft, Ellipsis, UserPlus, X } from "lucide-react-native";
+import { Check, Ellipsis, UserPlus, X } from "lucide-react-native";
 import React, { useCallback, useState } from "react";
 import { ActivityIndicator, Alert, Pressable, RefreshControl, ScrollView, Share, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -25,6 +24,7 @@ import { C } from "../theme/tokens";
 import type { Member } from "../types";
 import { BOT_APP, IN_TG, tgShare } from "../lib/telegram";
 import { useAccent } from "../theme/accent";
+import { BackIcon } from "../components/BackIcon";
 
 // grouped like Settings: hairline separators that start after the picture
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
@@ -142,7 +142,7 @@ export default function FriendsScreen() {
     <View className="flex-1 bg-card">
       <View className="flex-row items-center px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 h-sm items-center justify-center">
           <Txt className="font-m800 text-[26px]" style={{ letterSpacing: -0.5 }}>{t("friendsTitle")}</Txt>

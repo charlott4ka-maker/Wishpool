@@ -3,9 +3,7 @@
 // info plates; a button pinned at the bottom.
 import { Image } from "expo-image";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
 import * as WebBrowser from "expo-web-browser";
-import { ChevronLeft } from "lucide-react-native";
 import { useEffect } from "react";
 import { Linking, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -18,6 +16,7 @@ import { useMe } from "../../lib/me";
 import { markRead, pick, useNews } from "../../lib/news";
 import { useAccent } from "../../theme/accent";
 import { C } from "../../theme/tokens";
+import { BackIcon } from "../../components/BackIcon";
 
 const LOCALE = { uk: "uk-UA", ru: "ru-RU", en: "en-US" } as const;
 
@@ -66,7 +65,7 @@ export default function NewsItemScreen() {
       {/* the bar: back, and the title in it when there's a picture */}
       <View className="flex-row items-center px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         {n.image ? (
           <View pointerEvents="none" className="absolute bottom-2 left-16 right-16 h-sm items-center justify-center">

@@ -1,8 +1,6 @@
 // Profile › bell: the notifications list, like a bank app's: a coloured round
 // icon, the title and a line; unread ones bright, read ones grey.
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { ChevronLeft } from "lucide-react-native";
 import { Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -12,6 +10,7 @@ import { haptic } from "../../lib/haptics";
 import { markAllRead, NEWS_ICON, pick, useNews } from "../../lib/news";
 import { useAccent } from "../../theme/accent";
 import { C } from "../../theme/tokens";
+import { BackIcon } from "../../components/BackIcon";
 
 export default function NewsList() {
   useAccent(); // re-render in place when the app colour changes
@@ -23,7 +22,7 @@ export default function NewsList() {
     <View className="flex-1 bg-card">
       <View className="px-4" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         <Txt className="mt-4 font-m800 text-[30px]" style={{ letterSpacing: -0.6 }}>{t("newsTitle")}</Txt>
       </View>

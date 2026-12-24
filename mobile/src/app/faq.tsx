@@ -2,8 +2,7 @@
 // place, laid out like Settings, with a way to write to support at the end.
 
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { ChevronDown, ChevronLeft } from "lucide-react-native";
+import { ChevronDown } from "lucide-react-native";
 import { useState } from "react";
 import { LayoutAnimation, Pressable, ScrollView, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -15,6 +14,7 @@ import { haptic } from "../lib/haptics";
 import { SUPPORT_EMAIL, writeSupport } from "../lib/support";
 import { C } from "../theme/tokens";
 import { useAccent } from "../theme/accent";
+import { BackIcon } from "../components/BackIcon";
 
 type L = Record<Lang, string>;
 
@@ -126,7 +126,7 @@ export default function FaqScreen() {
     <View className="flex-1 bg-card">
       <View className="flex-row items-center px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 h-sm items-center justify-center">
           <Txt className="font-m800 text-[26px]" style={{ letterSpacing: -0.5 }}>{t("faq")}</Txt>

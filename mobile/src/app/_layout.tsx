@@ -9,6 +9,8 @@ import Constants, { ExecutionEnvironment } from "expo-constants";
 import { ShareIntentProvider } from "expo-share-intent";
 import { useEffect, useState } from "react";
 import { Platform, View } from "react-native";
+
+import { ActionSheetHost } from "../components/ActionSheetM3";
 import { vars } from "nativewind";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 
@@ -168,6 +170,8 @@ function Gate() {
           <Stack.Screen name="friend/[code]" options={{ presentation: "fullScreenModal" }} />
           <Stack.Screen name="onboarding" options={{ presentation: "fullScreenModal" }} />
         </Stack>
+        {/* the Material bottom sheet that takes the place of the iOS action sheet */}
+        {Platform.OS === "android" ? <ActionSheetHost /> : null}
         </View>
       </WishpoolProvider>
     </SubscriptionProvider>

@@ -74,7 +74,10 @@ export function Pill({
     >
       {/* glass: the system Liquid Glass (its own light rim) on iOS 26, else a
           white 10% frost over a blur with a soft top sheen */}
-      {kind === "glass" && LiquidGlass ? (
+      {kind === "glass" && M3 ? (
+        // Android is Material 3: a filled tonal surface, no blur and no rim
+        <View style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 999, backgroundColor: SEG_ON, zIndex: -1 }} />
+      ) : kind === "glass" && LiquidGlass ? (
         <LiquidGlass glassEffectStyle="clear" colorScheme="dark" isInteractive style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 999, zIndex: -1 }} />
       ) : kind === "glass" ? (
         <>
@@ -114,6 +117,8 @@ export function Chip({ children, active, onPress, color }: { children: React.Rea
 // little before it settles.
 /** The neutral selected segment: a cool slate that fits the blue-grey surfaces. */
 export const SEG_ON = "#353C49";
+/** Android builds the Material layer instead of the iOS glass (her call 2026-12-24). */
+const M3 = Platform.OS === "android";
 
 export function Segmented<K extends string>({ options, value, onChange, neutral, className = "", fill = C.card, icons }: { options: [K, string][]; value: K; onChange: (k: K) => void; neutral?: boolean; className?: string; /** track colour (set it when the screen itself is the block fill) */ fill?: string; /** an icon before a label, by key */ icons?: Partial<Record<K, (color: string) => React.ReactNode>> }) {
   const [w, setW] = useState(0);
@@ -179,7 +184,10 @@ export function GlassCircle({ size = H.sm, onPress, label, children, system = tr
   const [laidOut, setLaidOut] = useState(false);
   return (
     <Press onPress={onPress} scaleTo={0.9} accessibilityLabel={label} onLayout={() => setLaidOut(true)} style={{ width: size, height: size, borderRadius: size / 2, overflow: "hidden", alignItems: "center", justifyContent: "center" }}>
-      {LiquidGlass && system ? (
+      {M3 ? (
+        // Android is Material 3: a filled tonal icon button
+        <View style={[round, { backgroundColor: SEG_ON, zIndex: -1 }]} />
+      ) : LiquidGlass && system ? (
         laidOut ? <LiquidGlass glassEffectStyle="regular" colorScheme="dark" isInteractive style={[round, { zIndex: -1 }]} /> : null
       ) : (
         <>

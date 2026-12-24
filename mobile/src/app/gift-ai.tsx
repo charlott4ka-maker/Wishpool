@@ -8,8 +8,7 @@
 import * as WebBrowser from "expo-web-browser";
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { ArrowUp, Check, ChevronLeft, Crown, Gift, Info, Plus, Search, Sparkles } from "lucide-react-native";
+import { ArrowUp, Check, Crown, Gift, Info, Plus, Search, Sparkles } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
@@ -29,6 +28,7 @@ import { useSubscription } from "../subscription/SubscriptionContext";
 import { useAccent } from "../theme/accent";
 import { C } from "../theme/tokens";
 import type { Member } from "../types";
+import { BackIcon } from "../components/BackIcon";
 
 type Mode = "friend" | "me";
 /** what the next request is about: kept between messages, so "до 1000 грн" after "Для Олега" still means Олег */
@@ -208,7 +208,7 @@ export default function GiftAi() {
       {/* like a chat: back, the assistant's name with a status line, info */}
       <View className="flex-row items-center gap-3 px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         <View className="flex-1">
           <Txt numberOfLines={1} className="font-m800 text-[18px]">{t("aiName")}</Txt>

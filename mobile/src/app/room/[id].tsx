@@ -8,9 +8,9 @@ import { shareIconParam } from "../../subscription/appIcon";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { LinearGradient } from "expo-linear-gradient";
 import { SymbolView } from "expo-symbols";
-import { CalendarDays, Check, ChevronLeft, Ellipsis, Gift, Lock, Pencil, Plus, Share2, X } from "lucide-react-native";
+import { CalendarDays, Check, Ellipsis, Gift, Lock, Pencil, Plus, Share2, X } from "lucide-react-native";
 import { useCallback, useEffect, useState } from "react";
-import { ActionSheetIOS, Alert, Platform, Pressable, RefreshControl, ScrollView, Share, View } from "react-native";
+import { Alert, Platform, Pressable, RefreshControl, ScrollView, Share, View } from "react-native";
 import Animated, { FadeIn, FadeInDown } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -44,6 +44,7 @@ import { useAccent } from "../../theme/accent";
 import { useFlag } from "../../lib/flags";
 import { maybeAskNotify } from "../../lib/notifyAsk";
 import { track } from "../../lib/track";
+import { BackIcon } from "../../components/BackIcon";
 
 type Detail = { lists: { member: Member; wishes: RoomWish[] }[]; mine: Wish[]; members?: (Member & { you?: boolean })[]; owner?: boolean };
 
@@ -249,15 +250,7 @@ export default function RoomScreen() {
           [t("deleteRoom"), leaveOrDelete],
         ]
       : [...addFriends, [t("leaveRoom"), leaveOrDelete]];
-    const options = [...actions.map((a) => a[0]), t("setCancel")];
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        { title: room.name, options, destructiveButtonIndex: actions.length - 1, cancelButtonIndex: actions.length, userInterfaceStyle: "dark" },
-        (i) => i < actions.length && actions[i][1](),
-      );
-    } else {
-      Alert.alert(room.name, "", [...actions.map(([text, onPress]) => ({ text, onPress })), { text: t("setCancel"), style: "cancel" as const }]);
-    }
+    actionSheet(room.name, t("setCancel"), actions, actions.length - 1);
   };
 
   const leaveOrDelete = () =>
@@ -283,7 +276,7 @@ export default function RoomScreen() {
         <RoomHeroBg tint={room.tint} look={room.skin === "photo" ? room.cover || null : folderSkin(room.skin)?.tex || null} tile={room.skin !== "photo"} />
         <View className="flex-row items-center justify-between" style={{ height: H.sm }}>
           <GlassCircle onPress={goBack} label={t("back")}>
-            <SymbolView name="chevron.left" size={19} weight="semibold" tintColor="#fff" fallback={<ChevronLeft size={20} color="#fff" />} />
+            <BackIcon size={20} color="#fff" />
           </GlassCircle>
           {/* ⋯ menu: edit / delete for the owner, leave for everyone else */}
           <GlassCircle onPress={openMenu} label={t("more")}>

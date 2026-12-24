@@ -3,13 +3,12 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import Constants from "expo-constants";
 import { LinearGradient } from "expo-linear-gradient";
-import { SymbolView } from "expo-symbols";
 import { useRouter } from "expo-router";
 import * as Notifications from "expo-notifications";
 import * as WebBrowser from "expo-web-browser";
-import { Bell, Cake, Crown, Snowflake, ChevronLeft, CircleHelp, FileText, Gift, Globe, LifeBuoy, LogIn, LogOut, Send, Shield, Sparkles, Star, Trash2, UserPlus, Users, Vibrate, Wand2 } from "lucide-react-native";
+import { Bell, Cake, Crown, Snowflake, CircleHelp, FileText, Gift, Globe, LifeBuoy, LogIn, LogOut, Send, Shield, Sparkles, Star, Trash2, UserPlus, Users, Vibrate, Wand2 } from "lucide-react-native";
 import { useEffect, useState } from "react";
-import { ActionSheetIOS, Alert, Linking, Platform, Pressable, ScrollView, View } from "react-native";
+import { Alert, Linking, Platform, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useAuth } from "../auth/AuthContext";
@@ -35,6 +34,7 @@ import { IN_TG } from "../lib/telegram";
 import { useFlag } from "../lib/flags";
 import { track } from "../lib/track";
 import { useAccent } from "../theme/accent";
+import { BackIcon } from "../components/BackIcon";
 
 const TERMS_URL = process.env.EXPO_PUBLIC_TERMS_URL || "https://wishpool.clickbrickk.com/terms";
 const PRIVACY_URL = process.env.EXPO_PUBLIC_PRIVACY_URL || `${SITE_URL}/privacy`;
@@ -104,13 +104,11 @@ export default function SettingsScreen() {
 
   const pickLanguage = () => {
     const names = LANGS.map((l) => LANG_NAME[l]);
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions({ options: [...names, t("setCancel")], cancelButtonIndex: names.length, userInterfaceStyle: "dark" }, (i) => {
-        if (i < LANGS.length) changeLang(LANGS[i]);
-      });
-    } else {
-      Alert.alert(t("language"), "", [...LANGS.map((l) => ({ text: LANG_NAME[l], onPress: () => changeLang(l) })), { text: t("setCancel"), style: "cancel" as const }]);
-    }
+    actionSheet(
+      t("language"),
+      t("setCancel"),
+      LANGS.map((l, i) => [names[i], () => changeLang(l)] as [string, () => void]),
+    );
   };
 
   const confirm = (text: string, onYes: () => void) =>
@@ -143,7 +141,7 @@ export default function SettingsScreen() {
       <View className="flex-row items-center px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
           {/* the system SF Symbol back chevron; lucide on web previews */}
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         {/* title centred on the screen, the back button stays on the left */}
         <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 h-sm items-center justify-center">

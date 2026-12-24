@@ -3,8 +3,7 @@
 // count on the Support row until they're read. Guests still get the e-mail.
 import Constants from "expo-constants";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { ArrowUp, ChevronLeft } from "lucide-react-native";
+import { ArrowUp } from "lucide-react-native";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, TextInput, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +18,7 @@ import { api, type SupportMsg } from "../services/api";
 import { useWishpool } from "../store/WishpoolContext";
 import { useAccent } from "../theme/accent";
 import { C } from "../theme/tokens";
+import { BackIcon } from "../components/BackIcon";
 
 const time = (ms: number) => {
   const d = new Date(ms);
@@ -76,7 +76,7 @@ export default function SupportScreen() {
     <KeyboardAvoidingView className="flex-1 bg-card" behavior={Platform.OS === "ios" ? "padding" : undefined}>
       <View className="flex-row items-center px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 h-sm items-center justify-center">
           <Txt className="font-m800 text-[20px]">{t("supportChat")}</Txt>

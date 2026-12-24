@@ -4,8 +4,7 @@
 import { Image } from "expo-image";
 import { LinearGradient } from "expo-linear-gradient";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { ChevronLeft, Share2, Snowflake } from "lucide-react-native";
+import { Share2, Snowflake } from "lucide-react-native";
 import { useRef, useState } from "react";
 import { ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -19,6 +18,7 @@ import { useMe } from "../lib/me";
 import { useWishpool, wishImages } from "../store/WishpoolContext";
 import { useAccent } from "../theme/accent";
 import { C } from "../theme/tokens";
+import { BackIcon } from "../components/BackIcon";
 
 const holiday = (d = new Date()) => (d.getMonth() === 10 && d.getDate() >= 10) || d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 7);
 
@@ -62,7 +62,7 @@ export default function StoryScreen() {
     <View className="flex-1 bg-card">
       <View className="flex-row items-center px-4 pb-2" style={{ paddingTop: insets.top + 8 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
         <View pointerEvents="none" className="absolute bottom-2 left-0 right-0 h-sm items-center justify-center">
           <Txt className="font-m800 text-[20px]">{t("storyTitle")}</Txt>

@@ -3,8 +3,7 @@
 // the app icon, everything Premium gives, and the subscription.
 import { Image } from "expo-image";
 import { useRouter } from "expo-router";
-import { SymbolView } from "expo-symbols";
-import { ChevronLeft, CreditCard, LayoutGrid } from "lucide-react-native";
+import { CreditCard, LayoutGrid } from "lucide-react-native";
 import { Linking, Platform, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -34,6 +33,7 @@ const fmt = (d: Date) => `${String(d.getDate()).padStart(2, "0")}.${String(d.get
 import { C } from "../theme/tokens";
 import { useAccent } from "../theme/accent";
 import { WIDGETS_ENABLED } from "../subscription/featureFlags";
+import { BackIcon } from "../components/BackIcon";
 
 
 export default function PremiumScreen() {
@@ -107,7 +107,7 @@ export default function PremiumScreen() {
       {/* back stays on top while the page scrolls */}
       <View pointerEvents="box-none" style={{ position: "absolute", top: insets.top + 8, left: 16 }}>
         <GlassCircle onPress={() => router.back()} label={t("back")}>
-          <SymbolView name="chevron.left" size={19} weight="semibold" tintColor={C.t1} fallback={<ChevronLeft size={22} color={C.t1} />} />
+          <BackIcon />
         </GlassCircle>
       </View>
     </View>

@@ -3,7 +3,7 @@
 // dropped: its wrapper broke the card's size in the grid.
 
 import { useRouter } from "expo-router";
-import { ActionSheetIOS, Alert, Platform, Share } from "react-native";
+import { Alert, Share } from "react-native";
 
 import { useT } from "../i18n";
 import { haptic } from "../lib/haptics";
@@ -13,6 +13,7 @@ import type { Wish } from "../types";
 import { toast } from "./Toast";
 import { WishTile } from "./WishTile";
 import { BOT_APP, IN_TG, tgShare } from "../lib/telegram";
+import { actionSheet } from "../lib/actionSheet";
 
 export function WishCard({ w }: { w: Wish }) {
   const { t } = useT();
@@ -51,15 +52,7 @@ export function WishCard({ w }: { w: Wish }) {
       [t(w.giftedAt ? "ungift" : "gotIt"), gifted],
       [t("deleteWish"), remove],
     ];
-    const options = [...actions.map((a) => a[0]), t("setCancel")];
-    if (Platform.OS === "ios") {
-      ActionSheetIOS.showActionSheetWithOptions(
-        { title: w.title, message: w.link ? linkHost(w.link) : undefined, options, destructiveButtonIndex: actions.length - 1, cancelButtonIndex: actions.length, userInterfaceStyle: "dark" },
-        (i) => i < actions.length && actions[i][1](),
-      );
-    } else {
-      Alert.alert(w.title, "", [...actions.map(([text, onPress]) => ({ text, onPress })), { text: t("setCancel"), style: "cancel" as const }]);
-    }
+    actionSheet(w.title, t("setCancel"), actions, actions.length - 1, w.link ? linkHost(w.link) : undefined);
   };
 
   return <WishTile w={w} onPress={open} onLongPress={menu} delayLongPress={350} />;
