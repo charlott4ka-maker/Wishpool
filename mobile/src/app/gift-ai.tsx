@@ -10,7 +10,7 @@ import { Image } from "expo-image";
 import { useRouter } from "expo-router";
 import { ArrowUp, Check, Crown, Gift, Info, Plus, Search, Sparkles } from "lucide-react-native";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ActivityIndicator, KeyboardAvoidingView, Linking, Platform, ScrollView, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, KeyboardAvoidingView, Linking, Platform, ScrollView, TextInput, View } from "react-native";
 import Animated, { FadeIn, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withSequence, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -78,6 +78,27 @@ export default function GiftAi() {
   const [busy, setBusy] = useState(false);
   const [left, setLeft] = useState<number | null | undefined>(undefined);
   const [added, setAdded] = useState<string[]>(keep.added);
+  const [reported, setReported] = useState<number[]>([]);
+  const reporting = useRef(false);
+  const reportAnswer = (m: Extract<Msg, { from: "ai" }>) => {
+    Alert.alert(t("aiReport"), t("aiReportConfirm"), [
+      { text: t("aiReportCancel"), style: "cancel" },
+      { text: t("aiReportSend"), onPress: async () => {
+        if (reporting.current) return;
+        reporting.current = true;
+        try {
+          const content = [m.text, m.wish?.title, m.set?.title, ...(m.set?.items || []).map(x => x.title), ...(m.ideas || []).map(x => [x.title, x.why].filter(Boolean).join(" — "))].filter(Boolean).join("\n");
+          await api.sendSupport("AI content report\n" + content.slice(0, 3900), "Wishpool AI content report");
+          setReported(ids => [...ids, m.id]);
+          toast.success(t("aiReportSent"));
+        } catch {
+          toast.error(t("toastError"));
+        } finally {
+          reporting.current = false;
+        }
+      } },
+    ]);
+  };
   const ctx = useRef<Ctx | null>(keep.ctx);
   const scroll = useRef<ScrollView>(null);
 
@@ -331,6 +352,11 @@ export default function GiftAi() {
                   </View>
                   </Animated.View>
                 ))}
+                {!m.error && !m.locked && (m.text || m.wish || m.set || m.ideas?.length) ? (
+                  <Press onPress={() => reportAnswer(m)} disabled={reported.includes(m.id)} className="self-start" style={{ marginLeft: 36 }}>
+                    <Txt className="text-[12px] text-t3">{t(reported.includes(m.id) ? "aiReportSent" : "aiReport")}</Txt>
+                  </Press>
+                ) : null}
               </Animated.View>
             ),
           )}
