@@ -1,0 +1,58 @@
+Задача: задать новый код для проверяющих и прописать его в двух консолях.
+
+Контекст. В приложении Wishpool есть тестовый аккаунт для проверяющих
+из Google и Apple: почта review@wishpool.clickbrickk.com. Он входит по
+постоянному коду из шести цифр, письмо при этом никуда не отправляется.
+Код хранится на Vercel в переменной REVIEW_CODE. Тип переменной Secret,
+прочитать старое значение нельзя, поэтому задаём новое.
+
+ШАГ 1. Придумай код.
+Шесть цифр, случайных. Не 123456, не 000000, не дата. Сервер принимает
+ровно шесть цифр, другая длина не сработает.
+
+ШАГ 2. Vercel.
+1. vercel.com, проект wishpool, команда charlott4ka-makers-projects.
+2. Settings, раздел Environment Variables.
+3. Найти REVIEW_CODE, открыть на редактирование.
+4. В поле Value вписать новый код. Тип оставить Secret.
+   Окружения оставить как есть: Production and Preview.
+5. Save.
+
+ШАГ 3. Передеплой, без него сервер останется со старым кодом.
+1. Раздел Deployments.
+2. У верхнего деплоя с пометкой Production открыть меню из трёх точек.
+3. Redeploy, подтвердить.
+4. Дождаться статуса Ready. Обычно одна или две минуты.
+
+ШАГ 4. Google Play Console.
+Раздел «Доступ к приложению». Выбрать, что часть функций требует входа,
+и добавить доступ:
+  Имя: Email sign-in
+  Имя пользователя: review@wishpool.clickbrickk.com
+  Пароль: новый код
+  Инструкции (вставить как есть):
+  Open the app, tap Sign in, choose Sign in with e-mail, enter
+  review@wishpool.clickbrickk.com and then the six digit code from the
+  password field. No e-mail is sent for this account, the code is fixed.
+  The account already has sample wishes, rooms and friends.
+
+ШАГ 5. App Store Connect.
+Тот же код используют проверяющие Apple, поэтому его нужно обновить и
+там, иначе следующая проверка не сможет войти.
+1. appstoreconnect.apple.com, приложение Wishpool.
+2. Раздел App Review Information у версии, которая готовится.
+3. В поле Password заменить код на новый. Логин тот же.
+4. Save.
+Если доступа к App Store Connect нет, не пытайся его получить: напиши
+об этом, Дарья обновит сама.
+
+ЧЕГО НЕ ДЕЛАТЬ
+- Не писать код в ответах, в файлы, в заметки и никуда, кроме полей
+  этих консолей.
+- Не менять другие переменные на Vercel.
+- Не трогать ничего в App Store Connect, кроме поля Password.
+- Не создавать выпуск в Play.
+
+ЧТО СООБЩИТЬ В КОНЦЕ
+Только это: код задан, деплой Ready, в Play вписан, в App Store Connect
+вписан или нет и почему. Само значение не приводить.
