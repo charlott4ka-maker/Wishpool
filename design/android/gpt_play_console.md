@@ -256,7 +256,7 @@
 2. Статус проверки и любые замечания Google дословно.
 3. Какие задачи остались незакрытыми и почему.
 
-## 8. Отпечаток подписи, уже получен
+## 8. Отпечаток подписи, уже на сервере
 
 Play App Signing выдал SHA-256:
 
@@ -264,16 +264,13 @@ Play App Signing выдал SHA-256:
 A6:39:98:CD:73:E6:DC:BF:2D:48:C9:AE:D4:18:F7:AB:74:8E:51:63:16:9D:34:A9:1B:19:4E:59:CD:C8:24:02
 ```
 
-Его кладут на Vercel, иначе ссылки-приглашения `/join/<room>` и `/friend/<code>`
-открываются в браузере, а не в приложении. Делает Дарья, в консоль Play это не входит:
+Сделано 28.12.2026: переменная `ANDROID_CERT_SHA256` стоит на Vercel (Production,
+Preview, Development), продакшен передеплоен, `https://wishpool.clickbrickk.com/.well-known/assetlinks.json`
+отдаёт JSON с `app.wishpool.android` и этим отпечатком. Делать с этим ничего не нужно.
 
-- Vercel, проект wishpool, Settings, Environment Variables
-- Name `ANDROID_CERT_SHA256`, значение строкой выше, целиком, с двоеточиями
-- Тип Plain, он публичный; окружения Production, Preview, Development
-- Затем Deployments, последний production, Redeploy
-
-Проверка: `https://wishpool.clickbrickk.com/.well-known/assetlinks.json` отдаёт JSON
-с `app.wishpool.android`. Пока переменной нет, там 404.
+Ссылки `/join/<room>` и `/friend/<code>` теперь откроются в приложении, а не в браузере,
+как только сборка будет установлена из Play. Проверка Google идёт при установке,
+поэтому на сборке из `.apk` сбоку это может не сработать, это нормально.
 
 ## 9. Что остаётся вне консоли
 
